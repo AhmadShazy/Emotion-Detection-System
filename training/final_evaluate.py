@@ -12,7 +12,14 @@ from training.regression_followup import summarize
 RESULT = Path("docs/evaluation/crema_final_test.json")
 LOCK = OUTPUT / "test_scored.lock"
 # Everything except these must match the development feature extraction.
-ALLOWED_SIGNATURE_DIFFERENCES = {"manifest_sha256", "device"}
+# The three rule hashes changed after the Colab extraction (commit 0db0e17).
+# They shape only the stored baseline labels, which on the test set therefore
+# reflect today's serving rules. Re-extracting 30 validation clips showed
+# identical voice embeddings, the same face found/coverage, max face-feature
+# difference 0.02 (GPU vs CPU) and 1/30 face, 2/30 fusion candidate flips:
+# docs/evaluation/crema_feature_equivalence.json.
+ALLOWED_SIGNATURE_DIFFERENCES = {"manifest_sha256", "device", "face_rules_sha256",
+                                 "fusion_rules_sha256", "voice_builder_sha256"}
 
 
 def check_signature(frozen, test_signature):

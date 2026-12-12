@@ -42,9 +42,11 @@ def test_sad_recall_drop_beyond_allowance_fails():
 
 
 def test_signature_allows_only_manifest_and_device():
-    frozen = {"feature_signature": {"manifest_sha256": "a", "device": "cuda", "extractor_sha256": "x"}}
-    assert check_signature(frozen, {"manifest_sha256": "b", "device": "cpu", "extractor_sha256": "x"}) == [
-        "device", "manifest_sha256"]
+    frozen = {"feature_signature": {"manifest_sha256": "a", "device": "cuda", "extractor_sha256": "x",
+                                    "face_rules_sha256": "r"}}
+    assert check_signature(frozen, {"manifest_sha256": "b", "device": "cpu", "extractor_sha256": "x",
+                                    "face_rules_sha256": "s"}) == ["device", "face_rules_sha256",
+                                                                   "manifest_sha256"]
     with pytest.raises(ValueError):
         check_signature(frozen, {"manifest_sha256": "b", "device": "cpu", "extractor_sha256": "y"})
 

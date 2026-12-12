@@ -1,0 +1,415 @@
+{
+  "purpose": "Colab GPU features (old rules) vs local CPU features (current rules)",
+  "clips": 30,
+  "split_sampled": "validation",
+  "test_clips_used": false,
+  "worst_max_abs_diff": {
+    "voice": 8.687376976013184e-05,
+    "face": 0.020486481487751007,
+    "coverage": 0.0
+  },
+  "minimum_voice_cosine": 0.9999999403953552,
+  "all_same_face_found": true,
+  "baseline_label_changes": {
+    "voice": 0,
+    "face": 0,
+    "fusion": 0
+  },
+  "per_clip": [
+    {
+      "id": "1034_IEO_HAP_HI",
+      "voice_cosine": 1.0000001192092896,
+      "voice_max_abs_diff": 8.687376976013184e-05,
+      "face_max_abs_diff": 0.01193287968635559,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1034_ITH_ANG_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 6.395578384399414e-05,
+      "face_max_abs_diff": 0.010263219475746155,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1063_ITS_SAD_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 6.270408630371094e-05,
+      "face_max_abs_diff": 0.007670983672142029,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1003_IEO_NEU_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 5.5849552154541016e-05,
+      "face_max_abs_diff": 0.010996699333190918,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1031_IWL_DIS_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 5.5670738220214844e-05,
+      "face_max_abs_diff": 0.008930020034313202,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1050_TIE_NEU_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 5.1140785217285156e-05,
+      "face_max_abs_diff": 0.01718464121222496,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1003_DFA_DIS_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.7220458984375e-05,
+      "face_max_abs_diff": 0.011923819780349731,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1036_IEO_FEA_LO",
+      "voice_cosine": 1.0000001192092896,
+      "voice_max_abs_diff": 5.1140785217285156e-05,
+      "face_max_abs_diff": 0.01705530285835266,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1060_IEO_HAP_MD",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.602836608886719e-05,
+      "face_max_abs_diff": 0.010308235883712769,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1041_ITH_NEU_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 6.210803985595703e-05,
+      "face_max_abs_diff": 0.0044893138110637665,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1031_TAI_ANG_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.817413330078125e-05,
+      "face_max_abs_diff": 0.011615604162216187,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1036_TIE_ANG_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 5.08427619934082e-05,
+      "face_max_abs_diff": 0.013451099395751953,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1036_ITH_SAD_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 7.009506225585938e-05,
+      "face_max_abs_diff": 0.019260264933109283,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1032_WSI_NEU_XX",
+      "voice_cosine": 1.0000001192092896,
+      "voice_max_abs_diff": 6.538257002830505e-05,
+      "face_max_abs_diff": 0.013890281319618225,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1032_TSI_FEA_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 6.0677528381347656e-05,
+      "face_max_abs_diff": 0.009300127625465393,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1003_IWL_FEA_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 6.202235817909241e-05,
+      "face_max_abs_diff": 0.008221715688705444,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1079_IEO_DIS_LO",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 5.525350570678711e-05,
+      "face_max_abs_diff": 0.009252041578292847,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1001_WSI_SAD_XX",
+      "voice_cosine": 1.0000001192092896,
+      "voice_max_abs_diff": 6.699562072753906e-05,
+      "face_max_abs_diff": 0.0049812644720077515,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1003_IEO_DIS_MD",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.5670738220214844e-05,
+      "face_max_abs_diff": 0.020486481487751007,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1001_TSI_SAD_XX",
+      "voice_cosine": 1.0000001192092896,
+      "voice_max_abs_diff": 6.705522537231445e-05,
+      "face_max_abs_diff": 0.006615288555622101,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1041_WSI_HAP_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.4210424423217773e-05,
+      "face_max_abs_diff": 0.008557498455047607,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1075_ITH_FEA_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.891546607017517e-05,
+      "face_max_abs_diff": 0.008155643939971924,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1063_IEO_FEA_LO",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.900859832763672e-05,
+      "face_max_abs_diff": 0.009815812110900879,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1060_IWL_DIS_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 6.16312026977539e-05,
+      "face_max_abs_diff": 0.00997743010520935,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1034_TSI_ANG_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 6.878376007080078e-05,
+      "face_max_abs_diff": 0.010517377406358719,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1060_WSI_HAP_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.6743621826171875e-05,
+      "face_max_abs_diff": 0.006784915924072266,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1001_DFA_NEU_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 6.914138793945312e-05,
+      "face_max_abs_diff": 0.012182280421257019,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1049_TIE_DIS_XX",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 5.602836608886719e-05,
+      "face_max_abs_diff": 0.00876673310995102,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1031_ITS_NEU_XX",
+      "voice_cosine": 0.9999999403953552,
+      "voice_max_abs_diff": 8.040666580200195e-05,
+      "face_max_abs_diff": 0.0062840282917022705,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    },
+    {
+      "id": "1049_IEO_HAP_HI",
+      "voice_cosine": 1.0,
+      "voice_max_abs_diff": 7.328391075134277e-05,
+      "face_max_abs_diff": 0.006791293621063232,
+      "same_face_found": true,
+      "coverage_abs_diff": 0.0,
+      "baseline_label_changed": {
+        "voice": false,
+        "face": false,
+        "fusion": false
+      }
+    }
+  ],
+  "frozen_candidate_label_disagreements": {
+    "voice_candidate": 0,
+    "face_candidate": 1,
+    "fusion_candidate": 2
+  }
+}
