@@ -190,11 +190,16 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
 
     def run_stt():
         try:
+            from src.core.config import ASR_LANGUAGE, ASR_BEAM_SIZE
             model = registry.get("faster_whisper")
-            segments, _ = model.transcribe(audio, beam_size=1)
-            raw = " ".join(
-                s.text for s in segments if getattr(s, "no_speech_prob", 0.0) < 0.60
-            ).strip()
+            segments, _ = model.transcribe(
+                audio, language=ASR_LANGUAGE, beam_size=ASR_BEAM_SIZE,
+                temperature=0.0, condition_on_previous_text=False, vad_filter=True,
+            )
+            # faster-whisper already combines no_speech_prob with avg_logprob.
+            # Filtering on no_speech_prob alone here discarded strong decoded
+            # speech that the decoder deliberately retained.
+            raw = " ".join(s.text for s in segments).strip()
             return raw if raw and not _is_hallucination(raw) else ""
         except Exception as exc:
             print(f"[Live] STT failed: {exc}")
@@ -203,19 +208,14 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
     def run_ser():
         try:
             import torch
-            classifier = registry.get("speechbrain")
+            from src.ser.ser_engine import SEREngine
 
             # Only the tail, so cost stays flat regardless of how long the
             # caller talked.
             limit = int(SER_MAX_SECONDS * SAMPLE_RATE)
             clip = audio[-limit:] if len(audio) > limit else audio
 
-            _, score, _, text_lab = classifier.classify_batch(
-                torch.from_numpy(clip).unsqueeze(0)
-            )
-            label_map = {"hap": "Happy", "ang": "Angry", "neu": "Neutral", "sad": "Sad"}
-            label = label_map.get(text_lab[0], text_lab[0])
-            confidence = float(score[0])
+            label, confidence = SEREngine().predict_waveform(torch.from_numpy(clip), SAMPLE_RATE)
             # Shared builder, so this path and the upload paths cannot disagree
             # about how confidence becomes reliability.
             return label, build_voice_state(label, confidence)

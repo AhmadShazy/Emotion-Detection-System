@@ -126,28 +126,15 @@ def build_voice_state(emotion: str, confidence: float) -> dict | None:
 
 
 def build_text_state(text: str, te_results: list) -> dict | None:
-    if not text or text == "N/A":
+    if not text or not text.strip() or text == "N/A" or not te_results:
         return None
 
-    text_state = {"emotion": "Neutral", "confidence": 0.0, "reliability": 1.0}
-
-    if te_results:
-        top        = te_results[0]
-        words      = len(text.split())
-        reliability = 1.0
-        if words < 3:
-            reliability -= 0.3
-        if "!" in text or "?" in text:
-            reliability += 0.2
-        reliability = min(1.0, max(0.0, reliability))
-
-        text_state = {
-            "emotion":     top["label"],
-            "confidence":  top["score"],
-            "reliability": reliability,
-        }
-
-    return text_state
+    top = te_results[0]
+    reliability = 0.7 if len(text.split()) < 3 else 1.0
+    if "!" in text or "?" in text:
+        reliability = min(1.0, reliability + 0.2)
+    return {"emotion": top["label"], "confidence": top["score"],
+            "reliability": reliability}
 
 
 # ── Core pipeline function ────────────────────────────────────────────────────

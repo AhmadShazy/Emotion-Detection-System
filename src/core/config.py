@@ -130,3 +130,9 @@ LIVE_VIDEO_FPS: int = _env_int("LIVE_VIDEO_FPS", 3)
 # in a deployment it writes users' transcribed speech into the server log, so it
 # defaults off.
 LOG_PAYLOADS: bool = _env_bool("LOG_PAYLOADS", False)
+
+# The application targets English; both ASR paths must produce English input
+# for the English GoEmotions classifier. Beam search trades CPU time for a
+# broader decoding search. Validate latency before raising it further.
+ASR_LANGUAGE = "en"
+ASR_BEAM_SIZE: int = max(1, _env_int("ASR_BEAM_SIZE", 5))

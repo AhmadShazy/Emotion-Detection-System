@@ -89,11 +89,33 @@ class SEREngine:
                 label      — one of "Happy", "Angry", "Neutral", "Sad"
                 confidence — real softmax probability from SpeechBrain [0.0, 1.0]
         """
-        signal, _ = _custom_load(audio_file)
+        signal, sample_rate = _custom_load(audio_file)
+        return self.predict_waveform(signal, sample_rate)
+
+    def predict_waveform(self, signal: torch.Tensor, sample_rate: int = 16000) -> tuple:
+        """Classify one recording: [time] or [channels, time], at its real rate.
+
+        classify_batch does not resample. Passing stereo directly also treats
+        the channels as different recordings and silently selects channel one.
+        Both upload and live callers use this normalization and label decoder.
+        """
+        if sample_rate <= 0 or signal.ndim not in (1, 2) or signal.numel() == 0:
+            raise ValueError("SER requires a non-empty waveform and a positive sample rate")
+        signal = signal.detach().to(dtype=torch.float32)
+        if not torch.isfinite(signal).all():
+            raise ValueError("SER waveform contains non-finite samples")
+        if signal.ndim == 1:
+            signal = signal.unsqueeze(0)
+        elif signal.shape[0] > 1:
+            signal = signal.mean(dim=0, keepdim=True)
+        if sample_rate != 16000:
+            signal = torchaudio.functional.resample(signal, sample_rate, 16000)
 
         # classify_batch expects shape (Batch, Time)
-        # Returns: out_prob (log-probs), score (top-class prob), index, text_lab
-        out_prob, score, index, text_lab = self.classifier.classify_batch(signal)
+        # This checkpoint uses Softmax(apply_log=False): score is a probability,
+        # despite the upstream interface docstring describing log probabilities.
+        with torch.inference_mode():
+            out_prob, score, index, text_lab = self.classifier.classify_batch(signal)
 
         label_map = {
             "hap": "Happy",

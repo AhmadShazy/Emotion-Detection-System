@@ -185,18 +185,21 @@ def _au_active(scores: dict, au: str) -> bool:
 
 def classify_frame(scores: dict) -> str:
     """
-    Applies the same rules, in the same order, as the OpenFace classifier.
+    Conservative expression rules over blendshapes, not a trained emotion head.
 
-    Order matters and the rules are NOT mutually exclusive — a face can satisfy
-    several at once, and the first match wins. That behaviour is deliberately
-    preserved so results stay comparable to the previous implementation.
+    An open jaw also occurs during speech, and cheek squint alone is not a
+    smile. Require supporting expression cues instead of treating either as
+    sufficient evidence. These rules still need validation on labeled footage.
     """
-    # Happy — lip corner puller OR cheek raiser
-    if _au_active(scores, "AU12") or _au_active(scores, "AU06"):
+    # Happy — a visible smile. Cheek squint alone can be glare or eye closure.
+    if _au_active(scores, "AU12"):
         return "Happy"
 
-    # Surprised — jaw drop, or both brows raised together
-    if _au_active(scores, "AU26") or (_au_active(scores, "AU01") and _au_active(scores, "AU02")):
+    # Surprise needs raised brows plus an open jaw or widened eyes.
+    brows_raised = _au_active(scores, "AU01") and _au_active(scores, "AU02")
+    eyes_wide = any(scores.get(name, 0.0) >= THRESHOLD
+                    for name in ("eyeWideLeft", "eyeWideRight"))
+    if brows_raised and (_au_active(scores, "AU26") or eyes_wide):
         return "Surprised"
 
     # Angry — brow lowerer AND lid tightener, both required
@@ -287,7 +290,7 @@ def _smooth(emotions: list, window: int = 10) -> list:
     from collections import Counter
     out = []
     for i in range(len(emotions)):
-        start = max(0, i - window)
+        start = max(0, i - max(1, window) + 1)
         out.append(Counter(emotions[start:i + 1]).most_common(1)[0][0])
     return out
 
