@@ -1,28 +1,28 @@
 {
-  "session_id": "sess-mock-text_onl",
+  "session_id": "sess-mock-text_only_sadness",
   "user_input": {
     "text": "My car broke down again and I feel terrible about it.",
-    "timestamp": "2026-08-25T09:53:45Z"
+    "timestamp": "2026-09-30T14:44:33Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "sad",
     "confidence": 0.5,
     "emotion_probabilities": {
-      "happy": 0.02,
-      "sad": 0.72,
-      "angry": 0.02,
-      "surprised": 0.02,
-      "fear": 0.02,
-      "disgust": 0.02,
-      "neutral": 0.02,
-      "empathetic": 0.02,
-      "concerned": 0.02,
-      "shame": 0.02,
-      "guilt": 0.02,
-      "anxiety": 0.02,
-      "frustration": 0.02,
-      "joy": 0.02,
-      "calm": 0.02
+      "happy": 0.04,
+      "sad": 0.76,
+      "angry": 0.04,
+      "surprised": 0.04,
+      "neutral": 0.04,
+      "empathetic": 0.0,
+      "concerned": 0.0,
+      "fear": 0.04,
+      "disgust": 0.04,
+      "shame": 0.0,
+      "guilt": 0.0,
+      "anxiety": 0.0,
+      "frustration": 0.0,
+      "joy": 0.0,
+      "calm": 0.0
     }
   },
   "tone_analysis": {

@@ -1,0 +1,12 @@
+# Colab keeps its preinstalled matching torch/torchaudio CUDA pair.
+# These versions match the audited application where applicable.
+speechbrain==1.1.0
+transformers==5.8.0
+huggingface_hub==1.14.0
+mediapipe==1.0.1
+scikit-learn==1.7.2
+soundfile==0.13.1
+python-dotenv==1.1.1
+requests>=2.32,<3
+pillow>=11,<13
+pytest>=8,<10

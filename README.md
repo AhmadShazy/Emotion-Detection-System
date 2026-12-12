@@ -45,8 +45,37 @@ they emit.
 | Speech to text (live) | faster-whisper | `tiny`, int8 |
 | Face expression | MediaPipe FaceLandmarker | `face_landmarker.task` |
 
-All run on CPU. None are fine-tuned; the current focus is architecture and
-consistency rather than model accuracy.
+All run on CPU. The downloaded checkpoints are used without local fine-tuning.
+The application targets English. Speech recognition uses explicit English and
+beam search (`ASR_BEAM_SIZE=5`, configurable); live decoding also uses VAD.
+
+The September accuracy review corrected text label mapping, speech preprocessing,
+face rules and fusion confidence handling. On all 5,427 official GoEmotions test
+examples, top-1 seven-core emotion accuracy improved from **66.41% to 71.73%**.
+This is a text-pipeline result, not a multimodal accuracy claim. Face rules and
+voice/fusion accuracy still need labeled target-domain evaluation. See the
+[model review, measurements and reproduction commands](docs/MODEL_ACCURACY_REVIEW.md).
+
+The public-data pilot and full-development run are complete and independently
+audited. The full export contains 6,213 feature records and 1,224 validation
+predictions. Face and AV-fusion accuracy improved over their original baselines;
+voice sadness and other class regressions still prevent automatic replacement.
+See the [full-data results](docs/FULL_DATA_RESULTS.md) and
+[earlier pilot](docs/COLAB_PILOT_RESULTS.md). Serving models remain unchanged.
+The [subsequent actor-grouped comparison](docs/REGRESSION_FOLLOWUP_RESULTS.md)
+raised overall accuracy further but still failed the per-emotion research
+checks. Its exported prediction chain was independently reproduced; it is
+retained as experimental evidence, not an activated model.
+The [small nonlinear comparison](docs/NONLINEAR_SCREEN_RESULTS.md) is complete
+too, with all 12 training-fold prediction sets verified. It documents a
+one-example baseline-precision problem in the provisional acceptance rule;
+that rule must be revised before production selection.
+
+The experiment is packaged in a self-contained
+[Colab notebook](notebooks/Emotion_Accuracy_Colab.ipynb), with public CREMA-D
+downloads, separate actors for training/validation/testing, and experimental
+voice, face and audiovisual fusion classifiers. See the
+[training guide](docs/PUBLIC_DATA_TRAINING.md) for scope and validation rules.
 
 ---
 
@@ -176,7 +205,7 @@ scripts/
   generate_contract_payloads.py
   check_memory.py
 
-tests/                      86 tests; most need no models
+tests/                      Regression and integration tests; most need no models
 ```
 
 ---
@@ -187,7 +216,7 @@ tests/                      86 tests; most need no models
 pytest -q
 ```
 
-86 tests. Most need no models and run in well under a second. Several enforce
+Most tests need no models. Several enforce
 architecture rules rather than behaviour, so breaking one fails the build:
 
 - no module outside `config.py` may read environment variables
@@ -233,6 +262,7 @@ check, and returns `neutral` forever.
 |---|---|
 | `contract/CONTRACT.md` | The JSON contract, field by field, with consumer guidance |
 | `docs/Technical-Reference.pdf` | Models, architecture and infrastructure, for sharing |
+| `docs/MODEL_ACCURACY_REVIEW.md` | Current model audit, accuracy measurements, limitations and evaluation commands |
 | `BACKLOG.md` | Outstanding engineering work, ordered by priority |
 | `deploy/README.md` | Deployment runbook |
 

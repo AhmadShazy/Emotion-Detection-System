@@ -1,4 +1,4 @@
-# Emotion Payload Contract — v1.1
+# Emotion Payload Contract — v1.3
 
 **The input module → the LLM module.**
 
@@ -18,7 +18,7 @@ Two ways, and the LLM side may use either:
 
 | Direction | How |
 |---|---|
-| **Push** (primary) | The input module POSTs the payload to `LLM_ENDPOINT_URL` after each turn. |
+| **Push** | `/analyze/text` forwards to `LLM_ENDPOINT_URL` when configured; `/mock/emit/{name}` explicitly sends a frozen example. Voice, video and live turns do not automatically push. |
 | **Pull** | The caller receives the same payload as the HTTP response body from `/analyze/*`. |
 
 Push is fire-and-forget: a slow or failing LLM endpoint never blocks or fails
@@ -33,21 +33,21 @@ someone saying *"It is fine, really."* with an angry voice and a smiling face:
 
 ```jsonc
 {
-  "session_id": "sess-mock-conflict",
+  "session_id": "sess-mock-conflict_masked_anger",
 
   "user_input": {
     "text":      "It is fine, really.",
-    "timestamp": "2026-08-22T07:48:10Z"
+    "timestamp": "2026-09-30T14:44:34Z"
   },
 
   "emotion_analysis": {
     "dominant_emotion": "angry",
-    "confidence": 0.29,
+    "confidence": 0.31,
     "emotion_probabilities": {
-      "happy": 0.48, "sad": 0.01, "angry": 0.39, "surprised": 0.01,
-      "fear": 0.01, "disgust": 0.01, "neutral": 0.01, "empathetic": 0.01,
-      "concerned": 0.01, "shame": 0.01, "guilt": 0.01, "anxiety": 0.01,
-      "frustration": 0.01, "joy": 0.01, "calm": 0.01
+      "happy": 0.37, "sad": 0.03, "angry": 0.48, "surprised": 0.03,
+      "fear": 0.03, "disgust": 0.03, "neutral": 0.03, "empathetic": 0.0,
+      "concerned": 0.0, "shame": 0.0, "guilt": 0.0, "anxiety": 0.0,
+      "frustration": 0.0, "joy": 0.0, "calm": 0.0
     }
   },
 
@@ -66,11 +66,10 @@ someone saying *"It is fine, really."* with an angry voice and a smiling face:
 
 Two things to notice:
 
-- `happy` (0.48) scores higher than `angry` (0.39), yet `dominant_emotion` is
-  `angry`. **That is correct, not a bug** — see the probabilities section below.
-- `conflict_analysis` tells you *why*: the smile was a mask. This is the field
-  that lets you answer *"you say you're fine, but you don't sound fine"* instead
-  of treating the user as openly hostile.
+- `angry` has the largest normalized score (0.48), while temporal confidence
+  is 0.31. These are different quantities; neither is calibrated accuracy.
+- `conflict_analysis` names the disagreement between predicted face and voice
+  labels. It does not establish whether the person is concealing an emotion.
 
 Exactly five top-level keys, all always present.
 
@@ -105,7 +104,7 @@ user spoke.
 
 ### `emotion_analysis.dominant_emotion` · string
 
-**The main answer — what the person feels.** Always one of these 15:
+**The system's estimated emotion label.** Always one of these 15:
 
 ```
 happy   sad     angry       surprised   neutral
@@ -115,7 +114,7 @@ guilt   anxiety frustration empathetic  concerned
 
 ### `emotion_analysis.confidence` · float, 0.0–1.0
 
-How sure the system is, after blending this turn's reading with recent history
+Strength of evidence after blending this turn's reading with recent history
 (70% now, 30% recent). Rounded to two decimals.
 
 **Read this as a strength-of-evidence signal, not a probability.** Some
@@ -125,7 +124,10 @@ practical guidance:
 |---|---|---|
 | below 0.35 | weak — signals disagree, or too little to go on | don't build a reply around the emotion |
 | 0.35 – 0.60 | moderate — a real reading, not a firm one | let it colour tone, not content |
-| above 0.60 | strong — signals agree, or the state has persisted | safe to respond to directly |
+| above 0.60 | stronger heuristic evidence — signals agree or persist | consider the estimate without treating it as certainty |
+
+These ranges are implementation guidance, not thresholds validated against
+human emotion annotations.
 
 🚨 **This table does NOT apply when `conflict_analysis.detected` is true.**
 Read that field first, and only fall back to this table when it is `false`.
@@ -136,7 +138,7 @@ voice says angry, so whichever emotion wins carries only part of the evidence
 and the number lands near 0.30 by construction. That is the metric working, not
 a weak reading. Applying the row above to a conflict payload would make you
 discard exactly the detections this system exists to produce. **A detected
-conflict is actionable at any confidence** — see `conflict_analysis` below.
+conflict should be inspected separately** — see `conflict_analysis` below.
 
 ⚠️ **The first turn of any session cannot exceed 0.70**, because the emotional
 history starts genuinely empty. Confidence rises as an emotion persists across
@@ -151,27 +153,24 @@ threshold against payloads generated before v1.2, re-check it.
 
 ### `emotion_analysis.emotion_probabilities` · object
 
-All 15 classes, always present, always summing to 1.00 (±0.02 from rounding).
+All 15 classes are present and sum to 1.00 (within floating-point precision).
+Despite the legacy field name, these are **normalized heuristic scores**, not
+calibrated probabilities that the user's emotion is correct.
 
-⚠️ **`dominant_emotion` is frequently NOT the highest-scoring entry here.** This
-trips people up, so it is worth understanding.
+Current-turn evidence is weighted across available modalities. Unassigned mass
+is spread uniformly over the seven core classes. For example, a single score of
+0.10 is not converted to 0.94 by allocating all uncertainty to the winner.
+Keyword refinements transfer the base label's score to the refined label;
+they do not duplicate it. Unsupported refinement labels receive zero.
 
-The two numbers come from different stages. `dominant_emotion` is decided by the
-fusion engine, which weighs the signals against each other and re-weights when
-the face and voice disagree. The probability spread is then built separately, and
-the dominant emotion's slot gets overwritten with the *confidence* value — which
-is deliberately low early in a conversation.
+Temporal `confidence` remains separate and no longer overwrites a distribution
+entry. With positive evidence, `dominant_emotion` is a maximum-scoring label
+(rounding can produce ties). For no usable input, the system returns neutral
+with confidence zero and a near-uniform core distribution; rounding differences
+in that distribution carry no emotional meaning. Missing turns do not build
+neutral confidence or enter history.
 
-The example above shows it plainly: the fusion engine concluded **angry** (the
-voice was trusted over the smiling face), but because that was the first turn the
-confidence was only 0.29, so `angry` ends up at 0.39 while `happy` retains 0.48.
-
-> **Always use `dominant_emotion` as the answer.**
-> Never take the argmax of `emotion_probabilities` — you will often get the
-> masked surface emotion instead of the real one, which is precisely backwards.
-
-Use the probabilities to gauge how close the alternatives were, not to pick the
-winner.
+Use `dominant_emotion` together with `confidence` and conflict information.
 
 ### `tone_analysis.tone` · string
 
@@ -189,12 +188,14 @@ measured    conversational        neutral
 
 ### `tone_analysis.confidence` · float, 0.0–1.0
 
-Confidence in the tone reading, independent of the emotion confidence.
+An uncalibrated heuristic score, independent of emotion confidence. No trained
+tone classifier is used. With no evidence the tone is neutral and its score is zero.
 
 ### `conflict_analysis` · object
 
-**Whether the face and the voice disagree** — the signal that separates someone
-who *is* angry from someone who is *hiding* it.
+**Whether predicted face and voice labels match a recognized disagreement.**
+The names below are compatibility labels for patterns, not evidence of intent,
+deception or concealed emotion. Model mistakes can also produce disagreement.
 
 Always present. When the signals agree, or when fewer than two of them were
 available, it reports `detected: false` / `type: "none"` / `details: ""`.
@@ -207,34 +208,23 @@ available, it reports `detected: false` / `type: "none"` / `details: ""`.
 
 `type` is one of:
 
-| Value | Face | Voice | What it usually means |
+| Value | Face | Voice | Observed prediction pattern |
 |---|---|---|---|
-| `masked_anger` | happy | angry | Smiling through anger — politeness over irritation |
-| `suppressed_frustration` | neutral | angry | Holding a professional expression |
-| `masked_sadness` | happy | sad | Putting on a brave face |
-| `internal_sadness` | sad | neutral | Sadness showing despite a level voice |
+| `masked_anger` | happy | angry | Positive face prediction, angry voice prediction |
+| `suppressed_frustration` | neutral | angry | Neutral face prediction, angry voice prediction |
+| `masked_sadness` | happy | sad | Positive face prediction, sad voice prediction |
+| `internal_sadness` | sad | neutral | Sad face prediction, neutral voice prediction |
 | `none` | — | — | Signals agree, or only one was available |
 
 **Text-only requests can never report a conflict** — detecting one needs both a
 face and a voice.
 
-**How to use it.** When `detected` is true, the user's words and their surface
-expression are not telling the whole story. `dominant_emotion` already accounts
-for this (the fusion engine trusts the voice over the face in three of the four
-cases), so you don't need to correct for it — but knowing a mask is present lets
-you choose a much better reply. Acknowledging the gap gently tends to land far
-better than responding to either signal alone.
-
-🚨 **Do not gate this on `confidence`.** A conflict payload reports a low
-confidence *because* the modalities disagree — that is the definition of a
-conflict, not a sign the reading is unreliable. Real values from the frozen
-examples: `masked_anger` 0.31, `suppressed_frustration` 0.34,
-`internal_sadness` 0.19. All three sit below the 0.35 row in the confidence
-table, and all three are genuine detections you should act on.
-
-Branch on `conflict_analysis.detected` **before** you look at `confidence`.
-The one field that should gate your reply is `detected`; `confidence` then tells
-you how firmly to lean on `dominant_emotion` *within* that branch.
+Inspect `conflict_analysis.detected` before interpreting the confidence table:
+disagreement can itself lower the fused score. However, a detected pattern does
+not prove that either component is correct. Avoid asserting hidden feelings.
+The current voice/face reweighting is handcrafted and still needs labeled
+multimodal evaluation. Zero-confidence or zero-reliability inputs cannot trigger
+a conflict. See the [accuracy review](../docs/MODEL_ACCURACY_REVIEW.md).
 
 ---
 
@@ -293,6 +283,22 @@ Nothing is ever `null`. Every key is always present.
 ---
 
 ## Changelog
+
+### v1.3 — inference and score semantics corrected
+
+The shape and vocabulary remain unchanged. Correct GoEmotions family mapping
+restores text surprise. Missing or zero-reliability evidence no longer dilutes
+valid signals, activates conflicts or builds neutral history. Current-turn
+scores preserve the selected label and transfer mass for refinements; temporal
+confidence is separate. Unknown mass is spread over core classes and unsupported
+refinements can be zero. Tone confidence is zero when evidence is absent.
+
+Frozen examples were regenerated with independent sessions and a verified
+neutral example. Consumers that interpreted the old score values should review
+these semantics; normalized scores have not been statistically calibrated.
+
+Conflict labels describe disagreements, not verified concealment. Earlier
+documentation overstated what they establish.
 
 ### v1.2 — confidence recalibrated
 

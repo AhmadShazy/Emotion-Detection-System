@@ -41,7 +41,10 @@ def analyze_text_emotion(text: str, threshold: float = 0.1) -> list:
 
     try:
         pipe    = registry.get("roberta")
-        results = pipe(text)
+        # RoBERTa supports 512 tokens including special tokens. API inputs may
+        # be longer; without a bound inference throws and looks like no emotion.
+        # This deliberately classifies the first window, not an entire document.
+        results = pipe(text, truncation=True, max_length=512)
 
         # HuggingFace pipeline returns [[{...}]] for single string input
         if isinstance(results, list) and len(results) > 0:

@@ -1,28 +1,28 @@
 {
-  "session_id": "sess-mock-text_onl",
+  "session_id": "sess-mock-text_only_joy",
   "user_input": {
     "text": "This is absolutely wonderful news, I love it!",
-    "timestamp": "2026-08-25T09:53:45Z"
+    "timestamp": "2026-09-30T14:44:33Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "joy",
-    "confidence": 0.69,
+    "confidence": 0.63,
     "emotion_probabilities": {
-      "happy": 0.48,
-      "sad": 0.01,
-      "angry": 0.01,
-      "surprised": 0.01,
+      "happy": 0.0,
+      "sad": 0.02,
+      "angry": 0.02,
+      "surprised": 0.02,
+      "neutral": 0.01,
+      "empathetic": 0.0,
+      "concerned": 0.0,
       "fear": 0.01,
       "disgust": 0.01,
-      "neutral": 0.01,
-      "empathetic": 0.01,
-      "concerned": 0.01,
-      "shame": 0.01,
-      "guilt": 0.01,
-      "anxiety": 0.01,
-      "frustration": 0.01,
-      "joy": 0.39,
-      "calm": 0.01
+      "shame": 0.0,
+      "guilt": 0.0,
+      "anxiety": 0.0,
+      "frustration": 0.0,
+      "joy": 0.91,
+      "calm": 0.0
     }
   },
   "tone_analysis": {

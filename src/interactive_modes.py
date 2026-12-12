@@ -13,6 +13,7 @@ import os
 import threading
 
 import numpy as np
+from src.core.config import ASR_LANGUAGE, ASR_BEAM_SIZE
 
 SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -57,35 +58,13 @@ from src.streaming.unified_pipeline import build_text_state, build_voice_state
 _WHISPER_LOCK = threading.Lock()
 
 
-# ── Whisper hallucination patterns ────────────────────────────────────────────
-# Whisper produces these on silence, background noise, or very short audio.
-_WHISPER_HALLUCINATIONS = {
-    "", " ", "...", ". . .", "....", " ...",
-    "you", "the", "a",
-    "thank you", "thanks",
-    "bye", "goodbye",
-    "hmm", "mm", "um",
-}
-
-
 def _is_hallucination(text: str) -> bool:
     """
-    Returns True if Whisper output is a known hallucination pattern
-    and should be treated as empty transcription.
+    Rejects empty/punctuation-only output. Words alone cannot prove a
+    hallucination: "thanks", "no" and "OK" are valid, informative utterances.
+    Silence/VAD and the decoder's no-speech checks handle acoustic evidence.
     """
-    if not text:
-        return True
-    cleaned = text.strip().lower()
-    # All dots or all spaces
-    if all(c in ".… " for c in cleaned):
-        return True
-    # Known bad outputs
-    if cleaned in _WHISPER_HALLUCINATIONS:
-        return True
-    # Single or two character outputs are always noise
-    if len(cleaned) <= 2:
-        return True
-    return False
+    return not text or not any(character.isalnum() for character in text)
 
 
 def _check_audio_has_speech(
@@ -153,6 +132,11 @@ def process_voice_pipeline(wav_path: str):
     if not SEREngine or not wav_path or not os.path.exists(wav_path):
         return None, None, "N/A", "N/A"
 
+    # Gate BOTH branches. Previously the same silent file skipped Whisper but
+    # still received a confident SpeechBrain emotion from microphone silence.
+    if not _check_audio_has_speech(wav_path):
+        return None, None, "N/A", "N/A"
+
     import concurrent.futures
 
     # ── SER and STT run CONCURRENTLY ─────────────────────────────────────────
@@ -175,16 +159,14 @@ def process_voice_pipeline(wav_path: str):
             return "N/A", 0.0
 
     def _run_stt():
-        # The silence gate stays INSIDE this branch so it still runs before
-        # Whisper — it exists to stop Whisper hallucinating on silence.
-        if not _check_audio_has_speech(wav_path):
-            print("[VoicePipeline] ⚠️  Audio appears silent — skipping Whisper.")
-            return "N/A"
         try:
             from src.core.model_registry import registry
             model = registry.get("whisper")
             with _WHISPER_LOCK:
-                transcription = model.transcribe(wav_path)
+                transcription = model.transcribe(
+                    wav_path, language=ASR_LANGUAGE, beam_size=ASR_BEAM_SIZE,
+                    temperature=0.0, condition_on_previous_text=False, fp16=False,
+                )
             raw_text = transcription["text"].strip()
 
             if _is_hallucination(raw_text):

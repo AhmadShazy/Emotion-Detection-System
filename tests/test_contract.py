@@ -198,6 +198,19 @@ def test_index_matches_files_on_disk():
     )
 
 
+def test_frozen_examples_have_independent_sessions():
+    sessions = []
+    for path in _payload_files():
+        with open(path, encoding="utf-8") as handle:
+            sessions.append(json.load(handle)["session_id"])
+    assert len(sessions) == len(set(sessions)), "scenario history must not leak between examples"
+
+
+def test_neutral_example_is_actually_neutral():
+    with open(os.path.join(PAYLOAD_DIR, "text_only_neutral.json"), encoding="utf-8") as handle:
+        assert json.load(handle)["emotion_analysis"]["dominant_emotion"] == "neutral"
+
+
 def test_examples_cover_the_hard_cases():
     """
     The whole point of these examples is that the LLM team sees more than the

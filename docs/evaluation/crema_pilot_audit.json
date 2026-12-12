@@ -1,0 +1,133 @@
+{
+  "archive_sha256": "68b4042fac5d5f3cafbdd0343dc7ae4465e2b1ef77b8aafaa6313e86551309c3",
+  "manifest_sha256": "813dab0277b156e10e0694fc28ab4ceb13c1f9b0b5f435cb5ebc23b270484214",
+  "verified_feature_records": 912,
+  "verified_predictions": 180,
+  "verified_exported_heads": [
+    "voice",
+    "face",
+    "fusion"
+  ],
+  "source_matches": {
+    "extractor_sha256": true,
+    "face_rules_sha256": true,
+    "fusion_rules_sha256": true,
+    "voice_builder_sha256": true,
+    "fit_code_sha256": true
+  },
+  "split_actor_counts": {
+    "train": 49,
+    "fusion_train": 12,
+    "validation": 15,
+    "test": 15
+  },
+  "reference_support": {
+    "voice": {
+      "neutral": 91,
+      "angry": 27,
+      "happy": 10,
+      "sad": 11,
+      "fear": 18,
+      "disgust": 8
+    },
+    "face": {
+      "angry": 22,
+      "disgust": 22,
+      "neutral": 56,
+      "fear": 16,
+      "happy": 27,
+      "sad": 24
+    },
+    "fusion": {
+      "angry": 25,
+      "disgust": 14,
+      "neutral": 54,
+      "happy": 28,
+      "sad": 21,
+      "fear": 26
+    }
+  },
+  "paired_actor_bootstrap": {
+    "voice_candidate_vs_voice_baseline": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        -0.10179640718562877,
+        0.12804878048780488
+      ],
+      "macro_f1_delta_interval95": [
+        0.05060139264168232,
+        0.2451170499974248
+      ]
+    },
+    "face_candidate_vs_face_baseline": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        -0.006173798021624135,
+        0.20833333333333331
+      ],
+      "macro_f1_delta_interval95": [
+        0.16990602888486486,
+        0.3180717318831672
+      ]
+    },
+    "fusion_candidate_vs_fusion_baseline": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        0.10240963855421692,
+        0.24705882352941178
+      ],
+      "macro_f1_delta_interval95": [
+        0.21956598695154136,
+        0.3798513444090889
+      ]
+    },
+    "fusion_candidate_vs_fusion_equal_average": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        -0.029416115558649498,
+        0.0935672514619883
+      ],
+      "macro_f1_delta_interval95": [
+        -0.018301232841632115,
+        0.12205635569408026
+      ]
+    },
+    "fusion_candidate_vs_fusion_voice_only": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        0.07558139534883723,
+        0.21474504977774486
+      ],
+      "macro_f1_delta_interval95": [
+        0.10717917127866446,
+        0.2674644546363849
+      ]
+    },
+    "fusion_candidate_vs_fusion_face_only": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        -0.023391812865497075,
+        0.1595092024539877
+      ],
+      "macro_f1_delta_interval95": [
+        -0.0353826863623046,
+        0.13659886895012424
+      ]
+    }
+  },
+  "sampling_caveat": "Descriptive validation intervals; selection optimism is not corrected",
+  "test_evaluated": false,
+  "production_models_changed": false
+}

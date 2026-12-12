@@ -1,0 +1,92 @@
+{
+  "scope": "Pilot validation diagnosis, not a new experiment or final test",
+  "models_changed": false,
+  "sadness": {
+    "voice": {
+      "baseline": {
+        "sad_reference_examples": 11,
+        "predictions_for_sad_references": {
+          "neutral": 5,
+          "sad": 6
+        },
+        "false_sad_predictions_by_reference": {
+          "fear": 5,
+          "neutral": 13,
+          "disgust": 1
+        }
+      },
+      "candidate": {
+        "sad_reference_examples": 11,
+        "predictions_for_sad_references": {
+          "fear": 4,
+          "disgust": 2,
+          "neutral": 3,
+          "sad": 2
+        },
+        "false_sad_predictions_by_reference": {
+          "neutral": 6,
+          "fear": 2,
+          "disgust": 1
+        }
+      }
+    },
+    "face": {
+      "baseline": {
+        "sad_reference_examples": 24,
+        "predictions_for_sad_references": {
+          "neutral": 17,
+          "angry": 5,
+          "happy": 2
+        },
+        "false_sad_predictions_by_reference": {}
+      },
+      "candidate": {
+        "sad_reference_examples": 24,
+        "predictions_for_sad_references": {
+          "neutral": 7,
+          "disgust": 5,
+          "happy": 4,
+          "sad": 3,
+          "fear": 4,
+          "angry": 1
+        },
+        "false_sad_predictions_by_reference": {
+          "neutral": 15,
+          "disgust": 4,
+          "angry": 3,
+          "fear": 2
+        }
+      }
+    },
+    "fusion": {
+      "baseline": {
+        "sad_reference_examples": 21,
+        "predictions_for_sad_references": {
+          "neutral": 12,
+          "sad": 7,
+          "angry": 2
+        },
+        "false_sad_predictions_by_reference": {
+          "fear": 11,
+          "neutral": 6,
+          "disgust": 2
+        }
+      },
+      "candidate": {
+        "sad_reference_examples": 21,
+        "predictions_for_sad_references": {
+          "sad": 6,
+          "fear": 3,
+          "disgust": 5,
+          "neutral": 4,
+          "happy": 3
+        },
+        "false_sad_predictions_by_reference": {
+          "disgust": 1,
+          "neutral": 8,
+          "fear": 4
+        }
+      }
+    }
+  }
+}

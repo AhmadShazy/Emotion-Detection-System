@@ -1,4 +1,5 @@
 from collections import deque
+from src.core.emotion_scores import round_distribution
 
 
 class EmotionStateManager:
@@ -59,7 +60,6 @@ class EmotionStateManager:
             "hap", "happy", "joy", "excitement", "amusement",
             "optimism", "admiration", "approval", "caring",
             "desire", "gratitude", "love", "pride", "relief",
-            "curiosity", "surprise",
         ]:
             return "happy"
 
@@ -80,22 +80,24 @@ class EmotionStateManager:
         # "My car broke down" → happy
         if e in [
             "sad", "sadness", "grief", "disappointment",
-            "remorse", "embarrassment", "realization",
+            "remorse", "embarrassment",
         ]:
             return "sad"
 
         # ── Fear / Anxiety ────────────────────────────────────────────────────
         if e in [
-            "fear", "nervousness", "confusion", "anxiety",
+            "fear", "nervousness", "anxiety",
         ]:
             return "fear"
 
         # ── Surprised ─────────────────────────────────────────────────────────
-        if e in ["surprised", "surprise"]:
+        # Google's GoEmotions -> Ekman mapping groups these four together.
+        # Previously surprise was unreachable here because it matched happy.
+        if e in ["surprised", "surprise", "realization", "confusion", "curiosity"]:
             return "surprised"
 
         # ── Neutral ───────────────────────────────────────────────────────────
-        if e in ["neutral", "calm"]:
+        if e in ["neu", "neutral", "calm"]:
             return "neutral"
 
         # Unrecognized — log so we can add it
@@ -121,7 +123,7 @@ class EmotionStateManager:
         elif f_emo == "sad" and v_emo == "neutral":
             conflict_flag    = True
             conflict_type    = "internal_sadness"
-            conflict_details = "Face shows sadness while voice tries to remain neutral."
+            conflict_details = "Face shows sadness while voice is neutral."
         elif f_emo == "happy" and v_emo == "sad":
             conflict_flag    = True
             conflict_type    = "masked_sadness"
@@ -158,6 +160,20 @@ class EmotionStateManager:
         """
         Fuses modalities adaptively and returns a rich result map.
         """
+        # A failed model or unreadable modality is absent evidence. It must
+        # neither dilute another signal nor activate conflict reweighting.
+        def usable(state):
+            if not state or not state.get("emotion"):
+                return None
+            confidence = state.get("confidence", 0.0)
+            reliability = state.get("reliability", 0.0)
+            if not (0.0 < confidence <= 1.0 and 0.0 < reliability <= 1.0):
+                return None
+            return state
+
+        text_state = usable(text_state)
+        voice_state = usable(voice_state)
+        face_state = usable(face_state)
         scores              = {}
         total_active_weight = 0.0
 
@@ -258,7 +274,7 @@ class EmotionStateManager:
         alpha            = 0.7
         historical_score = 0.0
 
-        if self.emotion_memory:
+        if total_active_weight > 0 and self.emotion_memory:
             history_count = sum(
                 1 for e in self.emotion_memory if e == target_emotion
             )
@@ -275,25 +291,19 @@ class EmotionStateManager:
         )
 
         self.current_stable_emotion = target_emotion
-        self.emotion_memory.append(target_emotion)
+        if total_active_weight > 0:
+            self.emotion_memory.append(target_emotion)
 
         trend, stability, volatility = self.calculate_dynamics()
 
         # ── Build full probability output — all 7 core emotions ───────────────
-        probs_output = {
-            e: 0.01
-            for e in [
-                "happy", "angry", "sad", "surprised",
-                "fear", "disgust", "neutral",
-            ]
-        }
-        for k, v in raw_probabilities.items():
-            probs_output[k] = v
-
-        others_sum = sum(
-            v for k, v in probs_output.items() if k != target_emotion
-        )
-        probs_output[target_emotion] = max(0.01, 1.0 - others_sum)
+        # Unassigned evidence is uncertainty, not extra support for the winner.
+        # The previous winner-complement rule made a lone 0.10 prediction look
+        # like 0.94. Spread residual mass equally over the supported core labels.
+        core_labels = ("happy", "angry", "sad", "surprised", "fear", "disgust", "neutral")
+        residual = max(0.0, 1.0 - sum(raw_probabilities.values())) / len(core_labels)
+        probs_output = round_distribution({e: raw_probabilities.get(e, 0.0) + residual
+                                           for e in core_labels})
 
         result = {
             "dominant_emotion": self.current_stable_emotion,

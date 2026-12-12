@@ -1,33 +1,33 @@
 {
-  "session_id": "sess-mock-no_speec",
+  "session_id": "sess-mock-no_speech_detected",
   "user_input": {
     "text": "",
-    "timestamp": "2026-08-25T09:53:45Z"
+    "timestamp": "2026-09-30T14:44:36Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "neutral",
     "confidence": 0.0,
     "emotion_probabilities": {
-      "happy": 0.09,
-      "sad": 0.07,
-      "angry": 0.07,
-      "surprised": 0.07,
-      "fear": 0.07,
-      "disgust": 0.07,
-      "neutral": 0.0,
-      "empathetic": 0.07,
-      "concerned": 0.07,
-      "shame": 0.07,
-      "guilt": 0.07,
-      "anxiety": 0.07,
-      "frustration": 0.07,
-      "joy": 0.07,
-      "calm": 0.07
+      "happy": 0.15,
+      "sad": 0.14,
+      "angry": 0.15,
+      "surprised": 0.14,
+      "neutral": 0.14,
+      "empathetic": 0.0,
+      "concerned": 0.0,
+      "fear": 0.14,
+      "disgust": 0.14,
+      "shame": 0.0,
+      "guilt": 0.0,
+      "anxiety": 0.0,
+      "frustration": 0.0,
+      "joy": 0.0,
+      "calm": 0.0
     }
   },
   "tone_analysis": {
-    "tone": "measured",
-    "confidence": 0.75
+    "tone": "neutral",
+    "confidence": 0.0
   },
   "conflict_analysis": {
     "detected": false,
