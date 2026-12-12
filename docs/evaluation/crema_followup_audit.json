@@ -1,0 +1,98 @@
+{
+  "status": "passed",
+  "validation_clips": 1224,
+  "json_prediction_chains_verified": [
+    "face_followup",
+    "fusion_equal_average",
+    "fusion_face_only",
+    "fusion_followup",
+    "fusion_voice_only",
+    "fusion_weighted_average",
+    "voice_followup"
+  ],
+  "metric_sets_reproduced": 10,
+  "original_archive_sha256": "4907cd312e626d38c030bbef1fa561e538ad15c61565a821988af97f0d678174",
+  "candidate_heads_sha256": "278d894ec98d90fc6f47491f8c5db2dae2f7cac86ffd13d110fdba53a8046d8f",
+  "validation_sha256": "d8c45f3ea75aec881ee9e15f955be06821cdc492511f1422cff5e22dcf964cc5",
+  "paired_actor_intervals": {
+    "voice_followup_minus_baseline": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        0.013586035996229531,
+        0.11764705882352944
+      ],
+      "macro_f1_delta_interval95": [
+        0.13633870474173812,
+        0.22801228174297758
+      ]
+    },
+    "voice_followup_minus_colab": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        0.04856115107913672,
+        0.09584179969796544
+      ],
+      "macro_f1_delta_interval95": [
+        -0.0006107722803634154,
+        0.0430663952861178
+      ]
+    },
+    "face_followup_minus_baseline": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        0.15596599782310352,
+        0.30404694488613637
+      ],
+      "macro_f1_delta_interval95": [
+        0.24128103981570992,
+        0.36909928295099886
+      ]
+    },
+    "face_followup_minus_colab": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        -0.017574692442882237,
+        0.06784290531353675
+      ],
+      "macro_f1_delta_interval95": [
+        -0.05472309660983484,
+        0.014142264188234404
+      ]
+    },
+    "fusion_followup_minus_baseline": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        0.14410218340611355,
+        0.2591336553945249
+      ],
+      "macro_f1_delta_interval95": [
+        0.2635478328659875,
+        0.3882359078883115
+      ]
+    },
+    "fusion_followup_minus_colab": {
+      "actors": 15,
+      "replicates": 5000,
+      "seed": 20261004,
+      "accuracy_delta_interval95": [
+        0.02266684270390154,
+        0.06820443055941197
+      ],
+      "macro_f1_delta_interval95": [
+        0.002750820624425677,
+        0.03756269909743546
+      ]
+    }
+  },
+  "test_evaluated": false
+}

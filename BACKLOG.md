@@ -230,9 +230,21 @@ Spending time here is a mistake at this stage.
 - **`print()` instead of `logging`.** The correlation and traceback fixes above
   are the part that matters; a project-wide migration buys filtering nobody will
   use before the demo.
-- **Model accuracy and retraining.** Deferred by decision. Note that
-  `text_only_neutral` maps "Okay, that works for me." to `happy` via RoBERTa's
-  `approval` label — a label-mapping question, not a fusion one.
+- **Model accuracy and retraining.** Reopened in September 2026. Text family
+  mapping and inference/fusion defects are corrected, with measured text
+  improvement on the official test split. The CREMA-D pilot and full-development
+  export are audited: 6,213 feature records and 1,224 full-validation predictions.
+  Class regressions prevent automatic promotion. The declared actor-grouped
+  class-weight/regularization follow-up completed and its exported predictions
+  were reproduced; no configuration passed every training-fold check.
+  A bounded nonlinear comparison completed on training actors only (12 settings).
+  Revise the provisional precision guard, whose face baseline has denominator
+  one, before production selection. Test actors remain locked.
+  See `docs/FULL_DATA_RESULTS.md`, `docs/REGRESSION_FOLLOWUP_PLAN.md` and
+  `docs/MODEL_ACCURACY_REVIEW.md` for evidence and the remaining work.
+  The public-data/Colab pipeline is implemented in `training/` and
+  `notebooks/Emotion_Accuracy_Colab.ipynb`; final testing and model promotion
+  remain pending. See `docs/PUBLIC_DATA_TRAINING.md`.
 - **Missing `contract_version` and `turn_index`, `src/streaming` naming.** All
   real, all cosmetic with one consumer, one repo and one deadline.
 

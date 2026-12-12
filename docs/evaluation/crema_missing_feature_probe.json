@@ -1,0 +1,26 @@
+{
+  "clip": "1032_TAI_DIS_XX",
+  "purpose": "Reproduce feature extraction for the first missing clip; not an accuracy evaluation",
+  "device": "cpu",
+  "platform": "Windows local environment",
+  "status": {
+    "expected": 1,
+    "ready": 1,
+    "missing": [],
+    "invalid": []
+  },
+  "voice_shape": [
+    768
+  ],
+  "face_shape": [
+    104
+  ],
+  "all_features_finite": true,
+  "media_checksums_match": {
+    "audio": true,
+    "video": true
+  },
+  "face_detected": true,
+  "extractor_sha256": "7301dae7e606dda8b2e69b54574941411bc6b881ae9f380440fbe4944b393d55",
+  "limitation": "Local CPU success does not establish why the earlier Colab GPU extraction stopped."
+}

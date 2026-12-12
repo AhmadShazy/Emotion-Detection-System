@@ -1,0 +1,165 @@
+{
+  "purpose": "Inference smoke test; no ground truth, no accuracy or WER claim",
+  "models_loaded": [
+    "roberta",
+    "whisper",
+    "faster_whisper",
+    "speechbrain",
+    "mediapipe"
+  ],
+  "blank_frame_returns_no_face": true,
+  "asr_settings": {
+    "language": "en",
+    "beam_size": 5
+  },
+  "torch_threads": 4,
+  "recordings": [
+    {
+      "file": "mic_2026-04-26-22-35.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.291,
+      "ser_valid": true,
+      "upload_seconds": 8.63,
+      "upload_transcript_words": 32,
+      "upload_text_available": true,
+      "upload_voice_available": true,
+      "live_seconds": 2.546,
+      "live_transcript_words": 32,
+      "live_payload_valid": true
+    },
+    {
+      "file": "multimodal_2026-04-27-00-06-30.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 28.886,
+      "ser_seconds": 6.803,
+      "ser_valid": true,
+      "upload_seconds": 13.562,
+      "upload_transcript_words": 19,
+      "upload_text_available": true,
+      "upload_voice_available": true,
+      "live_seconds": 2.124,
+      "live_transcript_words": 15,
+      "live_payload_valid": true
+    },
+    {
+      "file": "multimodal_2026-04-27-00-08-55.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 19.968,
+      "ser_seconds": 4.205,
+      "ser_valid": true,
+      "upload_seconds": 11.082,
+      "upload_transcript_words": 12,
+      "upload_text_available": true,
+      "upload_voice_available": true,
+      "live_seconds": 3.137,
+      "live_transcript_words": 13,
+      "live_payload_valid": true
+    },
+    {
+      "file": "multimodal_2026-04-27-01-31-02.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 27.456,
+      "ser_seconds": 7.763,
+      "ser_valid": true
+    },
+    {
+      "file": "multimodal_2026-04-27-01-43-36.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 23.5,
+      "ser_seconds": 6.391,
+      "ser_valid": true
+    },
+    {
+      "file": "multimodal_2026-04-27-02-27-17.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 24.0,
+      "ser_seconds": 5.309,
+      "ser_valid": true
+    },
+    {
+      "file": "multimodal_2026-04-27-13-42-37.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 42.0,
+      "ser_seconds": 12.198,
+      "ser_valid": true
+    },
+    {
+      "file": "multimodal_mm-1ca96ce9_2026-05-04-10-31-54.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.504,
+      "ser_valid": true
+    },
+    {
+      "file": "ser_2026-04-26-22-34-43.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.772,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-26-23-40-27.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.294,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-26-23-41-30.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.331,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-26-23-42-16.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.452,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-27-00-05-46.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.184,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-27-01-23-35.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.478,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-27-02-26-43.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.39,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-27-12-57-29.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.276,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-27-13-40-07.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.717,
+      "ser_valid": true
+    },
+    {
+      "file": "voice_analysis_2026-04-27-13-41-39.wav",
+      "sample_rate": 16000,
+      "duration_seconds": 10.0,
+      "ser_seconds": 2.164,
+      "ser_valid": true
+    }
+  ]
+}

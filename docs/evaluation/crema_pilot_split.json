@@ -1,0 +1,228 @@
+{
+  "revision": "1658cd342dff90010aa843eaeebd53610a08b1dc",
+  "clips": 1092,
+  "per_actor": 12,
+  "splits": {
+    "train": {
+      "actors": [
+        "1002",
+        "1004",
+        "1006",
+        "1007",
+        "1009",
+        "1010",
+        "1011",
+        "1013",
+        "1014",
+        "1015",
+        "1016",
+        "1017",
+        "1019",
+        "1020",
+        "1021",
+        "1022",
+        "1024",
+        "1025",
+        "1026",
+        "1027",
+        "1028",
+        "1029",
+        "1030",
+        "1033",
+        "1037",
+        "1040",
+        "1042",
+        "1044",
+        "1048",
+        "1052",
+        "1055",
+        "1056",
+        "1057",
+        "1058",
+        "1061",
+        "1064",
+        "1066",
+        "1069",
+        "1071",
+        "1073",
+        "1074",
+        "1077",
+        "1081",
+        "1082",
+        "1084",
+        "1086",
+        "1087",
+        "1088",
+        "1089"
+      ],
+      "clips": 588,
+      "media_bytes": 243204767,
+      "unique_labels": {
+        "voice": {
+          "neutral": 312,
+          "fear": 59,
+          "sad": 27,
+          "disgust": 45,
+          "angry": 68,
+          "happy": 22
+        },
+        "face": {
+          "disgust": 86,
+          "fear": 52,
+          "neutral": 179,
+          "happy": 100,
+          "angry": 73,
+          "sad": 62
+        },
+        "fusion": {
+          "disgust": 92,
+          "fear": 81,
+          "neutral": 164,
+          "happy": 94,
+          "angry": 75,
+          "sad": 48
+        }
+      }
+    },
+    "fusion_train": {
+      "actors": [
+        "1005",
+        "1023",
+        "1039",
+        "1045",
+        "1047",
+        "1054",
+        "1065",
+        "1067",
+        "1072",
+        "1083",
+        "1090",
+        "1091"
+      ],
+      "clips": 144,
+      "media_bytes": 59177293,
+      "unique_labels": {
+        "voice": {
+          "angry": 13,
+          "happy": 5,
+          "sad": 4,
+          "neutral": 86,
+          "fear": 12,
+          "disgust": 8
+        },
+        "face": {
+          "neutral": 43,
+          "happy": 23,
+          "disgust": 17,
+          "fear": 18,
+          "angry": 21,
+          "sad": 13
+        },
+        "fusion": {
+          "happy": 24,
+          "neutral": 38,
+          "disgust": 22,
+          "fear": 26,
+          "sad": 9,
+          "angry": 20
+        }
+      }
+    },
+    "validation": {
+      "actors": [
+        "1001",
+        "1003",
+        "1008",
+        "1031",
+        "1032",
+        "1034",
+        "1036",
+        "1041",
+        "1049",
+        "1050",
+        "1060",
+        "1063",
+        "1068",
+        "1075",
+        "1079"
+      ],
+      "clips": 180,
+      "media_bytes": 75162590,
+      "unique_labels": {
+        "voice": {
+          "neutral": 91,
+          "angry": 27,
+          "happy": 10,
+          "sad": 11,
+          "fear": 18,
+          "disgust": 8
+        },
+        "face": {
+          "angry": 22,
+          "disgust": 22,
+          "neutral": 56,
+          "fear": 16,
+          "happy": 27,
+          "sad": 24
+        },
+        "fusion": {
+          "angry": 25,
+          "disgust": 14,
+          "neutral": 54,
+          "happy": 28,
+          "sad": 21,
+          "fear": 26
+        }
+      }
+    },
+    "test": {
+      "actors": [
+        "1012",
+        "1018",
+        "1035",
+        "1038",
+        "1043",
+        "1046",
+        "1051",
+        "1053",
+        "1059",
+        "1062",
+        "1070",
+        "1076",
+        "1078",
+        "1080",
+        "1085"
+      ],
+      "clips": 180,
+      "media_bytes": 69488542,
+      "unique_labels": {
+        "voice": {
+          "angry": 24,
+          "happy": 8,
+          "neutral": 86,
+          "sad": 10,
+          "disgust": 17,
+          "fear": 16
+        },
+        "face": {
+          "disgust": 33,
+          "happy": 32,
+          "fear": 22,
+          "neutral": 51,
+          "angry": 18,
+          "sad": 15
+        },
+        "fusion": {
+          "disgust": 34,
+          "happy": 28,
+          "fear": 31,
+          "neutral": 48,
+          "angry": 24,
+          "sad": 5
+        }
+      }
+    }
+  },
+  "test_media_downloaded": false,
+  "label_policy": "Unique perception majority for training/F1; ties retained for set accuracy"
+}
