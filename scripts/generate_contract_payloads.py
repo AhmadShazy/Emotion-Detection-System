@@ -70,7 +70,7 @@ SCENARIOS = [
     {
         "name": "text_only_neutral",
         "why":  "Plainest case. Text mode, nothing notable in the message.",
-        "text": "Okay, that works for me.",
+        "text": "The meeting is scheduled for three o'clock.",
         "voice": None, "face": None,
     },
     {
@@ -143,15 +143,20 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
 
     from src.core.model_registry import registry
-    registry.load_all()
+    # These scenarios use real text predictions and explicit face/voice states;
+    # loading speech models adds cost without contributing to the examples.
+    if not registry.is_available("roberta"):
+        registry._load_roberta()
 
     from src.interactive_modes import process_text_emotion
-    from src.streaming.unified_pipeline import process_and_print_unified_json
+    from src.streaming.unified_pipeline import process_and_print_unified_json, close_session
 
     index = []
 
     for spec in SCENARIOS:
         name = spec["name"]
+        session_id = f"sess-mock-{name}"
+        close_session(session_id)
 
         # Real RoBERTa pass, so the text state is never invented.
         text_state = process_text_emotion(spec["text"]) if spec["text"] else None
@@ -165,7 +170,7 @@ def main():
             face_emo_raw=(spec["face"] or {}).get("emotion") or "neutral",
             # Each scenario gets its own session so smoothing history never
             # leaks between examples.
-            session_id=f"sess-mock-{name[:8]}",
+            session_id=session_id,
         )
 
         path = os.path.join(OUT_DIR, f"{name}.json")

@@ -1,28 +1,28 @@
 {
-  "session_id": "sess-mock-conflict",
+  "session_id": "sess-mock-conflict_internal_sadness",
   "user_input": {
     "text": "I am okay. Just tired.",
-    "timestamp": "2026-08-25T09:53:45Z"
+    "timestamp": "2026-09-30T14:44:35Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "sad",
     "confidence": 0.19,
     "emotion_probabilities": {
-      "happy": 0.14,
-      "sad": 0.32,
-      "angry": 0.02,
-      "surprised": 0.02,
-      "fear": 0.02,
-      "disgust": 0.02,
-      "neutral": 0.3,
-      "empathetic": 0.02,
-      "concerned": 0.02,
-      "shame": 0.02,
-      "guilt": 0.02,
-      "anxiety": 0.02,
-      "frustration": 0.02,
-      "joy": 0.02,
-      "calm": 0.02
+      "happy": 0.15,
+      "sad": 0.33,
+      "angry": 0.07,
+      "surprised": 0.06,
+      "neutral": 0.27,
+      "empathetic": 0.0,
+      "concerned": 0.0,
+      "fear": 0.06,
+      "disgust": 0.06,
+      "shame": 0.0,
+      "guilt": 0.0,
+      "anxiety": 0.0,
+      "frustration": 0.0,
+      "joy": 0.0,
+      "calm": 0.0
     }
   },
   "tone_analysis": {
@@ -32,6 +32,6 @@
   "conflict_analysis": {
     "detected": true,
     "type": "internal_sadness",
-    "details": "Face shows sadness while voice tries to remain neutral."
+    "details": "Face shows sadness while voice is neutral."
   }
 }

@@ -1,33 +1,33 @@
 {
-  "session_id": "sess-mock-text_onl",
+  "session_id": "sess-mock-text_only_neutral",
   "user_input": {
-    "text": "Okay, that works for me.",
-    "timestamp": "2026-08-25T09:53:45Z"
+    "text": "The meeting is scheduled for three o'clock.",
+    "timestamp": "2026-09-30T14:44:32Z"
   },
   "emotion_analysis": {
-    "dominant_emotion": "happy",
-    "confidence": 0.49,
+    "dominant_emotion": "neutral",
+    "confidence": 0.66,
     "emotion_probabilities": {
-      "happy": 0.72,
-      "sad": 0.02,
-      "angry": 0.02,
-      "surprised": 0.02,
-      "fear": 0.02,
-      "disgust": 0.02,
-      "neutral": 0.02,
-      "empathetic": 0.02,
-      "concerned": 0.02,
-      "shame": 0.02,
-      "guilt": 0.02,
-      "anxiety": 0.02,
-      "frustration": 0.02,
-      "joy": 0.02,
-      "calm": 0.02
+      "happy": 0.01,
+      "sad": 0.01,
+      "angry": 0.01,
+      "surprised": 0.01,
+      "neutral": 0.95,
+      "empathetic": 0.0,
+      "concerned": 0.0,
+      "fear": 0.01,
+      "disgust": 0.0,
+      "shame": 0.0,
+      "guilt": 0.0,
+      "anxiety": 0.0,
+      "frustration": 0.0,
+      "joy": 0.0,
+      "calm": 0.0
     }
   },
   "tone_analysis": {
-    "tone": "cheerful",
-    "confidence": 0.8
+    "tone": "measured",
+    "confidence": 0.75
   },
   "conflict_analysis": {
     "detected": false,
