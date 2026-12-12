@@ -2,7 +2,7 @@
   "session_id": "sess-mock-conflict_suppressed_frustration",
   "user_input": {
     "text": "Sure, I can redo it.",
-    "timestamp": "2026-09-30T14:44:35Z"
+    "timestamp": "2026-12-12T23:52:17Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "angry",
@@ -13,7 +13,6 @@
       "angry": 0.43,
       "surprised": 0.04,
       "neutral": 0.15,
-      "empathetic": 0.0,
       "concerned": 0.0,
       "fear": 0.04,
       "disgust": 0.04,

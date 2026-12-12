@@ -55,10 +55,10 @@ CONFLICT_TYPES = {
     "internal_sadness",        # sad face, neutral voice
 }
 
-# The 15 emotion classes. Every payload carries all fifteen, always.
+# The 14 emotion classes. Every payload carries all fourteen, always.
 EMOTION_CLASSES = {
     "happy", "sad", "angry", "surprised", "neutral",
-    "empathetic", "concerned", "fear", "disgust",
+    "concerned", "fear", "disgust",
     "shame", "guilt", "anxiety", "frustration", "joy", "calm",
 }
 
@@ -106,7 +106,7 @@ def assert_valid_payload(payload: dict, source: str):
 
     assert ea["dominant_emotion"] in EMOTION_CLASSES, (
         f"{source}: dominant_emotion '{ea['dominant_emotion']}' is outside the "
-        f"agreed 15 classes"
+        f"agreed 14 classes"
     )
 
     conf = ea["confidence"]
@@ -115,7 +115,7 @@ def assert_valid_payload(payload: dict, source: str):
 
     probs = ea["emotion_probabilities"]
     assert set(probs) == EMOTION_CLASSES, (
-        f"{source}: emotion_probabilities must contain exactly the 15 classes.\n"
+        f"{source}: emotion_probabilities must contain exactly the 14 classes.\n"
         f"  missing: {sorted(EMOTION_CLASSES - set(probs))}\n"
         f"  extra:   {sorted(set(probs) - EMOTION_CLASSES)}"
     )

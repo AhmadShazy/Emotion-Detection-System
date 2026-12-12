@@ -16,6 +16,15 @@ Effort estimates are for someone who already knows the codebase.
 
 ## Done
 
+- [x] **Contract and backlog honesty pass (v1.4).** `empathetic` was a class no
+      model, rule or fusion step could produce, so it was removed from the
+      contract, adapter, schema example, frontend colours and payloads.
+      `tone: "neutral"` is produced (no usable evidence, confidence 0.0), so it
+      stays. Three stale backlog entries were dropped because they were already
+      fixed: the `check_overflow()` dead code no longer exists, the README now
+      lists `/analyze/video` and `/mock/*` with no phantom endpoints or OpenFace
+      credit, and the four "unused" schema classes are the nested models of
+      `UnifiedEmotionResponse`.
 - [x] **Confidence pointed away from conflict detection.** The emotional history
       was pre-seeded with five neutrals, so a first-turn neutral scored 0.97
       against a 0.70 documented ceiling and could never rise with persistence.
@@ -192,20 +201,10 @@ teammate's endpoint on every regeneration.
   and add `addopts = -ra` to `pytest.ini` so skip reasons print. **30 min.**
 - **`/analyze/voice` has no tests at all**, including `ensure_16k_mono`, which
   guards the failure the code itself calls "a confident WRONG label". **30 min.**
-- **Dead code claiming a safety property.** `call_session.py:148`
-  `check_overflow()` tests against 480,000 samples but the detector resets the
-  turn at 320,000, so `TURN_TOO_LONG` can never fire. **10 min.**
 - **Stack traces leak into 500 responses.** `str(exc)` is interpolated into
   error bodies; a `subprocess.TimeoutExpired` puts the full container path and
   every ffmpeg flag in the response. The `code` field `schemas/emotion.py`
   declares is never set by any route. **45 min.**
-- **Two enum values the system can never produce** — `dominant_emotion` can
-  never be `"empathetic"`, `tone` can never be `"neutral"`. A demo-honesty
-  issue: an examiner reading the contract may ask to see one. **20 min.**
-- **The README documents endpoints that do not exist** —
-  `/analyze/multimodal/start` and `/stop`, while omitting `/analyze/video` and
-  every `/mock/*` route, and still crediting OpenFace. Five unused schema
-  classes can go too.
 
 ---
 

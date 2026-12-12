@@ -20,7 +20,7 @@ class LLMAdapter:
     def __init__(self):
         self.all_emotions = [
             "happy", "sad", "angry", "surprised", "neutral",
-            "empathetic", "concerned", "fear", "disgust",
+            "concerned", "fear", "disgust",
             "shame", "guilt", "anxiety", "frustration",
             "joy", "calm",
         ]
@@ -130,7 +130,7 @@ class LLMAdapter:
                 return "amazed", 0.85
             return "excited" if voice in ["angry", "happy"] else "cheerful", 0.80
 
-        elif anchor in ["calm", "neutral", "empathetic", "concerned"]:
+        elif anchor in ["calm", "neutral", "concerned"]:
             return "measured" if voice == "neutral" else "conversational", 0.75
 
         return "neutral", 0.70
