@@ -163,6 +163,16 @@ teammate's endpoint on every regeneration.
 
 ## Soon after
 
+- **Improve the voice model.** The voice-only label is still SpeechBrain's
+  4-emotion IEMOCAP output (57.9% on the CREMA-D locked test; it can never say
+  disgust, fear or happy). The trained voice head scored 62.8% and finds those,
+  but recovered fewer sad clips (21.1% vs 33.3%), so it failed the sadness rule
+  and was not promoted (`docs/FINAL_TEST_RESULTS.md`). Next: record and label
+  English clips from the real mic (and webcam) to measure the current models in
+  the intended setting, then retry a voice model that keeps sadness recall, for
+  example temporal features or partial encoder fine-tuning on training actors.
+  The CREMA-D test actors are spent; a new comparison needs fresh labelled data.
+  **2-4 days.**
 - **The live client has no uplink backpressure.** `frontend/app.js` — both
   senders fire whenever the socket is open, roughly 0.6–0.9 Mbit/s sustained.
   A grep for `bufferedAmount` returns nothing. On weak wifi the browser buffers
