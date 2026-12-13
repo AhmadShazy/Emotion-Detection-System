@@ -227,7 +227,6 @@ function getEmotionColor(emotion) {
         shame:       'var(--emo-sad)',
         calm:        'var(--emo-neutral)',
         concerned:   'var(--emo-fear)',
-        empathetic:  'var(--emo-happy)',
     };
     return colors[(emotion || '').toLowerCase()] || 'var(--primary-color)';
 }

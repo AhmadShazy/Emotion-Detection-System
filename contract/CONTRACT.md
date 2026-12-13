@@ -1,4 +1,4 @@
-# Emotion Payload Contract — v1.3
+# Emotion Payload Contract — v1.4
 
 **The input module → the LLM module.**
 
@@ -45,8 +45,8 @@ someone saying *"It is fine, really."* with an angry voice and a smiling face:
     "confidence": 0.31,
     "emotion_probabilities": {
       "happy": 0.37, "sad": 0.03, "angry": 0.48, "surprised": 0.03,
-      "fear": 0.03, "disgust": 0.03, "neutral": 0.03, "empathetic": 0.0,
-      "concerned": 0.0, "shame": 0.0, "guilt": 0.0, "anxiety": 0.0,
+      "fear": 0.03, "disgust": 0.03, "neutral": 0.03, "concerned": 0.0,
+      "shame": 0.0, "guilt": 0.0, "anxiety": 0.0,
       "frustration": 0.0, "joy": 0.0, "calm": 0.0
     }
   },
@@ -104,12 +104,12 @@ user spoke.
 
 ### `emotion_analysis.dominant_emotion` · string
 
-**The system's estimated emotion label.** Always one of these 15:
+**The system's estimated emotion label.** Always one of these 14:
 
 ```
 happy   sad     angry       surprised   neutral
 joy     calm    fear        disgust     shame
-guilt   anxiety frustration empathetic  concerned
+guilt   anxiety frustration concerned
 ```
 
 ### `emotion_analysis.confidence` · float, 0.0–1.0
@@ -153,7 +153,7 @@ threshold against payloads generated before v1.2, re-check it.
 
 ### `emotion_analysis.emotion_probabilities` · object
 
-All 15 classes are present and sum to 1.00 (within floating-point precision).
+All 14 classes are present and sum to 1.00 (within floating-point precision).
 Despite the legacy field name, these are **normalized heuristic scores**, not
 calibrated probabilities that the user's emotion is correct.
 
@@ -269,8 +269,8 @@ looks like.
 The input module commits to these. They are enforced by `tests/test_contract.py`.
 
 1. Exactly the five top-level keys, always all present.
-2. `emotion_probabilities` always contains all 15 classes and sums to 1.00 ± 0.02.
-3. `dominant_emotion` is always one of the 15 classes.
+2. `emotion_probabilities` always contains all 14 classes and sums to 1.00 ± 0.02.
+3. `dominant_emotion` is always one of the 14 classes.
 4. `tone` is always one of the 13 listed values.
 5. `user_input.text` is always a string — possibly empty, never `null`.
 6. `timestamp` is always ISO-8601 UTC ending in `Z`.
@@ -283,6 +283,18 @@ Nothing is ever `null`. Every key is always present.
 ---
 
 ## Changelog
+
+### v1.4 — `empathetic` removed
+
+`empathetic` is no longer an emotion class. No model, mapping rule or fusion
+step ever produced it: it only appeared as a score key that was always 0.0.
+It describes how a reply should sound, which is the LLM's job, not something
+the input module measures about the user. `emotion_probabilities` now has
+14 keys. A consumer that indexed `["empathetic"]` should use `.get()` or drop
+the lookup; nothing else changed. The frozen examples were regenerated.
+
+`tone: "neutral"` stays. It is produced whenever there is no usable evidence
+(see `no_speech_detected`), with tone confidence 0.0.
 
 ### v1.3 — inference and score semantics corrected
 
