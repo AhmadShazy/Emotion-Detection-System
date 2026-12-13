@@ -2,7 +2,7 @@
   "session_id": "sess-mock-conflict_masked_anger",
   "user_input": {
     "text": "It is fine, really.",
-    "timestamp": "2026-09-30T14:44:34Z"
+    "timestamp": "2026-12-12T23:52:17Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "angry",
@@ -13,7 +13,6 @@
       "angry": 0.48,
       "surprised": 0.03,
       "neutral": 0.03,
-      "empathetic": 0.0,
       "concerned": 0.0,
       "fear": 0.03,
       "disgust": 0.03,

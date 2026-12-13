@@ -42,7 +42,7 @@ class EmotionAnalysis(BaseModel):
     dominant_emotion: str = Field(description="Top emotion after fusion.")
     confidence: float = Field(ge=0.0, le=1.0)
     emotion_probabilities: Dict[str, float] = Field(
-        description="Probability distribution across 15 emotion classes."
+        description="Probability distribution across 14 emotion classes."
     )
 
 
@@ -113,7 +113,7 @@ class UnifiedEmotionResponse(BaseModel):
                     "emotion_probabilities": {
                         "happy": 0.48, "sad": 0.01, "angry": 0.39,
                         "surprised": 0.01, "fear": 0.01, "disgust": 0.01,
-                        "neutral": 0.01, "empathetic": 0.01, "concerned": 0.01,
+                        "neutral": 0.01, "concerned": 0.02,
                         "shame": 0.01, "guilt": 0.01, "anxiety": 0.01,
                         "frustration": 0.01, "joy": 0.01, "calm": 0.01
                     }

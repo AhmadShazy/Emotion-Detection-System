@@ -2,7 +2,7 @@
   "session_id": "sess-mock-text_only_neutral",
   "user_input": {
     "text": "The meeting is scheduled for three o'clock.",
-    "timestamp": "2026-09-30T14:44:32Z"
+    "timestamp": "2026-12-12T23:52:16Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "neutral",
@@ -13,7 +13,6 @@
       "angry": 0.01,
       "surprised": 0.01,
       "neutral": 0.95,
-      "empathetic": 0.0,
       "concerned": 0.0,
       "fear": 0.01,
       "disgust": 0.0,

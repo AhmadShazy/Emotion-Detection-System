@@ -96,7 +96,7 @@ _expiry_thread.start()
 
 # ── Text state builder ────────────────────────────────────────────────────────
 
-def build_voice_state(emotion: str, confidence: float) -> dict | None:
+def build_voice_state(emotion: str, confidence: float, embedding=None) -> dict | None:
     """
     Builds the voice modality dict the fusion engine consumes.
 
@@ -115,7 +115,7 @@ def build_voice_state(emotion: str, confidence: float) -> dict | None:
         return None
 
     reliability = min(1.0, confidence + 0.15)
-    return {
+    state = {
         "source":          "voice",
         "emotion":         emotion,
         "confidence":      round(confidence, 4),
@@ -123,6 +123,18 @@ def build_voice_state(emotion: str, confidence: float) -> dict | None:
         "peak_emotion":    emotion,
         "reliability":     round(reliability, 4),
     }
+
+    # The voice head's scores feed ONLY the learned voice+face fusion. The
+    # voice label above stays on SpeechBrain's IEMOCAP output: the voice head
+    # failed the sadness check on the CREMA-D locked test.
+    if embedding is not None:
+        from src.core import crema_heads
+        if crema_heads.enabled():
+            try:
+                state["head_raw_probabilities"] = crema_heads.predict_voice(embedding)["raw_probabilities"]
+            except Exception as exc:
+                print(f"[VoicePipeline] Voice head failed; AV fusion will use the rules: {exc}")
+    return state
 
 
 def build_text_state(text: str, te_results: list) -> dict | None:

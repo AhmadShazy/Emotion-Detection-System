@@ -44,8 +44,14 @@ they emit.
 | Speech to text (uploads) | OpenAI Whisper | `base` |
 | Speech to text (live) | faster-whisper | `tiny`, int8 |
 | Face expression | MediaPipe FaceLandmarker | `face_landmarker.task` |
+| Face emotion and voice+face fusion | Small trained classifiers on the features above | `src/core/models/crema_heads_v1.json` |
 
 All run on CPU. The downloaded checkpoints are used without local fine-tuning.
+The face emotion and the combined voice+face reading come from small
+classifiers trained on CREMA-D and promoted after a one-time locked test
+(face 36% to 60% accuracy, voice+face 38% to 66%). The voice-only label still
+comes from SpeechBrain directly. `USE_LEARNED_HEADS=false` restores the earlier
+face rules and rule-based fusion. See the [final test results](docs/FINAL_TEST_RESULTS.md).
 The application targets English. Speech recognition uses explicit English and
 beam search (`ASR_BEAM_SIZE=5`, configurable); live decoding also uses VAD.
 
@@ -61,7 +67,7 @@ audited. The full export contains 6,213 feature records and 1,224 validation
 predictions. Face and AV-fusion accuracy improved over their original baselines;
 voice sadness and other class regressions still prevent automatic replacement.
 See the [full-data results](docs/FULL_DATA_RESULTS.md) and
-[earlier pilot](docs/COLAB_PILOT_RESULTS.md). Serving models remain unchanged.
+[earlier pilot](docs/COLAB_PILOT_RESULTS.md).
 The [subsequent actor-grouped comparison](docs/REGRESSION_FOLLOWUP_RESULTS.md)
 raised overall accuracy further but still failed the per-emotion research
 checks. Its exported prediction chain was independently reproduced; it is
@@ -69,7 +75,9 @@ retained as experimental evidence, not an activated model.
 The [small nonlinear comparison](docs/NONLINEAR_SCREEN_RESULTS.md) is complete
 too, with all 12 training-fold prediction sets verified. It documents a
 one-example baseline-precision problem in the provisional acceptance rule;
-that rule must be revised before production selection.
+that rule must be revised before production selection. It was revised, and the
+[final locked test](docs/FINAL_TEST_RESULTS.md) promoted the face and
+voice+face classifiers; the voice classifier was not promoted.
 
 The experiment is packaged in a self-contained
 [Colab notebook](notebooks/Emotion_Accuracy_Colab.ipynb), with public CREMA-D

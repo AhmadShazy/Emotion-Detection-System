@@ -2,7 +2,7 @@
   "session_id": "sess-mock-text_only_joy",
   "user_input": {
     "text": "This is absolutely wonderful news, I love it!",
-    "timestamp": "2026-09-30T14:44:33Z"
+    "timestamp": "2026-12-12T23:52:16Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "joy",
@@ -13,7 +13,6 @@
       "angry": 0.02,
       "surprised": 0.02,
       "neutral": 0.01,
-      "empathetic": 0.0,
       "concerned": 0.0,
       "fear": 0.01,
       "disgust": 0.01,

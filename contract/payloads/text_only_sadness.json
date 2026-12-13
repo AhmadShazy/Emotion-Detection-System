@@ -2,7 +2,7 @@
   "session_id": "sess-mock-text_only_sadness",
   "user_input": {
     "text": "My car broke down again and I feel terrible about it.",
-    "timestamp": "2026-09-30T14:44:33Z"
+    "timestamp": "2026-12-12T23:52:16Z"
   },
   "emotion_analysis": {
     "dominant_emotion": "sad",
@@ -13,7 +13,6 @@
       "angry": 0.04,
       "surprised": 0.04,
       "neutral": 0.04,
-      "empathetic": 0.0,
       "concerned": 0.0,
       "fear": 0.04,
       "disgust": 0.04,
