@@ -215,10 +215,12 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
             limit = int(SER_MAX_SECONDS * SAMPLE_RATE)
             clip = audio[-limit:] if len(audio) > limit else audio
 
-            label, confidence = SEREngine().predict_waveform(torch.from_numpy(clip), SAMPLE_RATE)
+            engine = SEREngine()
+            label, confidence = engine.predict_waveform(torch.from_numpy(clip), SAMPLE_RATE)
             # Shared builder, so this path and the upload paths cannot disagree
             # about how confidence becomes reliability.
-            return label, build_voice_state(label, confidence)
+            return label, build_voice_state(label, confidence,
+                                            getattr(engine, "last_embedding", None))
         except Exception as exc:
             print(f"[Live] SER failed: {exc}")
             return "neutral", None

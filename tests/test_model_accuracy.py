@@ -143,17 +143,25 @@ def test_ser_resamples_and_merges_channels_before_classification(tmp_path):
     sf.write(path, np.column_stack([tone, tone]), rate)
     captured = []
 
-    def classify(signal):
+    def encode(signal):
         captured.append(signal)
-        return torch.tensor([[0.8, 0.1, 0.05, 0.05]]), torch.tensor([0.8]), torch.tensor([0]), ["hap"]
+        return torch.zeros(1, 1, 768)
 
+    # The engine unrolls classify_batch (encode -> output MLP -> softmax ->
+    # argmax) so it can keep the embedding for the learned AV fusion.
     engine = SEREngine.__new__(SEREngine)
-    engine.classifier = SimpleNamespace(classify_batch=classify)
+    engine.classifier = SimpleNamespace(
+        encode_batch=encode,
+        mods=SimpleNamespace(output_mlp=lambda e: torch.tensor([[[0.8, 0.1, 0.05, 0.05]]])),
+        hparams=SimpleNamespace(
+            softmax=lambda x: x,
+            label_encoder=SimpleNamespace(decode_torch=lambda index: ["hap"])))
     label, confidence = engine.predict_emotion(str(path))
     assert label == "Happy"
     assert confidence == pytest.approx(0.8)
     assert captured[0].shape == (1, 16000)
     assert torch.isfinite(captured[0]).all()
+    assert engine.last_embedding.shape == (768,)
 
 
 def test_long_text_inference_sets_the_token_limit(monkeypatch):

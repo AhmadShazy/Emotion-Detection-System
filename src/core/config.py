@@ -125,6 +125,11 @@ FACE_POOL_WORKERS: int = _env_int("FACE_POOL_WORKERS", 2)
 # cost without changing the answer much.
 LIVE_VIDEO_FPS: int = _env_int("LIVE_VIDEO_FPS", 3)
 
+# Use the trained face head and learned voice+face fusion promoted after the
+# CREMA-D locked test (docs/FINAL_TEST_RESULTS.md). false restores the earlier
+# blendshape rules and rule-based fusion without a code change.
+USE_LEARNED_HEADS: bool = _env_bool("USE_LEARNED_HEADS", True)
+
 # ── Logging ───────────────────────────────────────────────────────────────────
 # When true, every outbound payload is printed in full. Useful while developing;
 # in a deployment it writes users' transcribed speech into the server log, so it

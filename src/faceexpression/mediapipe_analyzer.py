@@ -227,6 +227,7 @@ def analyze_frames(frame_paths: list) -> tuple:
     from PIL import Image
 
     emotions = []
+    blendshape_frames = []
     frames_with_face = 0
 
     # One lease for the whole batch. This is a single upload being processed as
@@ -247,7 +248,9 @@ def analyze_frames(frame_paths: list) -> tuple:
                     continue
 
                 frames_with_face += 1
-                emotions.append(classify_frame(_scores(result.face_blendshapes[0])))
+                scores = _scores(result.face_blendshapes[0])
+                blendshape_frames.append(scores)
+                emotions.append(classify_frame(scores))
 
             except Exception as exc:
                 print(f"[MediaPipe] Frame {os.path.basename(path)} failed: {exc}")
@@ -282,7 +285,40 @@ def analyze_frames(frame_paths: list) -> tuple:
         "instability": instability,
     }
 
-    return (_timeline(smoothed), face_state)
+    return (_timeline(smoothed), _apply_learned_head(face_state, blendshape_frames))
+
+
+def _apply_learned_head(face_state: dict, blendshape_frames: list) -> dict:
+    """
+    Replaces the rule label with the trained face head's reading for the clip.
+
+    The rules above still run per frame: they drive the timeline and the
+    instability measure, which describe change over time. The clip's emotion,
+    and its confidence, now come from the head promoted after the CREMA-D
+    locked test (36% -> 60% accuracy; it detects sad, disgust and fear, which
+    the rules could not). It never outputs "Surprised". With
+    USE_LEARNED_HEADS=false, or if the head cannot run, the rule reading stays.
+
+    `head_raw_probabilities` is kept for the learned voice+face fusion step.
+    """
+    from src.core import crema_heads
+    if not blendshape_frames or not crema_heads.enabled():
+        return face_state
+    try:
+        reading = crema_heads.predict_face(blendshape_frames)
+    except Exception as exc:
+        print(f"[MediaPipe] Face head failed, keeping rule reading: {exc}")
+        return face_state
+    learned = dict(face_state)
+    learned.update({
+        "emotion":                reading["emotion"].capitalize(),
+        "confidence":             reading["confidence"],
+        "rule_emotion":           face_state["emotion"],
+        "head_probabilities":     reading["probabilities"],
+        "head_raw_probabilities": reading["raw_probabilities"],
+        "model":                  "crema_face_head_v1",
+    })
+    return learned
 
 
 def _smooth(emotions: list, window: int = 10) -> list:
@@ -350,6 +386,7 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
     from collections import Counter
 
     emotions = []
+    blendshape_frames = []
     frames_with_face = 0
 
     with lease_landmarker() as landmarker:
@@ -370,7 +407,9 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
                     continue
 
                 frames_with_face += 1
-                emotions.append(classify_frame(_scores(result.face_blendshapes[0])))
+                scores = _scores(result.face_blendshapes[0])
+                blendshape_frames.append(scores)
+                emotions.append(classify_frame(scores))
 
             except Exception as exc:
                 print(f"[MediaPipe] Live frame failed: {exc}")
@@ -389,7 +428,7 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
         1 for i in range(1, len(emotions)) if emotions[i] != emotions[i - 1]
     )
 
-    return {
+    face_state = {
         "source":      "face",
         "emotion":     dominant,
         "confidence":  top_count / len(smoothed),
@@ -398,3 +437,4 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
         "reliability": frames_with_face / len(jpeg_frames),
         "instability": transitions / len(emotions) if len(emotions) > 1 else 0.0,
     }
+    return _apply_learned_head(face_state, blendshape_frames)

@@ -1,5 +1,12 @@
 # Accuracy work checkpoint
 
+**13 December final locked test:** the frozen candidate was scored once on the
+1,229 test clips. Face and voice+face fusion candidates pass the revised (v2)
+acceptance rule; the voice candidate fails it on sadness recall (21.1% vs 33.3%).
+Recommendation: promote face and fusion, keep the current standalone voice label
+for now. Serving models are unchanged until integration is approved. See
+`docs/FINAL_TEST_RESULTS.md` and `docs/evaluation/crema_final_test.json`.
+
 **6 October full export received and verified:** the user supplied
 `C:\Users\ahmad\Downloads\emotion_accuracy_full_results.zip` (27,823,648 bytes;
 SHA256 `4907cd312e626d38c030bbef1fa561e538ad15c61565a821988af97f0d678174`).
