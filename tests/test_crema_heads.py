@@ -116,6 +116,28 @@ def test_fusion_uses_learned_av_when_both_heads_ran():
     assert result["modality_contributions"]["face"] > 0
 
 
+VOICE_CALM_SAD = [0.05, 0.05, 0.10, 0.05, 0.45, 0.30]
+FACE_SAD = [0.05, 0.10, 0.10, 0.05, 0.25, 0.45]
+
+
+def test_partial_face_coverage_does_not_push_the_av_head_to_neutral():
+    """The AV head saw full coverage in 982 of 984 training clips. Fed 0.9 it
+    extrapolates and turns a sad reading into neutral, so serving holds the head
+    input at the trained value and uses coverage only as the face's weight."""
+    assert crema_heads.predict_av(VOICE_CALM_SAD, FACE_SAD, 1.0)["emotion"] == "sad"
+    assert crema_heads.predict_av(VOICE_CALM_SAD, FACE_SAD, 0.9)["emotion"] == "neutral"
+    for coverage in (1.0, 0.9, 0.75, 0.5):
+        face = _face(raw=FACE_SAD)
+        face["reliability"] = coverage
+        result = EmotionStateManager().fuse(None, _voice(raw=VOICE_CALM_SAD), face)
+        assert result["av_fusion"] == "learned"
+        assert result["dominant_emotion"] == "sad", coverage
+    full, partial = (EmotionStateManager().fuse(None, _voice(raw=VOICE_CALM_SAD),
+                                                dict(_face(raw=FACE_SAD), reliability=r))
+                     for r in (1.0, 0.5))
+    assert partial["reliability"]["face"] < full["reliability"]["face"]
+
+
 def test_fusion_falls_back_to_rules_without_head_scores_or_when_disabled(monkeypatch):
     assert EmotionStateManager().fuse(None, _voice(), _face())["av_fusion"] == "rules"
     assert EmotionStateManager().fuse(None, _voice(raw=SAD_HEAVY), None)["av_fusion"] == "rules"

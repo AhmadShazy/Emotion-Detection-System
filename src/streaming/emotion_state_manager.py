@@ -151,7 +151,15 @@ class EmotionStateManager:
         if not crema_heads.enabled():
             return None
         try:
-            return crema_heads.predict_av(voice_raw, face_raw, face_state["reliability"])
+            # The head's coverage input is held at the value it was trained on.
+            # In the CREMA-D fusion training clips a face was found in every
+            # frame of 982 of 984 clips, so the head fitted a steep slope to two
+            # outliers: fed a live webcam turn at 0.9 coverage, it pushed sad
+            # clips to neutral (validation sad recall 29% -> 6%). Partial
+            # coverage is still honoured as the face's fusion WEIGHT below
+            # (f_rel), which is what it was meant to express.
+            return crema_heads.predict_av(voice_raw, face_raw,
+                                          crema_heads.TRAINED_FACE_COVERAGE)
         except Exception as exc:
             print(f"[EmotionStateManager] Learned AV fusion failed, using rules: {exc}")
             return None

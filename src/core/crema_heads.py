@@ -31,6 +31,11 @@ from src.core.config import USE_LEARNED_HEADS
 HEADS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "crema_heads_v1.json")
 FORMAT = "crema_heads_v1"
 
+# Face coverage seen by the AV fusion head in training: 982 of its 984 clips had
+# a face in every sampled frame. Serving passes this value instead of the live
+# coverage so the head does not extrapolate (see EmotionStateManager._learned_av).
+TRAINED_FACE_COVERAGE = 1.0
+
 
 class HeadsUnavailable(RuntimeError):
     """The heads file is missing or malformed; callers fall back to the rules."""
