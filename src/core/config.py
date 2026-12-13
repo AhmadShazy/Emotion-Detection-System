@@ -136,6 +136,14 @@ USE_LEARNED_HEADS: bool = _env_bool("USE_LEARNED_HEADS", True)
 # defaults off.
 LOG_PAYLOADS: bool = _env_bool("LOG_PAYLOADS", False)
 
+# When true, every analysed turn or upload appends one JSON line to
+# data/diagnostics/turns.jsonl with what each modality said (text, voice,
+# voice head, face rules, face head, AV fusion) and the face blendshape
+# statistics the face head read. For diagnosing accuracy on real microphone and
+# webcam input on your own machine. It stores the transcript, so it defaults
+# off and should stay off in a deployment.
+DIAG_LOG: bool = _env_bool("DIAG_LOG", False)
+
 # The application targets English; both ASR paths must produce English input
 # for the English GoEmotions classifier. Beam search trades CPU time for a
 # broader decoding search. Validate latency before raising it further.

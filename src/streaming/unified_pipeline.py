@@ -178,6 +178,11 @@ def process_and_print_unified_json(
             text_state, voice_state, face_state
         )
 
+        # Opt-in (DIAG_LOG=true): what each modality said, for accuracy work.
+        from src.core import diagnostics
+        diagnostics.log_turn(raw_text, text_state, voice_state, face_state,
+                             unified_emotion_data)
+
         # ── 3. Build raw inputs ───────────────────────────────────────────────
         now_str = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
 
