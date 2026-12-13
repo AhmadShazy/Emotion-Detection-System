@@ -131,6 +131,31 @@ class EmotionStateManager:
 
         return conflict_flag, conflict_type, conflict_details
 
+    @staticmethod
+    def _learned_av(voice_state, face_state):
+        """
+        The learned voice+face reading, when both modalities carry head scores.
+
+        Promoted after the CREMA-D locked test: 38% -> 66% accuracy on
+        voice+face clips against the rule-based combination. Returns None (and
+        the rules below are used) when either modality is missing, either head
+        did not run, or USE_LEARNED_HEADS=false.
+        """
+        if not voice_state or not face_state:
+            return None
+        voice_raw = voice_state.get("head_raw_probabilities")
+        face_raw = face_state.get("head_raw_probabilities")
+        if voice_raw is None or face_raw is None:
+            return None
+        from src.core import crema_heads
+        if not crema_heads.enabled():
+            return None
+        try:
+            return crema_heads.predict_av(voice_raw, face_raw, face_state["reliability"])
+        except Exception as exc:
+            print(f"[EmotionStateManager] Learned AV fusion failed, using rules: {exc}")
+            return None
+
     def calculate_dynamics(self):
         emotions = list(self.emotion_memory)
         if not emotions:
@@ -232,7 +257,24 @@ class EmotionStateManager:
             total_active_weight            += weight
             modality_contributions["text"]  = contrib
 
-        if voice_state and voice_state["emotion"]:
+        av_state = self._learned_av(voice_state, face_state)
+        if av_state is not None:
+            # One voice+face reading replaces the two separate rule votes. It
+            # carries the weight the two modalities would have had together,
+            # without conflict reweighting: the learned head was trained on
+            # exactly these disagreements. The conflict itself is still
+            # detected above and reported.
+            emo      = self._align_emotion(av_state["emotion"])
+            v_weight = self.base_weights["voice"] * v_rel * self.calibration["voice"]
+            f_weight = self.base_weights["face"] * f_rel * self.calibration["face"]
+            weight   = v_weight + f_weight
+            contrib  = weight * av_state["confidence"]
+            scores[emo]                     = scores.get(emo, 0.0) + contrib
+            total_active_weight            += weight
+            modality_contributions["voice"] = contrib * v_weight / weight
+            modality_contributions["face"]  = contrib * f_weight / weight
+
+        if av_state is None and voice_state and voice_state["emotion"]:
             emo    = self._align_emotion(voice_state["emotion"])
             weight = (self.base_weights["voice"] * v_rel * v_weight_mod
                       * self.calibration["voice"])
@@ -241,7 +283,7 @@ class EmotionStateManager:
             total_active_weight             += weight
             modality_contributions["voice"]  = contrib
 
-        if face_state and face_state["emotion"]:
+        if av_state is None and face_state and face_state["emotion"]:
             emo    = self._align_emotion(face_state["emotion"])
             weight = (self.base_weights["face"] * f_rel * f_weight_mod
                       * self.calibration["face"])
@@ -321,6 +363,7 @@ class EmotionStateManager:
                 "type":     str(conflict_type),
                 "details":  str(conflict_details),
             },
+            "av_fusion": "learned" if av_state is not None else "rules",
             "modality_contributions": {
                 k: float(v) for k, v in modality_contributions.items()
             },
@@ -333,7 +376,8 @@ class EmotionStateManager:
 
         print(
             f"\n[FUSION] Overall Emotion: {self.current_stable_emotion.upper()} "
-            f"(Conf: {smoothed_confidence:.2f}, Conflict: {conflict_type})"
+            f"(Conf: {smoothed_confidence:.2f}, Conflict: {conflict_type}, "
+            f"AV: {'learned' if av_state is not None else 'rules'})"
         )
 
         return result

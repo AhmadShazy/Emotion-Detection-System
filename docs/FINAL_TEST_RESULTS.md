@@ -7,7 +7,9 @@ before scoring (`data/crema_final_candidate/frozen.json`, SHA256
 file now prevents a second score. Full numbers, every prediction and actor
 bootstrap intervals are in `evaluation/crema_final_test.json`.
 
-No serving model was changed by this work.
+**Update, 13 December:** Shazy approved the recommendation. The face head and
+the learned voice+face fusion are now served (see "How they are served" below).
+The voice-only label stays on SpeechBrain.
 
 ## What changed before the test
 
@@ -105,7 +107,28 @@ predictions are right 73.8% of the time.
 - The candidates have six classes and never output "surprised". The current
   face rules can output it. Text emotion and the three-way text/voice/face
   fusion that serving uses are not measured here.
-- Promotion means changing serving code: the voice path would compute an
-  embedding plus a JSON head, and fusion would gain a learned AV step. That is
-  separate integration work, with its own tests, CPU timing and
-  missing-modality checks, and it is not done yet.
+
+## How they are served
+
+- The heads live in `src/core/models/crema_heads_v1.json` (plain arrays, no
+  pickle) and are run by `src/core/crema_heads.py` in numpy. The file holds
+  the frozen candidate unchanged; `tests/test_crema_heads.py` checks its hash
+  and re-makes all 1,153 face and fusion test decisions with the served code.
+- The feature extractors did not change: MediaPipe FaceLandmarker and the
+  SpeechBrain wav2vec2 IEMOCAP model. SpeechBrain now also returns its
+  768-value embedding; its label and confidence are unchanged (tested against
+  `classify_batch`).
+- **Face** (video upload and live call): the clip's emotion and confidence
+  come from the face head. The blendshape rules still run per frame for the
+  timeline and instability. The face can now report disgust and fear, and no
+  longer reports surprised.
+- **Voice + face**: when both a face and speech are present, one learned
+  reading replaces the two separate votes in fusion, carrying their combined
+  weight. Text is still fused on top as before. The face/voice conflict label is
+  still detected and reported, but no longer reweights the result.
+- **Voice only, text only, face only**: voice keeps the SpeechBrain label;
+  text is unchanged; face-only uses the face head.
+- `USE_LEARNED_HEADS=false` restores the earlier rules with no code change.
+- The live call samples faces at about 3 fps, while training used 5 fps. The
+  head reads averages over the turn, so this should matter little, but it is
+  untested on labelled live footage.

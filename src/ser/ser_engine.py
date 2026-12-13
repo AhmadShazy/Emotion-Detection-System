@@ -111,11 +111,20 @@ class SEREngine:
         if sample_rate != 16000:
             signal = torchaudio.functional.resample(signal, sample_rate, 16000)
 
-        # classify_batch expects shape (Batch, Time)
+        # The same steps classify_batch runs (encode -> output MLP -> softmax ->
+        # argmax), unrolled so the 768-value embedding is kept: the learned
+        # voice+face fusion reads it through the voice head. The label and
+        # confidence are unchanged; tests/test_crema_heads.py checks this
+        # against classify_batch on a real clip.
         # This checkpoint uses Softmax(apply_log=False): score is a probability,
         # despite the upstream interface docstring describing log probabilities.
         with torch.inference_mode():
-            out_prob, score, index, text_lab = self.classifier.classify_batch(signal)
+            embedding = self.classifier.encode_batch(signal)
+            out_prob = self.classifier.hparams.softmax(
+                self.classifier.mods.output_mlp(embedding))
+            score, index = torch.max(out_prob, dim=-1)
+            text_lab = self.classifier.hparams.label_encoder.decode_torch(index)
+        self.last_embedding = embedding.flatten().cpu().numpy()
 
         label_map = {
             "hap": "Happy",
