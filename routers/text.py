@@ -70,6 +70,7 @@ async def analyze_text(request: TextAnalysisRequest):
                 voice_emo_raw="neutral",
                 face_emo_raw="neutral",
                 session_id=request.session_id,
+                request_id=request.request_id,
             )
 
         payload = await asyncio.to_thread(_run)

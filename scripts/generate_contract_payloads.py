@@ -171,6 +171,8 @@ def main():
             # Each scenario gets its own session so smoothing history never
             # leaks between examples.
             session_id=session_id,
+            # Fixed per scenario, so regenerating changes only the timestamp.
+            request_id=f"turn-mock-{name}",
         )
 
         path = os.path.join(OUT_DIR, f"{name}.json")

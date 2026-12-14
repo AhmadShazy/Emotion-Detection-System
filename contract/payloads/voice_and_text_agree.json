@@ -1,18 +1,21 @@
 {
   "session_id": "sess-mock-voice_and_text_agree",
+  "request_id": "turn-mock-voice_and_text_agree",
   "user_input": {
     "text": "This is completely unacceptable and I am furious about it.",
-    "timestamp": "2026-12-12T23:52:17Z"
+    "timestamp": "2026-12-14T18:27:59+05:00"
   },
   "emotion_analysis": {
     "dominant_emotion": "angry",
     "confidence": 0.53,
+    "dominant_confidence": 0.53,
     "emotion_probabilities": {
       "happy": 0.04,
       "sad": 0.04,
       "angry": 0.79,
       "surprised": 0.04,
       "neutral": 0.03,
+      "empathetic": 0.0,
       "concerned": 0.0,
       "fear": 0.03,
       "disgust": 0.03,
@@ -32,5 +35,11 @@
     "detected": false,
     "type": "none",
     "details": ""
+  },
+  "context": {
+    "conversation_history": []
+  },
+  "conversation_context": {
+    "turns": []
   }
 }

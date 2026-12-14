@@ -99,6 +99,7 @@ async def _save_upload(file: UploadFile, dest: str) -> int:
 async def analyze_video(
     file: UploadFile = File(...),
     session_id: Optional[str] = Form(default=None),
+    request_id: Optional[str] = Form(default=None, max_length=128),
 ):
     # A Content-Type may carry parameters, and MediaRecorder always sends them:
     # a browser recording arrives as "video/webm;codecs=vp9,opus", not plain
@@ -190,6 +191,7 @@ async def analyze_video(
                 voice_emo_raw=ser_result if ser_result != "N/A" else "neutral",
                 face_emo_raw=face_state["emotion"] if face_state else "neutral",
                 session_id=session_id,
+                request_id=request_id,
             )
 
         payload = await asyncio.to_thread(_analyse)
