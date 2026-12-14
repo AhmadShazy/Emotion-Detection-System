@@ -1,4 +1,4 @@
-# Emotion Payload Contract — v1.4
+# Emotion Payload Contract — v1.5
 
 **The input module → the LLM module.**
 
@@ -34,20 +34,22 @@ someone saying *"It is fine, really."* with an angry voice and a smiling face:
 ```jsonc
 {
   "session_id": "sess-mock-conflict_masked_anger",
+  "request_id": "turn-mock-conflict_masked_anger",
 
   "user_input": {
     "text":      "It is fine, really.",
-    "timestamp": "2026-09-30T14:44:34Z"
+    "timestamp": "2026-12-14T18:28:00+05:00"
   },
 
   "emotion_analysis": {
     "dominant_emotion": "angry",
     "confidence": 0.31,
+    "dominant_confidence": 0.31,
     "emotion_probabilities": {
       "happy": 0.37, "sad": 0.03, "angry": 0.48, "surprised": 0.03,
-      "fear": 0.03, "disgust": 0.03, "neutral": 0.03, "concerned": 0.0,
-      "shame": 0.0, "guilt": 0.0, "anxiety": 0.0,
-      "frustration": 0.0, "joy": 0.0, "calm": 0.0
+      "neutral": 0.03, "empathetic": 0.0, "concerned": 0.0,
+      "fear": 0.03, "disgust": 0.03, "shame": 0.0, "guilt": 0.0,
+      "anxiety": 0.0, "frustration": 0.0, "joy": 0.0, "calm": 0.0
     }
   },
 
@@ -60,6 +62,14 @@ someone saying *"It is fine, really."* with an angry voice and a smiling face:
     "detected": true,
     "type":     "masked_anger",
     "details":  "Face appears happy but voice indicates anger."
+  },
+
+  "context": {
+    "conversation_history": []
+  },
+
+  "conversation_context": {
+    "turns": []
   }
 }
 ```
@@ -71,7 +81,7 @@ Two things to notice:
 - `conflict_analysis` names the disagreement between predicted face and voice
   labels. It does not establish whether the person is concealing an emotion.
 
-Exactly five top-level keys, all always present.
+Exactly eight top-level keys, always all present, in this order.
 
 ---
 
@@ -88,6 +98,14 @@ time, which resets the emotional memory and caps confidence at 0.70.
 
 Sessions expire after 30 minutes of inactivity.
 
+### `request_id` · string
+
+Identifies this one turn. **If the caller sends one, it is echoed back
+unchanged**: a `request_id` field in the `/analyze/text` JSON body, or a
+`request_id` form field on `/analyze/voice` and `/analyze/video` (up to 128
+characters). If none is sent, the server generates one: `turn-` followed by 12
+hex characters. Live-stream turns always get a generated one.
+
 ### `user_input.text` · string
 
 The user's words — typed directly, or transcribed by Whisper.
@@ -99,12 +117,15 @@ but said nothing intelligible"*, which is different from having no input at all.
 
 ### `user_input.timestamp` · string
 
-ISO-8601 UTC, always ending in `Z`. Stamped when analysis ran, not when the
-user spoke.
+ISO-8601 to the second with an explicit UTC offset, for example
+`2026-12-11T12:10:00+05:00`. The offset is `+05:00` (Pakistan time) by default
+and set by `PAYLOAD_UTC_OFFSET`. Stamped when analysis ran, not when the user
+spoke.
 
 ### `emotion_analysis.dominant_emotion` · string
 
-**The system's estimated emotion label.** Always one of these 14:
+**The system's estimated emotion label.** Always one of these 14
+(`empathetic` is a probability key but is never dominant):
 
 ```
 happy   sad     angry       surprised   neutral
@@ -125,6 +146,9 @@ practical guidance:
 | below 0.35 | weak — signals disagree, or too little to go on | don't build a reply around the emotion |
 | 0.35 – 0.60 | moderate — a real reading, not a firm one | let it colour tone, not content |
 | above 0.60 | stronger heuristic evidence — signals agree or persist | consider the estimate without treating it as certainty |
+
+`emotion_analysis.dominant_confidence` always carries the same number as
+`confidence`. It exists because the LLM side reads that name.
 
 These ranges are implementation guidance, not thresholds validated against
 human emotion annotations.
@@ -153,7 +177,9 @@ threshold against payloads generated before v1.2, re-check it.
 
 ### `emotion_analysis.emotion_probabilities` · object
 
-All 14 classes are present and sum to 1.00 (within floating-point precision).
+All 15 keys are present and sum to 1.00 (within floating-point precision).
+`empathetic` is always 0.0: the LLM side expects the key, but nothing in the
+input module measures it.
 Despite the legacy field name, these are **normalized heuristic scores**, not
 calibrated probabilities that the user's emotion is correct.
 
@@ -226,6 +252,11 @@ The current voice/face reweighting is handcrafted and still needs labeled
 multimodal evaluation. Zero-confidence or zero-reliability inputs cannot trigger
 a conflict. See the [accuracy review](../docs/MODEL_ACCURACY_REVIEW.md).
 
+### `context.conversation_history` and `conversation_context.turns` · lists
+
+Always present and always empty lists. Conversation memory is kept by the LLM
+side; the input module only describes the current turn.
+
 ---
 
 ## Try it without running any models
@@ -268,21 +299,42 @@ looks like.
 
 The input module commits to these. They are enforced by `tests/test_contract.py`.
 
-1. Exactly the five top-level keys, always all present.
-2. `emotion_probabilities` always contains all 14 classes and sums to 1.00 ± 0.02.
-3. `dominant_emotion` is always one of the 14 classes.
+1. Exactly the eight top-level keys, always all present.
+2. `emotion_probabilities` always contains all 15 keys and sums to 1.00 ± 0.02;
+   `empathetic` is always 0.0.
+3. `dominant_emotion` is always one of the 14 classes (never `empathetic`).
 4. `tone` is always one of the 13 listed values.
 5. `user_input.text` is always a string — possibly empty, never `null`.
-6. `timestamp` is always ISO-8601 UTC ending in `Z`.
-7. Both confidence values are always in `[0.0, 1.0]`.
+6. `timestamp` is always ISO-8601 with an explicit offset (`+05:00` by default).
+7. All confidence values are always in `[0.0, 1.0]`, and
+   `dominant_confidence` always equals `confidence`.
 8. `conflict_analysis` is always present; `detected` is a real boolean, and
    `type` is `"none"` exactly when `detected` is `false`.
+9. `request_id` is always a non-empty string, echoed when the caller sent one.
+10. `context` is always `{"conversation_history": []}` and
+    `conversation_context` is always `{"turns": []}`.
 
 Nothing is ever `null`. Every key is always present.
 
 ---
 
 ## Changelog
+
+### v1.5 — matches the shape the LLM side parses
+
+The LLM module already parses one fixed JSON shape, so the payload now follows
+it exactly. Every v1.4 field keeps its name, type and meaning; the emotion,
+tone and conflict values are unchanged (the regenerated examples differ only in
+the new fields and the timestamp).
+
+- New top-level `request_id`: echoed from the request, or generated.
+- New `emotion_analysis.dominant_confidence`, always equal to `confidence`.
+- `empathetic` is back as a probability key, always 0.0, giving 15 keys. It is
+  still never predicted.
+- New `context.conversation_history` and `conversation_context.turns`, always
+  empty lists.
+- `user_input.timestamp` now carries an explicit offset (`+05:00` by default)
+  instead of `Z`. It names the same moment; only the notation changed.
 
 ### v1.4 — `empathetic` removed
 

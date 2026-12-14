@@ -1,8 +1,9 @@
 """
 src/streaming/llm_adapter.py
 =============================
-Builds the final JSON payload for the LLM.
-Conversation history removed — context window managed by LLM side.
+Builds the final JSON payload for the LLM (contract v1.5).
+Conversation history is managed by the LLM side; the two context blocks are
+always emitted empty so the payload matches the shape that side parses.
 """
 
 import re
@@ -18,9 +19,12 @@ def _contains(text: str, terms: list[str]) -> bool:
 
 class LLMAdapter:
     def __init__(self):
+        # Order matches the LLM side's sample payload. `empathetic` is in the
+        # list only because that side expects the key: nothing in the input
+        # module ever predicts it, so it is always 0.0 (see CONTRACT.md v1.5).
         self.all_emotions = [
             "happy", "sad", "angry", "surprised", "neutral",
-            "concerned", "fear", "disgust",
+            "empathetic", "concerned", "fear", "disgust",
             "shame", "guilt", "anxiety", "frustration",
             "joy", "calm",
         ]
@@ -150,6 +154,7 @@ class LLMAdapter:
         tone, tone_conf = self.analyze_tone(fusion_output, raw_inputs)
 
         session_id = context.get("session_id", "sess-unknown")
+        request_id = context.get("request_id", "")
         timestamp  = raw_inputs.get("timestamp", "")
 
         # ── Conflict analysis ────────────────────────────────────────────────
@@ -168,6 +173,7 @@ class LLMAdapter:
 
         return {
             "session_id": session_id,
+            "request_id": request_id,
             "user_input": {
                 "text":      text,
                 "timestamp": timestamp,
@@ -175,6 +181,8 @@ class LLMAdapter:
             "emotion_analysis": {
                 "dominant_emotion":      mapped_emotion,
                 "confidence":            confidence,
+                # Same value as confidence; the LLM side reads this name.
+                "dominant_confidence":   confidence,
                 "emotion_probabilities": probs,
             },
             "tone_analysis": {
@@ -185,5 +193,13 @@ class LLMAdapter:
                 "detected": bool(conflict.get("detected", False)),
                 "type":     str(conflict.get("type", "none")),
                 "details":  str(conflict.get("details", "")),
+            },
+            # Conversation memory lives on the LLM side. Both blocks are part of
+            # the shape it parses, so they are always present and always empty.
+            "context": {
+                "conversation_history": [],
+            },
+            "conversation_context": {
+                "turns": [],
             },
         }

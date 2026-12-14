@@ -18,6 +18,7 @@ Live layer only:  python -m pytest tests/ -v -m live
 """
 
 import os
+import re
 import sys
 import json
 import glob
@@ -36,13 +37,20 @@ PAYLOAD_DIR = os.path.join(PROJECT_ROOT, "contract", "payloads")
 # Changing anything in this block is a breaking change for the LLM team.
 # ══════════════════════════════════════════════════════════════════════════════
 
+# v1.5: the eight keys the LLM side parses, in its order.
 TOP_LEVEL_KEYS = {
-    "session_id", "user_input", "emotion_analysis",
-    "tone_analysis", "conflict_analysis",
+    "session_id", "request_id", "user_input", "emotion_analysis",
+    "tone_analysis", "conflict_analysis", "context", "conversation_context",
 }
 
 USER_INPUT_KEYS       = {"text", "timestamp"}
-EMOTION_ANALYSIS_KEYS = {"dominant_emotion", "confidence", "emotion_probabilities"}
+EMOTION_ANALYSIS_KEYS = {"dominant_emotion", "confidence",
+                         "dominant_confidence", "emotion_probabilities"}
+CONTEXT_KEYS              = {"conversation_history"}
+CONVERSATION_CONTEXT_KEYS = {"turns"}
+
+# ISO-8601 to the second with an explicit offset, e.g. 2026-12-11T12:10:00+05:00.
+TIMESTAMP_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
 TONE_ANALYSIS_KEYS    = {"tone", "confidence"}
 CONFLICT_KEYS         = {"detected", "type", "details"}
 
@@ -55,12 +63,15 @@ CONFLICT_TYPES = {
     "internal_sadness",        # sad face, neutral voice
 }
 
-# The 14 emotion classes. Every payload carries all fourteen, always.
+# The 15 emotion classes. Every payload carries all fifteen, always.
+# `empathetic` is there only because the LLM side expects the key; nothing in
+# the input module predicts it, so it is always 0.0 and never dominant.
 EMOTION_CLASSES = {
-    "happy", "sad", "angry", "surprised", "neutral",
+    "happy", "sad", "angry", "surprised", "neutral", "empathetic",
     "concerned", "fear", "disgust",
     "shame", "guilt", "anxiety", "frustration", "joy", "calm",
 }
+ALWAYS_ZERO_CLASSES = {"empathetic"}
 
 # Every tone the adapter can currently emit.
 TONE_VALUES = {
@@ -91,37 +102,46 @@ def assert_valid_payload(payload: dict, source: str):
     assert isinstance(payload["session_id"], str) and payload["session_id"], \
         f"{source}: session_id must be a non-empty string"
 
+    # ── request_id ───────────────────────────────────────────────────────────
+    assert isinstance(payload["request_id"], str) and payload["request_id"], \
+        f"{source}: request_id must be a non-empty string"
+
     # ── user_input ───────────────────────────────────────────────────────────
     ui = payload["user_input"]
     assert set(ui) == USER_INPUT_KEYS, f"{source}: user_input keys changed: {sorted(ui)}"
     # May be empty (silence, or a filtered Whisper hallucination) but never null.
     assert isinstance(ui["text"], str), f"{source}: user_input.text must be a string, never null"
-    assert isinstance(ui["timestamp"], str) and ui["timestamp"].endswith("Z"), \
-        f"{source}: timestamp must be an ISO-8601 UTC string ending in Z"
+    assert isinstance(ui["timestamp"], str) and TIMESTAMP_PATTERN.match(ui["timestamp"]), \
+        f"{source}: timestamp must be ISO-8601 with an explicit offset, got {ui['timestamp']!r}"
 
     # ── emotion_analysis ─────────────────────────────────────────────────────
     ea = payload["emotion_analysis"]
     assert set(ea) == EMOTION_ANALYSIS_KEYS, \
         f"{source}: emotion_analysis keys changed: {sorted(ea)}"
 
-    assert ea["dominant_emotion"] in EMOTION_CLASSES, (
+    assert ea["dominant_emotion"] in EMOTION_CLASSES - ALWAYS_ZERO_CLASSES, (
         f"{source}: dominant_emotion '{ea['dominant_emotion']}' is outside the "
-        f"agreed 14 classes"
+        f"14 classes the input module can produce"
     )
 
     conf = ea["confidence"]
     assert isinstance(conf, (int, float)) and 0.0 <= conf <= 1.0, \
         f"{source}: confidence must be a number in [0,1], got {conf!r}"
+    assert ea["dominant_confidence"] == conf, \
+        f"{source}: dominant_confidence must equal confidence"
 
     probs = ea["emotion_probabilities"]
     assert set(probs) == EMOTION_CLASSES, (
-        f"{source}: emotion_probabilities must contain exactly the 14 classes.\n"
+        f"{source}: emotion_probabilities must contain exactly the 15 classes.\n"
         f"  missing: {sorted(EMOTION_CLASSES - set(probs))}\n"
         f"  extra:   {sorted(set(probs) - EMOTION_CLASSES)}"
     )
     for name, value in probs.items():
         assert isinstance(value, (int, float)) and 0.0 <= value <= 1.0, \
             f"{source}: probability '{name}' out of range: {value!r}"
+
+    for name in ALWAYS_ZERO_CLASSES:
+        assert probs[name] == 0.0, f"{source}: '{name}' must always be 0.0"
 
     total = sum(probs.values())
     assert abs(total - 1.0) <= PROBABILITY_SUM_TOLERANCE, \
@@ -155,6 +175,14 @@ def assert_valid_payload(payload: dict, source: str):
     else:
         assert ca["type"] == "none", \
             f"{source}: no conflict detected but type is '{ca['type']}'"
+
+    # ── context blocks (memory lives on the LLM side, so always empty) ──────
+    assert payload["context"] == {"conversation_history": []}, \
+        f"{source}: context must be {{'conversation_history': []}}"
+    assert set(payload["context"]) == CONTEXT_KEYS
+    assert payload["conversation_context"] == {"turns": []}, \
+        f"{source}: conversation_context must be {{'turns': []}}"
+    assert set(payload["conversation_context"]) == CONVERSATION_CONTEXT_KEYS
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -267,6 +295,83 @@ def test_empty_transcript_is_representable():
         "The silence case must send an empty string so the LLM can detect it"
 
 
+def test_frozen_examples_carry_their_fixed_request_ids():
+    for path in _payload_files():
+        name = os.path.basename(path)[:-5]
+        with open(path, encoding="utf-8") as handle:
+            assert json.load(handle)["request_id"] == f"turn-mock-{name}"
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# The pipeline itself (fast: no models, no text — the no-input path)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _pipeline_payload(**kwargs):
+    from src.streaming.unified_pipeline import process_and_print_unified_json, close_session
+    session_id = "sess-test-contract-pipeline"
+    close_session(session_id)
+    try:
+        return process_and_print_unified_json(
+            text_state=None, voice_state=None, face_state=None,
+            raw_text="", voice_emo_raw="neutral", face_emo_raw="neutral",
+            session_id=session_id, **kwargs,
+        )
+    finally:
+        close_session(session_id)
+
+
+def test_pipeline_payload_matches_contract():
+    assert_valid_payload(_pipeline_payload(), "pipeline")
+
+
+def test_pipeline_key_order_matches_llm_side():
+    payload = _pipeline_payload()
+    assert list(payload) == [
+        "session_id", "request_id", "user_input", "emotion_analysis",
+        "tone_analysis", "conflict_analysis", "context", "conversation_context",
+    ]
+    assert list(payload["emotion_analysis"]) == [
+        "dominant_emotion", "confidence", "dominant_confidence", "emotion_probabilities",
+    ]
+    assert list(payload["emotion_analysis"]["emotion_probabilities"]) == [
+        "happy", "sad", "angry", "surprised", "neutral", "empathetic", "concerned",
+        "fear", "disgust", "shame", "guilt", "anxiety", "frustration", "joy", "calm",
+    ]
+
+
+def test_request_id_is_echoed_when_sent():
+    assert _pipeline_payload(request_id="turn-stress-001")["request_id"] == "turn-stress-001"
+
+
+def test_request_id_is_generated_when_missing():
+    first = _pipeline_payload()["request_id"]
+    second = _pipeline_payload(request_id="  ")["request_id"]
+    assert re.fullmatch(r"turn-[0-9a-f]{12}", first), first
+    assert re.fullmatch(r"turn-[0-9a-f]{12}", second), second
+    assert first != second
+
+
+def test_timestamp_uses_the_configured_offset():
+    import datetime
+    from src.core.config import PAYLOAD_UTC_OFFSET_MINUTES
+    from src.streaming.unified_pipeline import payload_timestamp
+
+    stamp = payload_timestamp(datetime.datetime(2026, 12, 11, 7, 10, tzinfo=datetime.timezone.utc))
+    if PAYLOAD_UTC_OFFSET_MINUTES == 300:
+        assert stamp == "2026-12-11T12:10:00+05:00"
+    parsed = datetime.datetime.fromisoformat(stamp)
+    assert parsed.utcoffset() == datetime.timedelta(minutes=PAYLOAD_UTC_OFFSET_MINUTES)
+
+
+def test_response_model_keeps_every_v15_field():
+    """FastAPI serialises through the response model, so a field it lacks is dropped."""
+    from schemas.emotion import UnifiedEmotionResponse
+    payload = _pipeline_payload(request_id="turn-model-check")
+    dumped = UnifiedEmotionResponse(**payload).model_dump()
+    assert_valid_payload(dumped, "response model")
+    assert dumped["request_id"] == "turn-model-check"
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # Layer 2 — the live API must satisfy the same contract
 # ══════════════════════════════════════════════════════════════════════════════
@@ -286,11 +391,13 @@ def test_live_text_endpoint_matches_contract():
     with TestClient(api.app) as client:
         response = client.post(
             "/analyze/text",
-            json={"text": "I am really frustrated with how this turned out."},
+            json={"text": "I am really frustrated with how this turned out.",
+                  "request_id": "turn-live-001"},
             headers=headers,
         )
         assert response.status_code == 200, response.text
         assert_valid_payload(response.json(), "live /analyze/text")
+        assert response.json()["request_id"] == "turn-live-001"
 
 
 @pytest.mark.live

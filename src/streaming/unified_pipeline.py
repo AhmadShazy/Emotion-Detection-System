@@ -16,7 +16,7 @@ import datetime
 import threading
 import time
 
-from src.core.config import LOG_PAYLOADS
+from src.core.config import LOG_PAYLOADS, PAYLOAD_UTC_OFFSET_MINUTES
 from src.streaming.emotion_state_manager import EmotionStateManager
 from src.streaming.llm_adapter import LLMAdapter
 
@@ -94,6 +94,24 @@ _expiry_thread = threading.Thread(
 _expiry_thread.start()
 
 
+# ── Payload identifiers ───────────────────────────────────────────────────────
+
+_PAYLOAD_TZ = datetime.timezone(datetime.timedelta(minutes=PAYLOAD_UTC_OFFSET_MINUTES))
+
+
+def payload_timestamp(now: datetime.datetime | None = None) -> str:
+    """ISO-8601 with an explicit offset, e.g. 2026-12-11T12:10:00+05:00."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    return now.astimezone(_PAYLOAD_TZ).isoformat(timespec="seconds")
+
+
+def resolve_request_id(request_id: str | None) -> str:
+    """Echo the caller's request_id when it sent one, otherwise make one up."""
+    if request_id is not None and str(request_id).strip():
+        return str(request_id).strip()
+    return f"turn-{uuid.uuid4().hex[:12]}"
+
+
 # ── Text state builder ────────────────────────────────────────────────────────
 
 def build_voice_state(emotion: str, confidence: float, embedding=None) -> dict | None:
@@ -160,6 +178,7 @@ def process_and_print_unified_json(
     face_emo_raw:  str,
     session_id:    str | None = None,
     on_payload=None,
+    request_id:    str | None = None,
 ) -> dict:
     """
     Routes emotion states through the per-session pipeline and returns
@@ -184,17 +203,16 @@ def process_and_print_unified_json(
                              unified_emotion_data)
 
         # ── 3. Build raw inputs ───────────────────────────────────────────────
-        now_str = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-
         raw_inputs = {
             "text":          raw_text,
-            "timestamp":     now_str,
+            "timestamp":     payload_timestamp(),
             "voice_emotion": voice_emo_raw,
             "face_emotion":  face_emo_raw,
         }
 
         context = {
             "session_id": session.session_id,
+            "request_id": resolve_request_id(request_id),
         }
 
         # ── 4. LLM adapter ────────────────────────────────────────────────────
@@ -213,6 +231,7 @@ def process_and_print_unified_json(
     conflict = payload.get("conflict_analysis", {})
     print(
         f"[Payload] session={payload['session_id']} "
+        f"request={payload['request_id']} "
         f"emotion={emotion['dominant_emotion']} "
         f"conf={emotion['confidence']} "
         f"tone={payload['tone_analysis']['tone']}"

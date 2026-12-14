@@ -1,18 +1,21 @@
 {
   "session_id": "sess-mock-text_only_sadness",
+  "request_id": "turn-mock-text_only_sadness",
   "user_input": {
     "text": "My car broke down again and I feel terrible about it.",
-    "timestamp": "2026-12-12T23:52:16Z"
+    "timestamp": "2026-12-14T18:27:59+05:00"
   },
   "emotion_analysis": {
     "dominant_emotion": "sad",
     "confidence": 0.5,
+    "dominant_confidence": 0.5,
     "emotion_probabilities": {
       "happy": 0.04,
       "sad": 0.76,
       "angry": 0.04,
       "surprised": 0.04,
       "neutral": 0.04,
+      "empathetic": 0.0,
       "concerned": 0.0,
       "fear": 0.04,
       "disgust": 0.04,
@@ -32,5 +35,11 @@
     "detected": false,
     "type": "none",
     "details": ""
+  },
+  "context": {
+    "conversation_history": []
+  },
+  "conversation_context": {
+    "turns": []
   }
 }
