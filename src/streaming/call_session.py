@@ -178,6 +178,7 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
     from src.text_emotion.analysis import analyze_text_emotion
     from src.faceexpression.mediapipe_analyzer import analyze_jpeg_frames
     from src.core.model_registry import registry
+    from src.core.emotion_labels import UNAVAILABLE
 
     # ── The three independent stages ─────────────────────────────────────────
 
@@ -224,7 +225,8 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
                                             getattr(engine, "last_probabilities", None))
         except Exception as exc:
             print(f"[Live] SER failed: {exc}")
-            return "neutral", None
+            # A failed voice model is a missing reading, not a neutral voice.
+            return UNAVAILABLE, None
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         f_face = pool.submit(run_face)
@@ -252,6 +254,6 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
         face_state=face_state,
         raw_text=transcript,
         voice_emo_raw=ser_label,
-        face_emo_raw=face_state["emotion"] if face_state else "neutral",
+        face_emo_raw=face_state["emotion"] if face_state else UNAVAILABLE,
         session_id=session_id,
     )

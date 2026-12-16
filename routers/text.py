@@ -23,6 +23,7 @@ from fastapi import APIRouter, HTTPException
 
 from schemas.emotion import TextAnalysisRequest, UnifiedEmotionResponse
 from src.interactive_modes import process_text_emotion
+from src.core.emotion_labels import UNAVAILABLE
 from src.streaming.unified_pipeline import process_and_print_unified_json
 
 router = APIRouter()
@@ -44,8 +45,10 @@ async def analyze_text(request: TextAnalysisRequest):
                 voice_state=None,
                 face_state=None,
                 raw_text=request.text,
-                voice_emo_raw="neutral",
-                face_emo_raw="neutral",
+                # Text mode has no voice and no face. They are reported as
+                # unavailable, never as a neutral reading.
+                voice_emo_raw=UNAVAILABLE,
+                face_emo_raw=UNAVAILABLE,
                 session_id=request.session_id,
                 request_id=request.request_id,
             )

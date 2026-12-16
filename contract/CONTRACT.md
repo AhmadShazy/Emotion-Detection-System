@@ -1,4 +1,4 @@
-# Emotion Payload Contract — v1.5
+# Emotion Payload Contract — v1.6
 
 **The input module → the LLM module.**
 
@@ -138,6 +138,29 @@ joy     calm    fear        disgust     shame
 guilt   anxiety frustration concerned
 ```
 
+Every label belongs to one of seven **families**:
+
+| Family | Labels |
+|---|---|
+| happy | happy, joy |
+| sad | sad, guilt, shame |
+| angry | angry, frustration |
+| fear | fear, anxiety |
+| surprised | surprised |
+| disgust | disgust |
+| neutral | neutral, calm, concerned |
+
+The system first picks the family with the most combined evidence, then names
+the strongest label inside it. Each model label maps to exactly one payload
+label through one fixed table (`src/core/emotion_labels.py`); for example the
+text model's `remorse` is `guilt`, `embarrassment` is `shame`, `nervousness` is
+`anxiety` and `annoyance` is `frustration`. No label is guessed from words in
+the transcript.
+
+`calm` and `concerned` stay in the vocabulary, but no current model produces
+them (before v1.6 they came only from keyword guesses such as "fine" → calm).
+Treat them like `empathetic`: valid keys that are currently always 0.0.
+
 ### `emotion_analysis.confidence` · float, 0.0–1.0
 
 Strength of evidence after blending this turn's reading with recent history
@@ -189,10 +212,14 @@ Despite the legacy field name, these are **normalized heuristic scores**, not
 calibrated probabilities that the user's emotion is correct.
 
 Current-turn evidence is weighted across available modalities. Unassigned mass
-is spread uniformly over the seven core classes. For example, a single score of
+is spread uniformly over the seven families. For example, a single score of
 0.10 is not converted to 0.94 by allocating all uncertainty to the winner.
-Keyword refinements transfer the base label's score to the refined label;
-they do not duplicate it. Unsupported refinement labels receive zero.
+
+The winning family's whole score is reported on `dominant_emotion` (so
+`sad 0.30 + guilt 0.25` is reported as `guilt 0.55` when guilt is named, and
+the other labels of that family are 0.0). Every other family keeps its labels
+apart, so a runner-up such as `anxiety` or `frustration` can carry a score of
+its own. Labels no model produces receive zero.
 
 Temporal `confidence` remains separate and no longer overwrites a distribution
 entry. With positive evidence, `dominant_emotion` is a maximum-scoring label
@@ -221,6 +248,18 @@ measured    conversational        neutral
 
 An uncalibrated heuristic score, independent of emotion confidence. No trained
 tone classifier is used. With no evidence the tone is neutral and its score is zero.
+
+A modality that is missing (text mode has no voice or face; silence or a
+failed model) counts as **unavailable**, not as a neutral reading. Without a
+voice, the tone follows the text alone: a strong angry, sad or fearful text
+reading can be `hostile`, `somber` or `panicked`, a weaker one `tense`,
+`reflective` or `nervous`. Before v1.6 a missing voice was treated as a level
+voice, so text mode could never produce the stronger tones.
+
+A weak reading (`confidence` below 0.35) never gets an intense tone: `hostile`,
+`panicked`, `somber`, `excited` and `amazed` are softened to `tense`,
+`nervous`, `reflective`, `cheerful` and `cheerful`. Payloads with a detected
+conflict are exempt, because their confidence is low by construction.
 
 ### `conflict_analysis` · object
 
@@ -324,6 +363,31 @@ Nothing is ever `null`. Every key is always present.
 ---
 
 ## Changelog
+
+### v1.6 — one label space, missing modalities are "unavailable"
+
+**No key changed name, type or presence, and every guarantee above still
+holds.** The vocabularies of `dominant_emotion`, `emotion_probabilities` and
+`tone` are unchanged. Only which values appear, and when, moves:
+
+- `dominant_emotion` comes from one fixed mapping table instead of keyword
+  guesses. Text that the model reads as remorse is `guilt` whether or not it
+  says "sorry"; nervousness is `anxiety`, annoyance `frustration`,
+  embarrassment `shame`, joy/excitement/amusement/love `joy`. A plain sadness
+  reading stays `sad` even when the text says "sorry".
+- The family decision (which of the seven families wins) and `confidence` are
+  unchanged, so the measured seven-class accuracy is unchanged.
+- `calm` and `concerned` are no longer produced; they only ever came from
+  keywords ("fine", "hope"). They stay as keys at 0.0.
+- `emotion_probabilities`: families other than the winner now keep their
+  specific labels (for example `anxiety 0.2` instead of being folded into
+  `fear`).
+- `tone`: a missing voice no longer counts as a neutral voice, so text mode can
+  produce `hostile`, `somber`, `panicked` and `excited`. Confusion or curiosity
+  (`surprised`) now reads `conversational` instead of `cheerful`, and positive
+  words in an angry voice read `tense` instead of `excited`.
+- `tone`: a weak reading (`confidence` below 0.35, no conflict) gets the mild
+  tone instead of an intense one.
 
 ### v1.5 — matches the shape the LLM side parses
 

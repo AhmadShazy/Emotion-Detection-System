@@ -32,6 +32,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 
 from schemas.emotion import UnifiedEmotionResponse
 from src.interactive_modes import process_voice_pipeline, _is_hallucination
+from src.core.emotion_labels import UNAVAILABLE
 from src.streaming.unified_pipeline import process_and_print_unified_json
 from src.video.ingest import extract, cleanup, VideoIngestError, MAX_VIDEO_SECONDS
 
@@ -188,8 +189,8 @@ async def analyze_video(
                 voice_state=voice_state,
                 face_state=face_state,
                 raw_text=effective_text,
-                voice_emo_raw=ser_result if ser_result != "N/A" else "neutral",
-                face_emo_raw=face_state["emotion"] if face_state else "neutral",
+                voice_emo_raw=ser_result if ser_result != "N/A" else UNAVAILABLE,
+                face_emo_raw=face_state["emotion"] if face_state else UNAVAILABLE,
                 session_id=session_id,
                 request_id=request_id,
             )

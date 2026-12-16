@@ -3,22 +3,22 @@
   "request_id": "turn-mock-conflict_internal_sadness",
   "user_input": {
     "text": "I am okay. Just tired.",
-    "timestamp": "2026-12-14T18:28:00+05:00"
+    "timestamp": "2026-12-16T21:54:43+05:00"
   },
   "emotion_analysis": {
     "dominant_emotion": "sad",
-    "confidence": 0.19,
-    "dominant_confidence": 0.19,
+    "confidence": 0.2,
+    "dominant_confidence": 0.2,
     "emotion_probabilities": {
-      "happy": 0.15,
+      "happy": 0.22,
       "sad": 0.33,
-      "angry": 0.07,
-      "surprised": 0.06,
-      "neutral": 0.27,
+      "angry": 0.04,
+      "surprised": 0.04,
+      "neutral": 0.29,
       "empathetic": 0.0,
       "concerned": 0.0,
-      "fear": 0.06,
-      "disgust": 0.06,
+      "fear": 0.04,
+      "disgust": 0.04,
       "shame": 0.0,
       "guilt": 0.0,
       "anxiety": 0.0,

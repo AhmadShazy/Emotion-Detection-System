@@ -3,32 +3,32 @@
   "request_id": "turn-mock-text_only_joy",
   "user_input": {
     "text": "This is absolutely wonderful news, I love it!",
-    "timestamp": "2026-12-14T18:27:59+05:00"
+    "timestamp": "2026-12-16T21:54:43+05:00"
   },
   "emotion_analysis": {
     "dominant_emotion": "joy",
-    "confidence": 0.63,
-    "dominant_confidence": 0.63,
+    "confidence": 0.7,
+    "dominant_confidence": 0.7,
     "emotion_probabilities": {
       "happy": 0.0,
-      "sad": 0.02,
-      "angry": 0.02,
-      "surprised": 0.02,
-      "neutral": 0.01,
+      "sad": 0.0,
+      "angry": 0.0,
+      "surprised": 0.0,
+      "neutral": 0.0,
       "empathetic": 0.0,
       "concerned": 0.0,
-      "fear": 0.01,
-      "disgust": 0.01,
+      "fear": 0.0,
+      "disgust": 0.0,
       "shame": 0.0,
       "guilt": 0.0,
       "anxiety": 0.0,
       "frustration": 0.0,
-      "joy": 0.91,
+      "joy": 1.0,
       "calm": 0.0
     }
   },
   "tone_analysis": {
-    "tone": "cheerful",
+    "tone": "excited",
     "confidence": 0.8
   },
   "conflict_analysis": {

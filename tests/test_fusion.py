@@ -260,9 +260,14 @@ def test_multilabel_scores_over_one_are_rescaled():
     """RoBERTa go_emotions is multi-label: its sigmoid scores can sum past 1."""
     t = text_state("joy", 0.9)
     t["probabilities"] = {"joy": 0.9, "excitement": 0.8, "optimism": 0.7, "sadness": 0.2}
-    probs = fuse_fresh(t=t)["emotion_probabilities"]
+    result = fuse_fresh(t=t)
+    probs = result["emotion_probabilities"]
     assert sum(probs.values()) == pytest.approx(1.0, abs=0.02)
-    assert probs["happy"] == max(probs.values())
+    # joy + excitement (both "joy") outweigh optimism ("happy") inside the
+    # happy family, so the named label is joy; it carries the family's score.
+    assert result["dominant_family"] == "happy"
+    assert result["dominant_emotion"] == "joy"
+    assert probs["joy"] == max(probs.values())
 
 
 def test_state_without_probabilities_keeps_the_old_one_hot_reading():
@@ -275,7 +280,8 @@ def test_bad_probability_values_are_ignored():
     t = text_state("joy", 0.8)
     t["probabilities"] = {"joy": 0.8, "sadness": float("nan"), "anger": -1, "fear": "x"}
     result = fuse_fresh(t=t)
-    assert result["dominant_emotion"] == "happy"
+    assert result["dominant_emotion"] == "joy"
+    assert result["dominant_family"] == "happy"
     assert sum(result["emotion_probabilities"].values()) == pytest.approx(1.0, abs=0.02)
 
 
