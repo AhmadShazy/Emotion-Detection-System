@@ -1,6 +1,6 @@
 """
 schemas/emotion.py
-Request and response models. The response matches contract v1.6, the shape the
+Request and response models. The response matches contract v1.6.1, the shape the
 LLM side parses (see contract/CONTRACT.md).
 """
 
@@ -125,10 +125,12 @@ class UnifiedEmotionResponse(BaseModel):
     class Config:
         extra = "allow"
         json_schema_extra = {
-            # A real payload: someone saying "It is fine, really." with an angry
-            # voice and a smiling face. Note that `happy` scores higher than
-            # `angry` while dominant_emotion is `angry` — always trust
-            # dominant_emotion, never the argmax of the probabilities.
+            # A real payload (contract/payloads/conflict_masked_anger.json):
+            # someone saying "It is fine, really." with an angry voice and a
+            # smiling face. dominant_emotion is always a top-scoring label of
+            # emotion_probabilities; the label, the probabilities and the
+            # confidence all come from the same scores, smoothed across the
+            # session's turns (this is a first turn, so nothing is blended).
             "example": {
                 "session_id": "sess-mock-conflict",
                 "request_id": "turn-mock-conflict",
@@ -138,14 +140,14 @@ class UnifiedEmotionResponse(BaseModel):
                 },
                 "emotion_analysis": {
                     "dominant_emotion": "angry",
-                    "confidence": 0.29,
-                    "dominant_confidence": 0.29,
+                    "confidence": 0.31,
+                    "dominant_confidence": 0.31,
                     "emotion_probabilities": {
-                        "happy": 0.48, "sad": 0.01, "angry": 0.39,
-                        "surprised": 0.01, "neutral": 0.01, "empathetic": 0.0,
-                        "concerned": 0.02, "fear": 0.01, "disgust": 0.01,
-                        "shame": 0.01, "guilt": 0.01, "anxiety": 0.01,
-                        "frustration": 0.01, "joy": 0.01, "calm": 0.01
+                        "happy": 0.36, "sad": 0.02, "angry": 0.47,
+                        "surprised": 0.02, "neutral": 0.09, "empathetic": 0.0,
+                        "concerned": 0.0, "fear": 0.02, "disgust": 0.02,
+                        "shame": 0.0, "guilt": 0.0, "anxiety": 0.0,
+                        "frustration": 0.0, "joy": 0.0, "calm": 0.0
                     }
                 },
                 "tone_analysis": {
