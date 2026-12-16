@@ -283,6 +283,10 @@ def analyze_frames(frame_paths: list) -> tuple:
         "confidence":  confidence,
         "reliability": reliability,
         "instability": instability,
+        # Share of smoothed frames per label: the whole rule reading, so fusion
+        # can soft-vote with it instead of keeping only the top label.
+        "probabilities": {label: count / len(smoothed)
+                          for label, count in counts.items()},
     }
 
     return (_timeline(smoothed), _apply_learned_head(face_state, blendshape_frames))
@@ -314,6 +318,10 @@ def _apply_learned_head(face_state: dict, blendshape_frames: list) -> dict:
         "emotion":                reading["emotion"].capitalize(),
         "confidence":             reading["confidence"],
         "rule_emotion":           face_state["emotion"],
+        # The head's full distribution replaces the rule frame shares, so
+        # fusion soft-votes with the same reading the label came from.
+        "probabilities":          reading["probabilities"],
+        "rule_probabilities":     face_state.get("probabilities"),
         "head_probabilities":     reading["probabilities"],
         "head_raw_probabilities": reading["raw_probabilities"],
         "model":                  "crema_face_head_v1",
@@ -436,5 +444,8 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
         # looked away for most of it should carry less weight in fusion.
         "reliability": frames_with_face / len(jpeg_frames),
         "instability": transitions / len(emotions) if len(emotions) > 1 else 0.0,
+        # Share of smoothed frames per label, for soft voting in fusion.
+        "probabilities": {label: count / len(smoothed)
+                          for label, count in counts.items()},
     }
     return _apply_learned_head(face_state, blendshape_frames)

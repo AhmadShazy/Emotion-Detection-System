@@ -104,6 +104,50 @@ class EmotionStateManager:
         print(f"[EmotionStateManager] ⚠️  Unmapped label: '{e}' → neutral")
         return "neutral"
 
+    def _distribution(self, state):
+        """
+        One modality's reading as {core_label: probability mass}.
+
+        Soft voting. A modality that sends a full score vector under
+        "probabilities" (any label vocabulary: RoBERTa's 28 go_emotions labels,
+        SpeechBrain's 4 IEMOCAP labels, the face head's 6 classes) has every
+        score mapped to its core label and added up, so "remorse 0.3 +
+        sadness 0.3" counts as 0.6 sad instead of the second label being
+        thrown away. Before this, fuse() kept only each modality's top label as
+        a one-hot vote, and the 7-key output was 1-3 real numbers plus a
+        uniform residual rather than a distribution.
+
+        The mass is capped at 1.0. RoBERTa go_emotions is multi-label (one
+        sigmoid per label), so its scores can sum past 1; they are rescaled
+        then. A total under 1.0 is kept as it is: the missing mass is evidence
+        this modality did not assign, and the output spreads it as uncertainty.
+
+        A state without "probabilities" (older callers, tests, hand-built
+        payloads) falls back to the old one-hot reading
+        {top label: confidence}, so its result is unchanged.
+        """
+        dist = {}
+        probabilities = state.get("probabilities")
+        if isinstance(probabilities, dict):
+            for label, score in probabilities.items():
+                try:
+                    score = float(score)
+                except (TypeError, ValueError):
+                    continue
+                # Rejects NaN, negatives and zeros in one test.
+                if not score > 0.0:
+                    continue
+                core = self._align_emotion(label)
+                if core:
+                    dist[core] = dist.get(core, 0.0) + score
+
+        total = sum(dist.values())
+        if total <= 0.0:
+            return {self._align_emotion(state["emotion"]): float(state["confidence"])}
+        if total > 1.0:
+            dist = {label: mass / total for label, mass in dist.items()}
+        return dist
+
     def detect_conflict(self, text_state, voice_state, face_state):
         conflict_flag    = False
         conflict_type    = "none"
@@ -192,6 +236,10 @@ class EmotionStateManager:
     def fuse(self, text_state, voice_state, face_state):
         """
         Fuses modalities adaptively and returns a rich result map.
+
+        Each modality votes with its whole probability vector (soft voting,
+        see _distribution), weighted by base weight x reliability x
+        calibration. The dominant emotion is the argmax of the combined vector.
         """
         # A failed model or unreadable modality is absent evidence. It must
         # neither dilute another signal nor activate conflict reweighting.
@@ -213,12 +261,6 @@ class EmotionStateManager:
         t_rel  = text_state["reliability"]  if text_state  else 0.0
         v_rel  = voice_state["reliability"] if voice_state else 0.0
         f_rel  = face_state["reliability"]  if face_state  else 0.0
-
-        # Confidences stay RAW here. Calibration is applied to the weights
-        # below instead, so that it divides out of the final ratio.
-        t_conf = text_state["confidence"]  if text_state  else 0.0
-        v_conf = voice_state["confidence"] if voice_state else 0.0
-        f_conf = face_state["confidence"]  if face_state  else 0.0
 
         conflict_detected, conflict_type, conflict_details = (
             self.detect_conflict(text_state, voice_state, face_state)
@@ -251,19 +293,28 @@ class EmotionStateManager:
         # that need all three modalities to exist at all — under the 0.35 mark
         # CONTRACT.md tells the LLM to ignore.
         #
-        # With calibration on the weight, the ratio is exactly
-        #     (mean confidence of the modalities that agreed)
-        #       x (share of total weight that agreed)
-        # which is what the original design was reaching for.
+        # With calibration on the weight, each label's score is the
+        # weight-averaged probability the modalities gave it:
+        #     score[label] = sum(weight_m * p_m[label]) / sum(weight_m)
+        # which is weighted soft voting. Reliability is part of the weight and
+        # describes signal QUALITY (how much of the clip had a face, how long
+        # the text is); the confidence lives only in p_m. Putting confidence
+        # in both counted it twice — see build_voice_state.
+
+        def vote(weight, dist):
+            """Adds one modality's distribution at the given weight."""
+            nonlocal total_active_weight
+            for label, mass in dist.items():
+                scores[label] = scores.get(label, 0.0) + weight * mass
+            total_active_weight += weight
+            # How strongly this modality backed its own reading, at its weight.
+            return weight * max(dist.values())
 
         if text_state and text_state["emotion"]:
-            emo    = self._align_emotion(text_state["emotion"])
             weight = (self.base_weights["text"] * t_rel
                       * self.calibration["text"])
-            contrib = weight * t_conf
-            scores[emo]                     = scores.get(emo, 0.0) + contrib
-            total_active_weight            += weight
-            modality_contributions["text"]  = contrib
+            modality_contributions["text"] = vote(
+                weight, self._distribution(text_state))
 
         av_state = self._learned_av(voice_state, face_state)
         if av_state is not None:
@@ -272,33 +323,24 @@ class EmotionStateManager:
             # without conflict reweighting: the learned head was trained on
             # exactly these disagreements. The conflict itself is still
             # detected above and reported.
-            emo      = self._align_emotion(av_state["emotion"])
             v_weight = self.base_weights["voice"] * v_rel * self.calibration["voice"]
             f_weight = self.base_weights["face"] * f_rel * self.calibration["face"]
             weight   = v_weight + f_weight
-            contrib  = weight * av_state["confidence"]
-            scores[emo]                     = scores.get(emo, 0.0) + contrib
-            total_active_weight            += weight
+            contrib  = vote(weight, self._distribution(av_state))
             modality_contributions["voice"] = contrib * v_weight / weight
             modality_contributions["face"]  = contrib * f_weight / weight
 
         if av_state is None and voice_state and voice_state["emotion"]:
-            emo    = self._align_emotion(voice_state["emotion"])
             weight = (self.base_weights["voice"] * v_rel * v_weight_mod
                       * self.calibration["voice"])
-            contrib = weight * v_conf
-            scores[emo]                      = scores.get(emo, 0.0) + contrib
-            total_active_weight             += weight
-            modality_contributions["voice"]  = contrib
+            modality_contributions["voice"] = vote(
+                weight, self._distribution(voice_state))
 
         if av_state is None and face_state and face_state["emotion"]:
-            emo    = self._align_emotion(face_state["emotion"])
             weight = (self.base_weights["face"] * f_rel * f_weight_mod
                       * self.calibration["face"])
-            contrib = weight * f_conf
-            scores[emo]                     = scores.get(emo, 0.0) + contrib
-            total_active_weight            += weight
-            modality_contributions["face"]  = contrib
+            modality_contributions["face"] = vote(
+                weight, self._distribution(face_state))
 
         raw_probabilities = {}
         target_emotion    = "neutral"

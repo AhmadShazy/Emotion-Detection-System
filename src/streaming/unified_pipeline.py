@@ -112,35 +112,44 @@ def resolve_request_id(request_id: str | None) -> str:
     return f"turn-{uuid.uuid4().hex[:12]}"
 
 
-# ── Text state builder ────────────────────────────────────────────────────────
+# ── Modality state builders ───────────────────────────────────────────────────
 
-def build_voice_state(emotion: str, confidence: float, embedding=None) -> dict | None:
+def build_voice_state(emotion: str, confidence: float, embedding=None,
+                      probabilities: dict | None = None) -> dict | None:
     """
     Builds the voice modality dict the fusion engine consumes.
 
-    Shared by every path that runs speech emotion recognition. It existed in two
-    places before — once for the upload paths and once for the live call — with
-    the reliability formula written out separately in each. Identical today, but
-    that is exactly the shape of thing that drifts: a tweak in one copy silently
-    makes the same audio score differently depending on which mode it arrived
-    through.
+    Shared by every path that runs speech emotion recognition (the upload
+    paths and the live call), so the same audio cannot score differently
+    depending on which mode it arrived through.
 
-    The +0.15 reliability boost is deliberate: SpeechBrain's top-class softmax
-    sits around 0.6-0.8 even on clean speech, so using it raw would understate
-    how much the voice signal deserves to count.
+    `probabilities` is SpeechBrain's full softmax over its four labels
+    ({"Happy": .., "Angry": .., "Neutral": .., "Sad": ..}). Fusion soft-votes
+    with the whole vector; without it, fusion falls back to the top label.
+
+    Reliability is signal quality, NOT confidence. It used to be "confidence
+    plus 0.15, capped at 1". Fusion weights each modality by reliability and
+    then multiplies by confidence again, so voice entered fusion at roughly
+    confidence squared: a 0.6 SpeechBrain reading counted as 0.45 of its
+    weight, and text routinely outvoted voice despite voice's larger 0.4 base
+    weight. The confidence now enters fusion once, through the probabilities.
+    Speech has already passed the silence gate before this is called, so the
+    signal is treated as usable (1.0).
     """
     if not emotion or emotion == "N/A":
         return None
 
-    reliability = min(1.0, confidence + 0.15)
     state = {
         "source":          "voice",
         "emotion":         emotion,
         "confidence":      round(confidence, 4),
         "average_emotion": emotion,
         "peak_emotion":    emotion,
-        "reliability":     round(reliability, 4),
+        "reliability":     1.0,
     }
+    if probabilities:
+        state["probabilities"] = {label: round(float(score), 4)
+                                  for label, score in probabilities.items()}
 
     # The voice head's scores feed ONLY the learned voice+face fusion. The
     # voice label above stays on SpeechBrain's IEMOCAP output: the voice head
@@ -156,6 +165,14 @@ def build_voice_state(emotion: str, confidence: float, embedding=None) -> dict |
 
 
 def build_text_state(text: str, te_results: list) -> dict | None:
+    """
+    Builds the text modality dict from RoBERTa go_emotions results.
+
+    te_results is the list analyze_text_emotion() returns, highest score
+    first. Every label in it is kept under "probabilities" so fusion can add
+    related labels together (remorse + sadness + disappointment all count
+    toward sad) instead of using the top label alone.
+    """
     if not text or not text.strip() or text == "N/A" or not te_results:
         return None
 
@@ -164,7 +181,8 @@ def build_text_state(text: str, te_results: list) -> dict | None:
     if "!" in text or "?" in text:
         reliability = min(1.0, reliability + 0.2)
     return {"emotion": top["label"], "confidence": top["score"],
-            "reliability": reliability}
+            "reliability": reliability,
+            "probabilities": {r["label"]: r["score"] for r in te_results}}
 
 
 # ── Core pipeline function ────────────────────────────────────────────────────
