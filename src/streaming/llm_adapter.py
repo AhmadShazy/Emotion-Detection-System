@@ -30,6 +30,20 @@ def _contains(text: str, terms: list[str]) -> bool:
 # tones (hostile, somber, panicked). Hand-set heuristic, not tuned on data.
 STRONG_TEXT_SHARE = 0.5
 
+# Below this fused confidence the reading is weak (CONTRACT.md tells the LLM
+# not to build a reply around it), so an intense tone is softened to its mild
+# partner. Conflict payloads are exempt: their confidence is low by
+# construction and the tone there is the point. Hand-set, matches the 0.35
+# line in CONTRACT.md's confidence table.
+WEAK_CONFIDENCE = 0.35
+MILD_TONE = {
+    "hostile":  "tense",
+    "panicked": "nervous",
+    "somber":   "reflective",
+    "excited":  "cheerful",
+    "amazed":   "cheerful",
+}
+
 
 class LLMAdapter:
     def __init__(self):
@@ -62,6 +76,20 @@ class LLMAdapter:
         return sum(v for k, v in probs.items() if FAMILY.get(k) == family)
 
     def analyze_tone(self, fusion_output: dict, raw_inputs: dict) -> tuple:
+        """How the user is saying it, softened when the reading is weak.
+
+        A weak reading (confidence below WEAK_CONFIDENCE, no conflict) never
+        gets an intense tone: "I guess so." with a faintly happy voice was
+        coming out "excited" at confidence 0.18.
+        """
+        tone, score = self._raw_tone(fusion_output, raw_inputs)
+        conflict = (fusion_output.get("conflict_analysis") or {}).get("detected", False)
+        weak = 0.0 < fusion_output.get("confidence", 0.0) < WEAK_CONFIDENCE
+        if weak and not conflict and tone in MILD_TONE:
+            return MILD_TONE[tone], score
+        return tone, score
+
+    def _raw_tone(self, fusion_output: dict, raw_inputs: dict) -> tuple:
         """How the user is saying it. Uncalibrated, rule-based.
 
         `voice_emotion` is the voice model's raw label, or "unavailable" when

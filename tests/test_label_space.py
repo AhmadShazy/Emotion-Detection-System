@@ -227,3 +227,29 @@ def test_positive_words_in_an_angry_voice_are_not_excited():
          "emotion_probabilities": {"happy": 0.5, "angry": 0.4}},
         {"text": "it is fine, really.", "voice_emotion": "Angry"})
     assert tone[0] == "tense"
+
+
+# ── Weak readings get a mild tone ────────────────────────────────────────────
+
+def _tone(emotion, confidence, voice, conflict=False):
+    return LLMAdapter().analyze_tone(
+        {"dominant_emotion": emotion, "confidence": confidence,
+         "emotion_probabilities": {emotion: 0.9},
+         "conflict_analysis": {"detected": conflict}},
+        {"text": "i guess so.", "voice_emotion": voice})[0]
+
+
+@pytest.mark.parametrize("emotion,voice,strong,mild", [
+    ("happy", "Happy", "excited", "cheerful"),
+    ("angry", "Angry", "hostile", "tense"),
+    ("sad", "Sad", "somber", "reflective"),
+    ("fear", "Angry", "panicked", "nervous"),
+])
+def test_weak_readings_get_the_mild_tone(emotion, voice, strong, mild):
+    assert _tone(emotion, 0.60, voice) == strong
+    assert _tone(emotion, 0.18, voice) == mild
+
+
+def test_conflict_keeps_its_tone_at_low_confidence():
+    """Conflict confidence is low by construction; the tone is the signal."""
+    assert _tone("angry", 0.30, "Angry", conflict=True) == "hostile"
