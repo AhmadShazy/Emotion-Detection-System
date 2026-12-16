@@ -32,7 +32,12 @@ MAX_VIDEO_SECONDS = 30
 # Frames sampled per second. The face reading is aggregated over the whole clip,
 # so decoding every frame of 30 fps footage buys almost nothing for 10x the
 # cost. 5 fps gives 150 frames across the full window.
-FRAME_SAMPLE_FPS = 5
+#
+# The value lives in src/core/config.py as UPLOAD_VIDEO_FPS, next to the live
+# rate, so the two can be compared in one place. This name is kept for callers
+# that already import it.
+from src.core.config import UPLOAD_VIDEO_FPS
+FRAME_SAMPLE_FPS = UPLOAD_VIDEO_FPS
 
 # Audio format is NOT negotiable. src/ser/ser_engine.py reads the WAV with
 # soundfile and passes it straight to a wav2vec2 model that expects 16 kHz —

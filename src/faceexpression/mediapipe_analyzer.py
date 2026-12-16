@@ -59,7 +59,8 @@ THRESHOLD = 0.35
 # How much REAL TIME the per-frame smoothing vote covers.
 #
 # Expressed in seconds rather than frames on purpose. The two callers sample at
-# different rates — uploads at 5fps, live calls at ~3fps — so a fixed frame
+# different rates — uploads at UPLOAD_VIDEO_FPS (5), live calls at
+# LIVE_VIDEO_FPS (3), both in src/core/config.py — so a fixed frame
 # count would mean they smoothed over different durations, and the same footage
 # would read differently depending on which path it arrived through. They
 # previously used 10 and 5 frames, which happened to land near each other in
@@ -260,8 +261,8 @@ def analyze_frames(frame_paths: list) -> tuple:
     if not emotions:
         return ("No face detected in any frame.", None)
 
-    from src.video.ingest import FRAME_SAMPLE_FPS
-    smoothed = _smooth(emotions, window=_smoothing_window(FRAME_SAMPLE_FPS))
+    from src.core.config import UPLOAD_VIDEO_FPS
+    smoothed = _smooth(emotions, window=_smoothing_window(UPLOAD_VIDEO_FPS))
 
     from collections import Counter
     counts = Counter(smoothed)
@@ -350,8 +351,8 @@ def _timeline(smoothed: list) -> str:
     if not smoothed:
         return ""
 
-    from src.video.ingest import FRAME_SAMPLE_FPS
-    seconds_per_frame = 1.0 / FRAME_SAMPLE_FPS
+    from src.core.config import UPLOAD_VIDEO_FPS
+    seconds_per_frame = 1.0 / UPLOAD_VIDEO_FPS
 
     lines = []
     current, start_idx = smoothed[0], 0

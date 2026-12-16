@@ -102,15 +102,20 @@ class ModelRegistry:
         )
 
     def _load_whisper(self):
+        # Upload-path ASR. Size from UPLOAD_ASR_MODEL in src/core/config.py.
         import whisper
+        from src.core.config import UPLOAD_ASR_MODEL
         self._models["whisper"] = whisper.load_model(
-            "base", download_root=WHISPER_CACHE,
+            UPLOAD_ASR_MODEL, download_root=WHISPER_CACHE,
         )
 
     def _load_faster_whisper(self):
+        # Live-call ASR. Size from LIVE_ASR_MODEL in src/core/config.py; it is
+        # smaller than the upload model on purpose, for speed.
         from faster_whisper import WhisperModel
+        from src.core.config import LIVE_ASR_MODEL
         self._models["faster_whisper"] = WhisperModel(
-            "tiny", device="cpu", compute_type="int8",
+            LIVE_ASR_MODEL, device="cpu", compute_type="int8",
             download_root=FASTER_WHISPER_CACHE,
         )
 
