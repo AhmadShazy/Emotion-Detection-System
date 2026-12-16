@@ -85,16 +85,22 @@ def test_rounding_preserves_probability_order_across_mixed_signals():
         assert probabilities[emotion["dominant_emotion"]] == max(probabilities.values())
 
 
-@pytest.mark.parametrize("base,text,expected", [
-    ("angry", "The new policy is unacceptable.", "angry"),
-    ("angry", "Though I object, I will listen.", "angry"),
-    ("neutral", "I bought a sandwich.", "neutral"),
-    ("happy", "I wore gloves.", "happy"),
-    ("angry", "This is frustrating.", "frustration"),
-    ("happy", "I love this!", "joy"),
+@pytest.mark.parametrize("text", [
+    "The new policy is unacceptable.", "I am so sorry, it was my fault.",
+    "I love this!", "This is frustrating.", "I feel fine, okay?",
 ])
-def test_adapter_matches_words_not_accidental_substrings(base, text, expected):
-    assert LLMAdapter().map_emotion(base, text) == expected
+def test_adapter_does_not_guess_labels_from_keywords(text):
+    """Since v1.6 the payload label comes from the mapping table only.
+
+    The old adapter re-labelled the fused emotion from transcript keywords
+    ("sad" + "sorry" -> guilt). A plain sadness reading must stay "sad" and a
+    plain neutral one "neutral", whatever words the text contains.
+    """
+    for label, expected in (("sadness", "sad"), ("neutral", "neutral"), ("anger", "angry")):
+        fused = EmotionStateManager().fuse(
+            {"emotion": label, "confidence": 0.8, "reliability": 1.0}, None, None)
+        payload = LLMAdapter().process(fused, {"text": text, "voice_emotion": "unavailable"}, {})
+        assert payload["emotion_analysis"]["dominant_emotion"] == expected
 
 
 @pytest.mark.parametrize("scores,expected", [

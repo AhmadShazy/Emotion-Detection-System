@@ -166,8 +166,8 @@ def main():
             voice_state=spec["voice"],
             face_state=spec["face"],
             raw_text=spec["text"],
-            voice_emo_raw=(spec["voice"] or {}).get("emotion") or "neutral",
-            face_emo_raw=(spec["face"] or {}).get("emotion") or "neutral",
+            voice_emo_raw=(spec["voice"] or {}).get("emotion") or "unavailable",
+            face_emo_raw=(spec["face"] or {}).get("emotion") or "unavailable",
             # Each scenario gets its own session so smoothing history never
             # leaks between examples.
             session_id=session_id,

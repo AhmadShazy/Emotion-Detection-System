@@ -129,7 +129,7 @@ def extract(root, device="cpu", limit=0):
             with contextlib.redirect_stdout(io.StringIO()):
                 fusion = EmotionStateManager().fuse(None, voice_state, face_state)
             metadata = {"id": row["id"], "voice_state": voice_state, "voice_scores": voice_scores,
-                        "face_state": face_state, "fusion_prediction": fusion["dominant_emotion"],
+                        "face_state": face_state, "fusion_prediction": fusion["dominant_family"],
                         "voice_seconds": voice_seconds, "total_seconds": time.perf_counter() - started}
             # Atomic write: a disconnected runtime cannot leave a valid-looking partial cache.
             temporary = target.with_suffix(".tmp")

@@ -1,5 +1,8 @@
 from collections import deque
 from src.core.emotion_scores import round_distribution
+from src.core.emotion_labels import (
+    CORE_LABELS, FAMILY, PAYLOAD_LABELS, SCORED_LABELS, family_of, to_payload_label,
+)
 
 
 class EmotionStateManager:
@@ -40,80 +43,28 @@ class EmotionStateManager:
 
     def _align_emotion(self, emotion):
         """
-        Maps any emotion label to one of 7 core states:
+        Maps any emotion label to its core family, one of the 7 core states:
         happy, angry, sad, fear, surprised, disgust, neutral.
 
-        Covers all 28 RoBERTa go_emotions labels, SpeechBrain
-        IEMOCAP 4-class labels, and OpenFace AU classifier labels.
-
-        Previously only covered ~15 labels — causing RoBERTa outputs
-        like 'remorse', 'disappointment', 'grief' to fall through
-        to 'neutral' incorrectly. Now fully mapped.
+        Used for the family decision, the temporal history and conflict
+        detection. The mapping itself lives in src/core/emotion_labels.py, the
+        one table shared by fusion and the LLM adapter, so the two can no
+        longer disagree about what a label means.
         """
-        if not emotion:
-            return None
-
-        e = str(emotion).lower().strip()
-
-        # ── Happy / Positive ──────────────────────────────────────────────────
-        if e in [
-            "hap", "happy", "joy", "excitement", "amusement",
-            "optimism", "admiration", "approval", "caring",
-            "desire", "gratitude", "love", "pride", "relief",
-        ]:
-            return "happy"
-
-        # ── Angry ─────────────────────────────────────────────────────────────
-        if e in [
-            "ang", "angry", "anger", "annoyance", "disapproval",
-            "frustration",
-        ]:
-            return "angry"
-
-        # ── Disgust ───────────────────────────────────────────────────────────
-        if e in ["disgust"]:
-            return "disgust"
-
-        # ── Sad ───────────────────────────────────────────────────────────────
-        # Critical fix — remorse/disappointment/grief were previously
-        # falling through to neutral causing wrong results like
-        # "My car broke down" → happy
-        if e in [
-            "sad", "sadness", "grief", "disappointment",
-            "remorse", "embarrassment",
-        ]:
-            return "sad"
-
-        # ── Fear / Anxiety ────────────────────────────────────────────────────
-        if e in [
-            "fear", "nervousness", "anxiety",
-        ]:
-            return "fear"
-
-        # ── Surprised ─────────────────────────────────────────────────────────
-        # Google's GoEmotions -> Ekman mapping groups these four together.
-        # Previously surprise was unreachable here because it matched happy.
-        if e in ["surprised", "surprise", "realization", "confusion", "curiosity"]:
-            return "surprised"
-
-        # ── Neutral ───────────────────────────────────────────────────────────
-        if e in ["neu", "neutral", "calm"]:
-            return "neutral"
-
-        # Unrecognized — log so we can add it
-        print(f"[EmotionStateManager] ⚠️  Unmapped label: '{e}' → neutral")
-        return "neutral"
+        return family_of(emotion)
 
     def _distribution(self, state):
         """
-        One modality's reading as {core_label: probability mass}.
+        One modality's reading as {payload_label: probability mass}.
 
         Soft voting. A modality that sends a full score vector under
         "probabilities" (any label vocabulary: RoBERTa's 28 go_emotions labels,
         SpeechBrain's 4 IEMOCAP labels, the face head's 6 classes) has every
-        score mapped to its core label and added up, so "remorse 0.3 +
-        sadness 0.3" counts as 0.6 sad instead of the second label being
-        thrown away. Before this, fuse() kept only each modality's top label as
+        score mapped through the shared table (src/core/emotion_labels.py) to
+        its payload label and added up. "remorse 0.3" stays "guilt 0.3" instead
+        of being collapsed to "sad"; fuse() still adds guilt and sad together
+        when it picks the family, so "remorse 0.3 + sadness 0.3" counts as 0.6
+        for the sad family. Before this, fuse() kept only each modality's top label as
         a one-hot vote, and the 7-key output was 1-3 real numbers plus a
         uniform residual rather than a distribution.
 
@@ -137,16 +88,34 @@ class EmotionStateManager:
                 # Rejects NaN, negatives and zeros in one test.
                 if not score > 0.0:
                     continue
-                core = self._align_emotion(label)
-                if core:
-                    dist[core] = dist.get(core, 0.0) + score
+                fine = to_payload_label(label)
+                if fine:
+                    dist[fine] = dist.get(fine, 0.0) + score
 
         total = sum(dist.values())
         if total <= 0.0:
-            return {self._align_emotion(state["emotion"]): float(state["confidence"])}
+            return {to_payload_label(state["emotion"]): float(state["confidence"])}
         if total > 1.0:
             dist = {label: mass / total for label, mass in dist.items()}
         return dist
+
+    @staticmethod
+    def usable(state):
+        """
+        The state when it is real evidence, otherwise None.
+
+        A failed model or unreadable modality is absent evidence. It must
+        neither dilute another signal nor activate conflict reweighting. The
+        pipeline uses the same test to decide whether a modality is reported
+        to the tone rules as "unavailable".
+        """
+        if not state or not state.get("emotion"):
+            return None
+        confidence = state.get("confidence", 0.0)
+        reliability = state.get("reliability", 0.0)
+        if not (0.0 < confidence <= 1.0 and 0.0 < reliability <= 1.0):
+            return None
+        return state
 
     def detect_conflict(self, text_state, voice_state, face_state):
         conflict_flag    = False
@@ -239,19 +208,10 @@ class EmotionStateManager:
 
         Each modality votes with its whole probability vector (soft voting,
         see _distribution), weighted by base weight x reliability x
-        calibration. The dominant emotion is the argmax of the combined vector.
+        calibration. The dominant FAMILY is the one with the most combined
+        score; dominant_emotion is the strongest label inside it.
         """
-        # A failed model or unreadable modality is absent evidence. It must
-        # neither dilute another signal nor activate conflict reweighting.
-        def usable(state):
-            if not state or not state.get("emotion"):
-                return None
-            confidence = state.get("confidence", 0.0)
-            reliability = state.get("reliability", 0.0)
-            if not (0.0 < confidence <= 1.0 and 0.0 < reliability <= 1.0):
-                return None
-            return state
-
+        usable = self.usable
         text_state = usable(text_state)
         voice_state = usable(voice_state)
         face_state = usable(face_state)
@@ -343,6 +303,8 @@ class EmotionStateManager:
                 weight, self._distribution(face_state))
 
         raw_probabilities = {}
+        family_scores     = {}
+        target_family     = "neutral"
         target_emotion    = "neutral"
         final_confidence  = 0.0
 
@@ -357,10 +319,27 @@ class EmotionStateManager:
             for em in scores:
                 raw_probabilities[em] = scores[em] / total_active_weight
 
-            target_emotion   = max(
-                raw_probabilities.items(), key=lambda x: x[1]
-            )[0]
-            final_confidence = raw_probabilities[target_emotion]
+            # Two-level decision (see src/core/emotion_labels.py).
+            # 1. The family with the most combined score wins. This is the
+            #    same 7-class decision as before the shared label table, so
+            #    splitting "sad" into sad/guilt/shame cannot make a sad turn
+            #    lose to a weaker happy one.
+            for em, p in raw_probabilities.items():
+                fam = FAMILY[em]
+                family_scores[fam] = family_scores.get(fam, 0.0) + p
+            target_family = max(family_scores.items(), key=lambda x: x[1])[0]
+            # 2. Inside that family, the label with the most score is named.
+            #    On a tie the plain family label wins ("sad" over "guilt"), so
+            #    a specific label is only reported when the evidence says so.
+            members = [em for em in raw_probabilities if FAMILY[em] == target_family]
+            target_emotion = max(
+                members,
+                key=lambda em: (raw_probabilities[em], em == target_family),
+            )
+            # Confidence stays the FAMILY's strength of evidence, exactly as
+            # before: how sure the system is about "sad", whichever of
+            # sad/guilt/shame it names.
+            final_confidence = family_scores[target_family]
 
         # ── Temporal smoothing ────────────────────────────────────────────────
         alpha            = 0.7
@@ -368,7 +347,7 @@ class EmotionStateManager:
 
         if total_active_weight > 0 and self.emotion_memory:
             history_count = sum(
-                1 for e in self.emotion_memory if e == target_emotion
+                1 for e in self.emotion_memory if e == target_family
             )
             # Divided by the FULL window, not by how much of it has filled up.
             # Dividing by len() would score one remembered turn as a unanimous
@@ -382,23 +361,41 @@ class EmotionStateManager:
             (alpha * final_confidence) + ((1.0 - alpha) * historical_score)
         )
 
+        # History is kept per FAMILY, so "sad" then "guilt" counts as the
+        # emotion persisting rather than as a flip.
         self.current_stable_emotion = target_emotion
         if total_active_weight > 0:
-            self.emotion_memory.append(target_emotion)
+            self.emotion_memory.append(target_family)
 
         trend, stability, volatility = self.calculate_dynamics()
 
-        # ── Build full probability output — all 7 core emotions ───────────────
+        # ── Build full probability output — all 15 payload labels ─────────────
+        # Winning family: its whole score is reported on the named label, as
+        # the v1.5 refinement did ("sad 0.30 + guilt 0.25" -> guilt 0.55 when
+        # guilt is named). The named label's score therefore equals the
+        # family's, and it stays the largest key in the payload, because no
+        # other family (and so no label inside one) has more.
+        # Other families keep their labels apart, so a runner-up "anxiety" or
+        # "frustration" is visible instead of being folded into fear/angry.
+        spread = {e: 0.0 for e in SCORED_LABELS}
+        for em, p in raw_probabilities.items():
+            key = target_emotion if FAMILY[em] == target_family else em
+            spread[key] += p
         # Unassigned evidence is uncertainty, not extra support for the winner.
         # The previous winner-complement rule made a lone 0.10 prediction look
-        # like 0.94. Spread residual mass equally over the supported core labels.
-        core_labels = ("happy", "angry", "sad", "surprised", "fear", "disgust", "neutral")
-        residual = max(0.0, 1.0 - sum(raw_probabilities.values())) / len(core_labels)
-        probs_output = round_distribution({e: raw_probabilities.get(e, 0.0) + residual
-                                           for e in core_labels})
+        # like 0.94. Spread residual mass equally over the seven families (on
+        # the family label, or on the named label for the winning family).
+        residual = max(0.0, 1.0 - sum(raw_probabilities.values())) / len(CORE_LABELS)
+        for e in CORE_LABELS:
+            spread[target_emotion if e == target_family else e] += residual
+        rounded = round_distribution(spread)
+        probs_output = {e: rounded.get(e, 0.0) for e in PAYLOAD_LABELS}
 
         result = {
             "dominant_emotion": self.current_stable_emotion,
+            # The core family of dominant_emotion (one of the 7). Used by the
+            # accuracy scripts, which score against 7-class gold labels.
+            "dominant_family":  target_family,
             "confidence":       round(float(smoothed_confidence), 2),
             "emotion_probabilities": {
                 k: round(float(v), 2) for k, v in probs_output.items()

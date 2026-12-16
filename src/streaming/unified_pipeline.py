@@ -17,6 +17,7 @@ import threading
 import time
 
 from src.core.config import LOG_PAYLOADS, PAYLOAD_UTC_OFFSET_MINUTES
+from src.core.emotion_labels import UNAVAILABLE, is_available
 from src.streaming.emotion_state_manager import EmotionStateManager
 from src.streaming.llm_adapter import LLMAdapter
 from src.streaming import llm_forwarder
@@ -186,6 +187,24 @@ def build_text_state(text: str, te_results: list) -> dict | None:
             "probabilities": {r["label"]: r["score"] for r in te_results}}
 
 
+def raw_modality_label(state: dict | None, raw_label: str | None) -> str:
+    """
+    The raw label a modality reports to the tone rules, or "unavailable".
+
+    A modality that did not run, failed, or gave no usable reading is
+    "unavailable", never "neutral". Before v1.6 every route passed "neutral"
+    for a missing voice or face, so the tone rules treated a typed message as
+    if it had been spoken in a level voice and text mode could never produce
+    tones like hostile or somber. The test for "usable" is the same one fusion
+    applies, so tone and fusion always agree on which modalities exist.
+    """
+    if EmotionStateManager.usable(state) is None:
+        return UNAVAILABLE
+    if is_available(raw_label):
+        return str(raw_label)
+    return str(state["emotion"])
+
+
 # ── Core pipeline function ────────────────────────────────────────────────────
 
 def process_and_print_unified_json(
@@ -193,8 +212,8 @@ def process_and_print_unified_json(
     voice_state,
     face_state,
     raw_text:      str,
-    voice_emo_raw: str,
-    face_emo_raw:  str,
+    voice_emo_raw: str | None = UNAVAILABLE,
+    face_emo_raw:  str | None = UNAVAILABLE,
     session_id:    str | None = None,
     on_payload=None,
     request_id:    str | None = None,
@@ -222,11 +241,13 @@ def process_and_print_unified_json(
                              unified_emotion_data)
 
         # ── 3. Build raw inputs ───────────────────────────────────────────────
+        # A missing modality is "unavailable", not "neutral" (see
+        # raw_modality_label), whatever the caller passed in.
         raw_inputs = {
             "text":          raw_text,
             "timestamp":     payload_timestamp(),
-            "voice_emotion": voice_emo_raw,
-            "face_emotion":  face_emo_raw,
+            "voice_emotion": raw_modality_label(voice_state, voice_emo_raw),
+            "face_emotion":  raw_modality_label(face_state, face_emo_raw),
         }
 
         context = {
