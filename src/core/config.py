@@ -85,6 +85,26 @@ API_KEYS: set = {k.strip() for k in _raw_keys.split(",") if k.strip()}
 # endpoint never blocks or fails the user's request.
 LLM_ENDPOINT_URL: str = _env("LLM_ENDPOINT_URL")
 
+# The UTC offset stamped on user_input.timestamp, written as +HH:MM or -HH:MM.
+# The LLM side parses timestamps in local Pakistan time (for example
+# 2026-12-11T12:10:00+05:00), so that is the default. The offset is always
+# written out explicitly, so the moment in time stays unambiguous either way.
+_raw_offset = _env("PAYLOAD_UTC_OFFSET", "+05:00").strip()
+
+
+def _parse_utc_offset(text: str) -> int:
+    """Returns the offset in minutes, falling back to +05:00 on a bad value."""
+    import re
+    match = re.fullmatch(r"([+-])(\d{2}):(\d{2})", text)
+    if not match or int(match.group(2)) > 14 or int(match.group(3)) > 59:
+        print(f"[Config] PAYLOAD_UTC_OFFSET '{text}' is not +HH:MM — using +05:00.")
+        return 300
+    sign = 1 if match.group(1) == "+" else -1
+    return sign * (int(match.group(2)) * 60 + int(match.group(3)))
+
+
+PAYLOAD_UTC_OFFSET_MINUTES: int = _parse_utc_offset(_raw_offset)
+
 # NOTE: there is deliberately no ALLOW_LOCALHOST setting. Authentication used to
 # be skipped for callers on a loopback address, which meant the auth path was
 # the one path local testing never exercised — and behind a cloud proxy the
@@ -135,6 +155,14 @@ USE_LEARNED_HEADS: bool = _env_bool("USE_LEARNED_HEADS", True)
 # in a deployment it writes users' transcribed speech into the server log, so it
 # defaults off.
 LOG_PAYLOADS: bool = _env_bool("LOG_PAYLOADS", False)
+
+# When true, every analysed turn or upload appends one JSON line to
+# data/diagnostics/turns.jsonl with what each modality said (text, voice,
+# voice head, face rules, face head, AV fusion) and the face blendshape
+# statistics the face head read. For diagnosing accuracy on real microphone and
+# webcam input on your own machine. It stores the transcript, so it defaults
+# off and should stay off in a deployment.
+DIAG_LOG: bool = _env_bool("DIAG_LOG", False)
 
 # The application targets English; both ASR paths must produce English input
 # for the English GoEmotions classifier. Beam search trades CPU time for a

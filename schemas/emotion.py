@@ -1,6 +1,7 @@
 """
 schemas/emotion.py
-Conversation history fields removed from response schema.
+Request and response models. The response matches contract v1.5, the shape the
+LLM side parses (see contract/CONTRACT.md).
 """
 
 from __future__ import annotations
@@ -21,12 +22,21 @@ class TextAnalysisRequest(BaseModel):
         default=None,
         description="Optional session ID. Omit on first request.",
     )
+    request_id: Optional[str] = Field(
+        default=None,
+        max_length=128,
+        description=(
+            "Optional ID for this turn, echoed back unchanged in the payload. "
+            "Omit it and the server generates one (turn- + 12 hex characters)."
+        ),
+    )
 
     class Config:
         json_schema_extra = {
             "example": {
                 "text": "I feel really happy today!",
-                "session_id": "sess-a1b2c3d4"
+                "session_id": "sess-a1b2c3d4",
+                "request_id": "turn-001"
             }
         }
 
@@ -35,14 +45,19 @@ class TextAnalysisRequest(BaseModel):
 
 class UserInput(BaseModel):
     text: str = Field(description="Submitted text.")
-    timestamp: str = Field(description="ISO-8601 UTC timestamp.")
+    timestamp: str = Field(
+        description="ISO-8601 with an explicit offset, e.g. 2026-12-11T12:10:00+05:00."
+    )
 
 
 class EmotionAnalysis(BaseModel):
     dominant_emotion: str = Field(description="Top emotion after fusion.")
     confidence: float = Field(ge=0.0, le=1.0)
+    dominant_confidence: float = Field(
+        ge=0.0, le=1.0, description="Always equal to confidence."
+    )
     emotion_probabilities: Dict[str, float] = Field(
-        description="Probability distribution across 14 emotion classes."
+        description="Scores across 15 emotion classes; `empathetic` is always 0.0."
     )
 
 
@@ -78,6 +93,16 @@ class ConflictAnalysis(BaseModel):
     )
 
 
+class ContextBlock(BaseModel):
+    """Always empty: conversation memory is kept by the LLM side."""
+    conversation_history: List[Any] = Field(default_factory=list)
+
+
+class ConversationContext(BaseModel):
+    """Always empty: conversation memory is kept by the LLM side."""
+    turns: List[Any] = Field(default_factory=list)
+
+
 # ── UNIFIED RESPONSE MODEL ────────────────────────────────────────────────────
 
 class UnifiedEmotionResponse(BaseModel):
@@ -89,10 +114,13 @@ class UnifiedEmotionResponse(BaseModel):
     tests/test_contract.py for the invariants this shape guarantees.
     """
     session_id: str
+    request_id: str
     user_input: UserInput
     emotion_analysis: EmotionAnalysis
     tone_analysis: ToneAnalysis
     conflict_analysis: ConflictAnalysis
+    context: ContextBlock
+    conversation_context: ConversationContext
 
     class Config:
         extra = "allow"
@@ -103,17 +131,19 @@ class UnifiedEmotionResponse(BaseModel):
             # dominant_emotion, never the argmax of the probabilities.
             "example": {
                 "session_id": "sess-mock-conflict",
+                "request_id": "turn-mock-conflict",
                 "user_input": {
                     "text": "It is fine, really.",
-                    "timestamp": "2026-08-22T07:48:10Z"
+                    "timestamp": "2026-08-22T12:48:10+05:00"
                 },
                 "emotion_analysis": {
                     "dominant_emotion": "angry",
                     "confidence": 0.29,
+                    "dominant_confidence": 0.29,
                     "emotion_probabilities": {
                         "happy": 0.48, "sad": 0.01, "angry": 0.39,
-                        "surprised": 0.01, "fear": 0.01, "disgust": 0.01,
-                        "neutral": 0.01, "concerned": 0.02,
+                        "surprised": 0.01, "neutral": 0.01, "empathetic": 0.0,
+                        "concerned": 0.02, "fear": 0.01, "disgust": 0.01,
                         "shame": 0.01, "guilt": 0.01, "anxiety": 0.01,
                         "frustration": 0.01, "joy": 0.01, "calm": 0.01
                     }
@@ -126,7 +156,9 @@ class UnifiedEmotionResponse(BaseModel):
                     "detected": True,
                     "type": "masked_anger",
                     "details": "Face appears happy but voice indicates anger."
-                }
+                },
+                "context": {"conversation_history": []},
+                "conversation_context": {"turns": []}
             }
         }
 

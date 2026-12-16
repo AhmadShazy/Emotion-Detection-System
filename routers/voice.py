@@ -38,6 +38,7 @@ _MIN_WAV_BYTES = 16000
 async def analyze_voice(
     file: UploadFile = File(...),
     session_id: Optional[str] = Form(default=None),
+    request_id: Optional[str] = Form(default=None, max_length=128),
 ):
     content_type = (file.content_type or "").lower()
     filename     = (file.filename    or "").lower()
@@ -101,6 +102,7 @@ async def analyze_voice(
                 voice_emo_raw=ser_result if ser_result != "N/A" else "neutral",
                 face_emo_raw="neutral",
                 session_id=session_id,
+                request_id=request_id,
             )
 
         return await asyncio.to_thread(_run)
