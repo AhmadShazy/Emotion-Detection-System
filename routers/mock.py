@@ -22,6 +22,7 @@ real multimodal payload arrives. These examples cover the whole range.
 import os
 import sys
 import json
+import asyncio
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
@@ -30,7 +31,7 @@ if PROJECT_ROOT not in sys.path:
 import httpx
 from fastapi import APIRouter, HTTPException
 
-from src.core.config import LLM_ENDPOINT_URL
+from src.streaming import llm_forwarder
 
 router = APIRouter()
 
@@ -114,36 +115,39 @@ async def emit_payload(name: str):
             detail=f"No such scenario '{name}'. See GET /mock/scenarios.",
         )
 
-    if not LLM_ENDPOINT_URL or LLM_ENDPOINT_URL == "http://placeholder.url/endpoint":
+    if not llm_forwarder.is_configured():
         raise HTTPException(
             status_code=503,
             detail=("LLM_ENDPOINT_URL is not configured, so there is nowhere to "
                     "send this. Set it in .env first."),
         )
 
+    url = llm_forwarder.endpoint_url()
     payload = _read(name)
 
+    # Same sender the live pipeline uses (URL, auth header, JSON encoding), but
+    # called directly and waited on, because this endpoint reports the
+    # receiver's answer back to the caller. One attempt with a 10 s timeout:
+    # someone testing their receiver wants to see a failure, not have it hidden
+    # behind retries.
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.post(
-                LLM_ENDPOINT_URL,
-                json=payload,
-                headers={"Content-Type": "application/json"},
-            )
+        response = await asyncio.to_thread(
+            llm_forwarder.deliver, payload, 10.0, 0
+        )
     except httpx.TimeoutException:
         raise HTTPException(
             status_code=504,
-            detail=f"{LLM_ENDPOINT_URL} did not respond within 10 seconds.",
+            detail=f"{url} did not respond within 10 seconds.",
         )
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Could not reach {LLM_ENDPOINT_URL}: {exc}",
+            detail=f"Could not reach {url}: {exc}",
         )
 
     return {
         "scenario":       name,
-        "delivered_to":   LLM_ENDPOINT_URL,
+        "delivered_to":   url,
         "response_status": response.status_code,
         "response_body":  response.text[:2000],
     }

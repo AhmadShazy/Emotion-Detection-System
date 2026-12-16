@@ -19,6 +19,7 @@ import time
 from src.core.config import LOG_PAYLOADS, PAYLOAD_UTC_OFFSET_MINUTES
 from src.streaming.emotion_state_manager import EmotionStateManager
 from src.streaming.llm_adapter import LLMAdapter
+from src.streaming import llm_forwarder
 
 # ── Session configuration ─────────────────────────────────────────────────────
 SESSION_TIMEOUT_MINUTES = 30
@@ -241,7 +242,14 @@ def process_and_print_unified_json(
     if LOG_PAYLOADS:
         print(json.dumps(payload, indent=2))
 
-    # ── 6. Optional WebSocket push ────────────────────────────────────────────
+    # ── 6. Forward to the LLM module ──────────────────────────────────────────
+    # Every mode (text, voice, video, live call) reaches this line, so this one
+    # call is how all of them push to LLM_ENDPOINT_URL. It only queues the
+    # payload; a background thread does the HTTP POST, so a slow or broken
+    # receiver never delays or fails this request.
+    llm_forwarder.forward(payload)
+
+    # ── 7. Optional WebSocket push ────────────────────────────────────────────
     if on_payload is not None:
         on_payload(payload)
 

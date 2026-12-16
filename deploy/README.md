@@ -109,7 +109,8 @@ URL is HTTPS.
 |---|---|---|
 | `API_KEYS` | Your key, as a **platform secret** | Leaving it unset **disables authentication entirely**. Startup prints a loud banner when that happens. |
 | `PORT` | Whatever the platform injects | Defaults to 8000 |
-| `LLM_ENDPOINT_URL` | Your teammate's receiver | Optional; fire-and-forget |
+| `LLM_ENDPOINT_URL` | Your teammate's receiver | Optional; fire-and-forget, used by every mode |
+| `LLM_ENDPOINT_TOKEN` | Shared secret agreed with the LLM team, as a **platform secret** | Optional; sent as `Authorization: Bearer` |
 
 There is deliberately **no setting that skips authentication for local
 requests**. A bypass keyed on where the caller connected from would mean the

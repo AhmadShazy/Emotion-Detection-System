@@ -85,6 +85,24 @@ API_KEYS: set = {k.strip() for k in _raw_keys.split(",") if k.strip()}
 # endpoint never blocks or fails the user's request.
 LLM_ENDPOINT_URL: str = _env("LLM_ENDPOINT_URL")
 
+# Optional shared secret for the LLM receiver. When set, every forwarded
+# payload carries "Authorization: Bearer <token>". Agree the value with the LLM
+# team; it is never logged.
+LLM_ENDPOINT_TOKEN: str = _env("LLM_ENDPOINT_TOKEN")
+
+# Seconds to wait for the receiver on each attempt.
+LLM_FORWARD_TIMEOUT_SECONDS: int = _env_int("LLM_FORWARD_TIMEOUT_SECONDS", 5)
+
+# Extra attempts after the first one fails with a network error, a 429 or a 5xx.
+# 0 means try once. A 4xx other than 429 is never retried: the receiver has
+# rejected the payload and sending it again would get the same answer.
+LLM_FORWARD_RETRIES: int = _env_int("LLM_FORWARD_RETRIES", 2)
+
+# Payloads waiting to be sent. If the receiver is down for a long time the
+# queue fills and new payloads are dropped (and logged) instead of piling up in
+# memory.
+LLM_FORWARD_QUEUE_SIZE: int = _env_int("LLM_FORWARD_QUEUE_SIZE", 100)
+
 # The UTC offset stamped on user_input.timestamp, written as +HH:MM or -HH:MM.
 # The LLM side parses timestamps in local Pakistan time (for example
 # 2026-12-11T12:10:00+05:00), so that is the default. The offset is always

@@ -18,11 +18,16 @@ Two ways, and the LLM side may use either:
 
 | Direction | How |
 |---|---|
-| **Push** | `/analyze/text` forwards to `LLM_ENDPOINT_URL` when configured; `/mock/emit/{name}` explicitly sends a frozen example. Voice, video and live turns do not automatically push. |
+| **Push** | Every mode (`/analyze/text`, `/analyze/voice`, `/analyze/video` and each live-call turn on `/ws/stream`) forwards its payload to `LLM_ENDPOINT_URL` when configured; `/mock/emit/{name}` explicitly sends a frozen example. |
 | **Pull** | The caller receives the same payload as the HTTP response body from `/analyze/*`. |
 
 Push is fire-and-forget: a slow or failing LLM endpoint never blocks or fails
-the user's request. It times out after 5 seconds and is logged, not retried.
+the user's request. Each payload is sent once as a JSON `POST` from a background
+queue. Each attempt times out after 5 seconds (`LLM_FORWARD_TIMEOUT_SECONDS`);
+network errors, `429` and `5xx` are retried twice with back-off
+(`LLM_FORWARD_RETRIES`); any other `4xx` is logged and not retried. If
+`LLM_ENDPOINT_TOKEN` is set, the request carries `Authorization: Bearer <token>`.
+The payload body is identical to the HTTP response body of the same request.
 
 ---
 
