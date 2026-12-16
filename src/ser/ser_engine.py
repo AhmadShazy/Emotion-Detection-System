@@ -124,6 +124,10 @@ class SEREngine:
                 self.classifier.mods.output_mlp(embedding))
             score, index = torch.max(out_prob, dim=-1)
             text_lab = self.classifier.hparams.label_encoder.decode_torch(index)
+            # Every class score, not just the winner, so fusion can soft-vote.
+            all_probs = out_prob.flatten()
+            all_codes = self.classifier.hparams.label_encoder.decode_torch(
+                torch.arange(all_probs.numel()))
         self.last_embedding = embedding.flatten().cpu().numpy()
 
         label_map = {
@@ -131,6 +135,10 @@ class SEREngine:
             "ang": "Angry",
             "neu": "Neutral",
             "sad": "Sad",
+        }
+        self.last_probabilities = {
+            label_map.get(code, code): float(score)
+            for code, score in zip(all_codes, all_probs.tolist())
         }
         label      = label_map.get(text_lab[0], text_lab[0])
         confidence = float(score[0])   # real softmax probability, not hardcoded

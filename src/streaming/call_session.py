@@ -218,9 +218,10 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
             engine = SEREngine()
             label, confidence = engine.predict_waveform(torch.from_numpy(clip), SAMPLE_RATE)
             # Shared builder, so this path and the upload paths cannot disagree
-            # about how confidence becomes reliability.
+            # about how a SER reading becomes a voice_state.
             return label, build_voice_state(label, confidence,
-                                            getattr(engine, "last_embedding", None))
+                                            getattr(engine, "last_embedding", None),
+                                            getattr(engine, "last_probabilities", None))
         except Exception as exc:
             print(f"[Live] SER failed: {exc}")
             return "neutral", None
