@@ -256,6 +256,11 @@ reading can be `hostile`, `somber` or `panicked`, a weaker one `tense`,
 `reflective` or `nervous`. Before v1.6 a missing voice was treated as a level
 voice, so text mode could never produce the stronger tones.
 
+A weak reading (`confidence` below 0.35) never gets an intense tone: `hostile`,
+`panicked`, `somber`, `excited` and `amazed` are softened to `tense`,
+`nervous`, `reflective`, `cheerful` and `cheerful`. Payloads with a detected
+conflict are exempt, because their confidence is low by construction.
+
 ### `conflict_analysis` · object
 
 **Whether predicted face and voice labels match a recognized disagreement.**
@@ -381,6 +386,8 @@ holds.** The vocabularies of `dominant_emotion`, `emotion_probabilities` and
   produce `hostile`, `somber`, `panicked` and `excited`. Confusion or curiosity
   (`surprised`) now reads `conversational` instead of `cheerful`, and positive
   words in an angry voice read `tense` instead of `excited`.
+- `tone`: a weak reading (`confidence` below 0.35, no conflict) gets the mild
+  tone instead of an intense one.
 
 ### v1.5 — matches the shape the LLM side parses
 
