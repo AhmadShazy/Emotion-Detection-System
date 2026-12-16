@@ -224,3 +224,87 @@ def test_confidence_is_always_in_range():
                     f=face_state(emo_a, conf) if i % 2 else None,
                 )
                 assert 0.0 <= result["confidence"] <= 1.0
+
+
+# ── Soft voting (full probability vectors) ────────────────────────────────────
+# Fusion used to keep only each modality's top label as a one-hot vote, so a
+# text reading of "neutral 0.45, sadness 0.30, remorse 0.25" counted as pure
+# neutral and the 55% of evidence for sadness was thrown away.
+
+def test_related_text_labels_add_up_to_the_core_emotion():
+    t = text_state("neutral", 0.45)
+    t["probabilities"] = {"neutral": 0.45, "sadness": 0.30, "remorse": 0.25}
+    result = fuse_fresh(t=t)
+    assert result["dominant_emotion"] == "sad"
+    assert result["emotion_probabilities"]["sad"] > result["emotion_probabilities"]["neutral"]
+
+
+def test_second_best_evidence_reaches_the_output_distribution():
+    v = voice_state("Happy", 0.6)
+    v["probabilities"] = {"Happy": 0.6, "Sad": 0.3, "Angry": 0.05, "Neutral": 0.05}
+    probs = fuse_fresh(v=v)["emotion_probabilities"]
+    assert probs["sad"] > probs["angry"] > probs["fear"]
+    assert probs["sad"] == pytest.approx(0.3, abs=0.03)
+
+
+def test_soft_votes_from_two_modalities_can_outweigh_two_top_labels():
+    """Both modalities' runner-up agrees, so it should beat two different winners."""
+    t = text_state("joy", 0.40)
+    t["probabilities"] = {"joy": 0.40, "sadness": 0.35, "neutral": 0.25}
+    v = voice_state("Neutral", 0.45)
+    v["probabilities"] = {"Neutral": 0.45, "Sad": 0.40, "Happy": 0.10, "Angry": 0.05}
+    assert fuse_fresh(t=t, v=v)["dominant_emotion"] == "sad"
+
+
+def test_multilabel_scores_over_one_are_rescaled():
+    """RoBERTa go_emotions is multi-label: its sigmoid scores can sum past 1."""
+    t = text_state("joy", 0.9)
+    t["probabilities"] = {"joy": 0.9, "excitement": 0.8, "optimism": 0.7, "sadness": 0.2}
+    probs = fuse_fresh(t=t)["emotion_probabilities"]
+    assert sum(probs.values()) == pytest.approx(1.0, abs=0.02)
+    assert probs["happy"] == max(probs.values())
+
+
+def test_state_without_probabilities_keeps_the_old_one_hot_reading():
+    plain = text_state("sadness", 0.8)
+    explicit = dict(plain, probabilities={"sadness": 0.8})
+    assert fuse_fresh(t=plain) == fuse_fresh(t=explicit)
+
+
+def test_bad_probability_values_are_ignored():
+    t = text_state("joy", 0.8)
+    t["probabilities"] = {"joy": 0.8, "sadness": float("nan"), "anger": -1, "fear": "x"}
+    result = fuse_fresh(t=t)
+    assert result["dominant_emotion"] == "happy"
+    assert sum(result["emotion_probabilities"].values()) == pytest.approx(1.0, abs=0.02)
+
+
+# ── Voice confidence counted once ─────────────────────────────────────────────
+
+def test_voice_reliability_does_not_depend_on_confidence():
+    from src.streaming.unified_pipeline import build_voice_state
+    low = build_voice_state("Angry", 0.4)
+    high = build_voice_state("Angry", 0.9)
+    assert low["reliability"] == high["reliability"] == 1.0
+
+
+def test_voice_beats_text_at_equal_confidence():
+    """
+    Voice has the larger base weight (0.4 vs 0.3), so at equal confidence it
+    must win. With reliability = confidence + 0.15 it entered fusion at about
+    confidence squared and lost: 0.6 angry voice vs 0.6 joy text gave happy.
+    """
+    from src.streaming.unified_pipeline import build_text_state, build_voice_state
+    v = build_voice_state("Angry", 0.6)
+    t = build_text_state("I am really fine with all of this",
+                         [{"label": "joy", "score": 0.6}])
+    assert fuse_fresh(t=t, v=v)["dominant_emotion"] == "angry"
+
+
+def test_text_state_keeps_every_label():
+    from src.streaming.unified_pipeline import build_text_state
+    state = build_text_state("I regret what happened",
+                             [{"label": "remorse", "score": 0.5},
+                              {"label": "sadness", "score": 0.3}])
+    assert state["emotion"] == "remorse"
+    assert state["probabilities"] == {"remorse": 0.5, "sadness": 0.3}

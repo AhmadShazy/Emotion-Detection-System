@@ -153,10 +153,11 @@ def process_voice_pipeline(wav_path: str):
             engine = SEREngine()
             label, confidence = engine.predict_emotion(wav_path)
             print(f"[VoicePipeline] SER: {label} (conf={confidence:.3f})")
-            return label, confidence, getattr(engine, "last_embedding", None)
+            return (label, confidence, getattr(engine, "last_embedding", None),
+                    getattr(engine, "last_probabilities", None))
         except Exception as e:
             print(f"[VoicePipeline] SER failed: {e}")
-            return "N/A", 0.0, None
+            return "N/A", 0.0, None, None
 
     def _run_stt():
         try:
@@ -182,7 +183,7 @@ def process_voice_pipeline(wav_path: str):
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         f_ser = pool.submit(_run_ser)
         f_stt = pool.submit(_run_stt)
-        ser_result, ser_confidence, ser_embedding = f_ser.result()
+        ser_result, ser_confidence, ser_embedding, ser_probabilities = f_ser.result()
         stt_result = f_stt.result()
 
     # ── Step 4: Text Emotion ──────────────────────────────────────────────────
@@ -196,8 +197,9 @@ def process_voice_pipeline(wav_path: str):
 
     # ── Voice State ───────────────────────────────────────────────────────────
     # Built by the shared helper so the upload paths and the live call cannot
-    # drift apart on how confidence becomes reliability.
-    voice_state = build_voice_state(ser_result, ser_confidence, ser_embedding)
+    # drift apart on how a SER reading becomes a voice_state.
+    voice_state = build_voice_state(ser_result, ser_confidence, ser_embedding,
+                                    ser_probabilities)
     if voice_state:
         print(f"[VoicePipeline] voice_state → emotion={ser_result}, "
               f"conf={ser_confidence:.3f}, "
