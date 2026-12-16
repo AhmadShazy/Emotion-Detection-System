@@ -3,22 +3,22 @@
   "request_id": "turn-mock-low_confidence_disagreement",
   "user_input": {
     "text": "I guess so.",
-    "timestamp": "2026-12-14T18:28:00+05:00"
+    "timestamp": "2026-12-16T21:35:26+05:00"
   },
   "emotion_analysis": {
-    "dominant_emotion": "neutral",
-    "confidence": 0.12,
-    "dominant_confidence": 0.12,
+    "dominant_emotion": "happy",
+    "confidence": 0.18,
+    "dominant_confidence": 0.18,
     "emotion_probabilities": {
-      "happy": 0.21,
-      "sad": 0.17,
-      "angry": 0.09,
-      "surprised": 0.09,
-      "neutral": 0.26,
+      "happy": 0.32,
+      "sad": 0.13,
+      "angry": 0.05,
+      "surprised": 0.18,
+      "neutral": 0.22,
       "empathetic": 0.0,
       "concerned": 0.0,
-      "fear": 0.09,
-      "disgust": 0.09,
+      "fear": 0.05,
+      "disgust": 0.05,
       "shame": 0.0,
       "guilt": 0.0,
       "anxiety": 0.0,
@@ -28,8 +28,8 @@
     }
   },
   "tone_analysis": {
-    "tone": "conversational",
-    "confidence": 0.75
+    "tone": "excited",
+    "confidence": 0.8
   },
   "conflict_analysis": {
     "detected": false,
