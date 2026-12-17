@@ -64,13 +64,23 @@ def measure_face(rows, root: Path, live_fps: int, upload_fps: int) -> dict:
     from src.faceexpression.mediapipe_analyzer import analyze_jpeg_frames
 
     clips, live_s, upload_s = [], [], []
+    # Warm MediaPipe up once, unscored, so the first timed pass does not pay
+    # the start-up cost and look slower than the second.
     for row in rows:
+        path = root / row["video"]["path"]
+        if path.is_file():
+            with _quiet():
+                analyze_jpeg_frames(_frames(path, upload_fps))
+            break
+    for index, row in enumerate(rows):
         path = root / row["video"]["path"]
         if not path.is_file():
             continue
         result = {"id": row["id"], "gold": row.get("face_gold", [])}
-        for name, fps, timings in (("live", live_fps, live_s),
-                                   ("upload", upload_fps, upload_s)):
+        passes = [("live", live_fps, live_s), ("upload", upload_fps, upload_s)]
+        if index % 2:
+            passes.reverse()   # alternate order so neither rate is always first
+        for name, fps, timings in passes:
             jpegs = _frames(path, fps)
             started = time.perf_counter()
             with _quiet():
@@ -196,6 +206,12 @@ def main():
     args = parser.parse_args()
 
     from src.core.config import LIVE_VIDEO_FPS, UPLOAD_VIDEO_FPS
+    from src.core.model_registry import registry
+
+    # SpeechBrain and both ASR models come from the registry, which the server
+    # fills at startup. A standalone script has to load them itself.
+    with _quiet():
+        registry.load_all()
 
     manifest = json.loads((args.root / "manifest.json").read_text())
     rows = [r for r in manifest["rows"] if r["split"] == "validation"]

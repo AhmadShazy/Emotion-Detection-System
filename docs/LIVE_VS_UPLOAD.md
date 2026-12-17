@@ -54,6 +54,34 @@ clips, how often 3 fps and 5 fps give the same clip label, the accuracy of
 each, and MediaPipe time per frame. Results go to
 `docs/evaluation/live_upload_drift.json`.
 
+## Measured on the development laptop (2026-12-16)
+
+Intel i7-6600U, 2 cores / 4 threads, `scripts/measure_live_upload_drift.py`.
+Median seconds per call.
+
+Voice-emotion model (SpeechBrain), whole clip vs last 6 s:
+
+| Audio length | Whole clip (old upload) | Last 6 s (now both) |
+|---|---|---|
+| 3 s | 1.06 | 1.07 |
+| 6 s | 1.99 | 1.98 |
+| 10 s | 3.25 | 1.91 |
+| 20 s | 6.59 | 1.95 |
+| 30 s | 9.91 | 2.08 |
+
+Speech-to-text:
+
+| Audio length | Live (faster-whisper tiny int8) | Upload (openai-whisper base) |
+|---|---|---|
+| 3 s | 1.76 | 5.15 |
+| 10 s | 1.72 | 12.93 |
+| 20 s | 3.05 | 15.49 |
+
+Face 3 fps vs 5 fps label agreement: not yet measured on enough clips. Only
+2 CREMA-D validation videos are on the laptop (both agreed); the face timing
+from that run had no warm-up and is not used. Re-run once the validation
+videos are downloaded.
+
 ## How to re-measure
 
 ```
