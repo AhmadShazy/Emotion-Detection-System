@@ -1,4 +1,4 @@
-# Emotion Payload Contract — v1.6
+# Emotion Payload Contract — v1.6.1
 
 **The input module → the LLM module.**
 
@@ -163,8 +163,10 @@ Treat them like `empathetic`: valid keys that are currently always 0.0.
 
 ### `emotion_analysis.confidence` · float, 0.0–1.0
 
-Strength of evidence after blending this turn's reading with recent history
-(70% now, 30% recent). Rounded to two decimals.
+Strength of evidence for `dominant_emotion`'s family: 70% from its smoothed
+score (the same score `emotion_probabilities` reports, before the leftover
+uncertainty is spread) and 30% from how often that family won in the last five
+turns of the session. Rounded to two decimals.
 
 **Read this as a strength-of-evidence signal, not a probability.** Some
 practical guidance:
@@ -211,8 +213,15 @@ input module measures it.
 Despite the legacy field name, these are **normalized heuristic scores**, not
 calibrated probabilities that the user's emotion is correct.
 
-Current-turn evidence is weighted across available modalities. Unassigned mass
-is spread uniformly over the seven families. For example, a single score of
+Evidence is weighted across available modalities and then **smoothed across
+the turns of the session**: each turn's scores are blended with the session's
+earlier scores (60% this turn, 40% earlier, `EMOTION_SMOOTHING_ALPHA`), and
+`dominant_emotion` is picked from the smoothed scores. So one weak or
+ambiguous turn does not flip the label, while a new emotion that holds for two
+turns takes over. A clear new emotion (at least half of the turn's evidence,
+`EMOTION_SWITCH_SCORE`) replaces the old one at once: the smoothing restarts
+from that turn. The first turn of a session has no history and is reported
+as measured. Unassigned mass is spread uniformly over the seven families. For example, a single score of
 0.10 is not converted to 0.94 by allocating all uncertainty to the winner.
 
 The winning family's whole score is reported on `dominant_emotion` (so
@@ -221,8 +230,9 @@ the other labels of that family are 0.0). Every other family keeps its labels
 apart, so a runner-up such as `anxiety` or `frustration` can carry a score of
 its own. Labels no model produces receive zero.
 
-Temporal `confidence` remains separate and no longer overwrites a distribution
-entry. With positive evidence, `dominant_emotion` is a maximum-scoring label
+`dominant_emotion`, `emotion_probabilities` and `confidence` all come from the
+same smoothed scores, so they always describe the same reading. With positive
+evidence, `dominant_emotion` is a maximum-scoring label
 (rounding can produce ties). For no usable input, the system returns neutral
 with confidence zero and a near-uniform core distribution; rounding differences
 in that distribution carry no emotional meaning. Missing turns do not build
@@ -299,7 +309,8 @@ a conflict. See the [accuracy review](../docs/MODEL_ACCURACY_REVIEW.md).
 ### `context.conversation_history` and `conversation_context.turns` · lists
 
 Always present and always empty lists. Conversation memory is kept by the LLM
-side; the input module only describes the current turn.
+side; the input module keeps no transcript history, only the short
+per-session emotion smoothing described under `emotion_probabilities`.
 
 ---
 
@@ -363,6 +374,27 @@ Nothing is ever `null`. Every key is always present.
 ---
 
 ## Changelog
+
+### v1.6.1 — the label is smoothed across turns, not only the confidence
+
+**No key, type, nesting or allowed value changed; every guarantee above still
+holds.** Only how the values are computed within a session moved:
+
+- `emotion_probabilities` are smoothed across the turns of a session (60% this
+  turn, 40% earlier) instead of describing the current turn alone.
+- `dominant_emotion` is picked from those smoothed scores. Before, it was the
+  plain winner of the current turn, so it could flip on every turn even while
+  `confidence` was smoothed. One weak turn no longer flips it; a new emotion
+  that holds for two turns takes over; a clear new emotion (at least half of
+  the turn's evidence) takes over at once.
+- `confidence` is built from the same smoothed score, so the label, the
+  probabilities and the confidence no longer sit on different bases.
+- The first turn of every session is exactly as before, so the measured
+  single-turn accuracy is unchanged. A reading repeated four times still
+  climbs 0.63 → 0.69 → 0.75 → 0.81.
+- The weights are settings (`EMOTION_SMOOTHING_ALPHA` 0.6,
+  `EMOTION_SWITCH_SCORE` 0.5, `CONFIDENCE_CURRENT_WEIGHT` 0.7); setting
+  `EMOTION_SMOOTHING_ALPHA=1.0` restores the old per-turn label.
 
 ### v1.6 — one label space, missing modalities are "unavailable"
 

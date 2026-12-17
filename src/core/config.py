@@ -64,6 +64,23 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
+def _env_fraction(name: str, default: float) -> float:
+    """
+    Reads a number between 0.0 and 1.0. A value that is not a number, or is
+    outside that range, falls back to the default with a warning, so a typo
+    cannot switch smoothing off or make it run backwards.
+    """
+    try:
+        value = float(_env(name, str(default)).strip())
+    except ValueError:
+        print(f"[Config] {name} is not a number — using {default}.")
+        return default
+    if not 0.0 <= value <= 1.0:
+        print(f"[Config] {name} must be between 0 and 1 — using {default}.")
+        return default
+    return value
+
+
 # NOTE: there is deliberately no TEXT_ONLY_MODE setting. The server once had a
 # reduced mode that served only /analyze/text and loaded only RoBERTa, so it
 # could run on a free tier that could not host the full stack. That deployment
@@ -224,6 +241,33 @@ UPLOAD_ASR_MODEL: str = _env("UPLOAD_ASR_MODEL", "base").strip() or "base"
 # CREMA-D locked test (docs/FINAL_TEST_RESULTS.md). false restores the earlier
 # blendshape rules and rule-based fusion without a code change.
 USE_LEARNED_HEADS: bool = _env_bool("USE_LEARNED_HEADS", True)
+
+# ── Emotion smoothing across turns ────────────────────────────────────────────
+# A session's emotion is smoothed over its turns so one noisy turn does not flip
+# the label. The smoothed scores are what the payload reports in
+# emotion_probabilities, and dominant_emotion is picked from them, so the label,
+# the probabilities and the confidence all describe the same reading.
+#
+# Weight of the CURRENT turn in the smoothed scores (the rest is the session's
+# earlier smoothed scores):
+#     smoothed = alpha * this_turn + (1 - alpha) * previous_smoothed
+# 1.0 turns smoothing off (every turn stands alone, as before FYP 2 Phase 3).
+# Lower values hold the label longer. The first turn of a session has no
+# history, so it is never affected; the single-turn accuracy tests measure
+# exactly that turn.
+EMOTION_SMOOTHING_ALPHA: float = _env_fraction("EMOTION_SMOOTHING_ALPHA", 0.6)
+
+# A clear new emotion switches the label at once instead of waiting for the
+# history to fade. When this turn's winning family differs from the smoothed
+# one and its own score reaches this value, the smoothing restarts from this
+# turn. The score is the weighted share of evidence for that family across the
+# available modalities (0.5 = at least half of this turn's evidence agrees).
+EMOTION_SWITCH_SCORE: float = _env_fraction("EMOTION_SWITCH_SCORE", 0.5)
+
+# Share of `confidence` that comes from this turn's evidence; the rest is how
+# often the same family won in the last few turns (CONTRACT.md: 70% now,
+# 30% recent). Unchanged from the old hard-coded value.
+CONFIDENCE_CURRENT_WEIGHT: float = _env_fraction("CONFIDENCE_CURRENT_WEIGHT", 0.7)
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 # When true, every outbound payload is printed in full. Useful while developing;
