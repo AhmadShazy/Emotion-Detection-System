@@ -29,7 +29,7 @@ from src.streaming.turn_detector import TurnDetector, SAMPLE_RATE
 # permitted turn (MAX_TURN_SECONDS, 20 s) plus the 1 s capture margin.
 VIDEO_BUFFER_SECONDS = 30
 
-# Frames kept for the face reading, derived from the live frame rate. It used
+# Frames kept for the face reading (150 at the default 5 fps), derived from the live frame rate. It used
 # to be a fixed 90, which only meant "30 seconds" at 3 fps: raising
 # LIVE_VIDEO_FPS would have silently shortened the window.
 MAX_VIDEO_FRAMES = VIDEO_BUFFER_SECONDS * LIVE_VIDEO_FPS

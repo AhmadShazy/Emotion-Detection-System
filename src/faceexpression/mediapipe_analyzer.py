@@ -60,7 +60,7 @@ THRESHOLD = 0.35
 #
 # Expressed in seconds rather than frames on purpose. The two callers sample at
 # different rates — uploads at UPLOAD_VIDEO_FPS (5), live calls at
-# LIVE_VIDEO_FPS (3), both in src/core/config.py — so a fixed frame
+# LIVE_VIDEO_FPS (5 by default; 3 before), both in src/core/config.py — so a fixed frame
 # count would mean they smoothed over different durations, and the same footage
 # would read differently depending on which path it arrived through. They
 # previously used 10 and 5 frames, which happened to land near each other in

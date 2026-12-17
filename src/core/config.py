@@ -199,14 +199,14 @@ UPLOAD_VIDEO_FPS: int = max(1, _env_int("UPLOAD_VIDEO_FPS", 5))
 # results against an assumed rate it had no way to verify — change one side and
 # the other silently smoothed over the wrong duration.
 #
-# Default 3, not 5: a deliberate speed choice for live calls. MediaPipe runs
-# once per frame, so 5 fps means two thirds more face work per turn. The face
-# head reads the mean and spread of the blendshapes over the turn, which
-# depend on the frame rate far less than a frame count would.
-# scripts/measure_live_upload_drift.py measures how often 3 fps and 5 fps give
-# the same clip label and what each costs (docs/LIVE_VS_UPLOAD.md). Set it to
-# match UPLOAD_VIDEO_FPS if the machine has the headroom.
-LIVE_VIDEO_FPS: int = max(1, _env_int("LIVE_VIDEO_FPS", 3))
+# Default 5, the same as UPLOAD_VIDEO_FPS and the rate the face head was
+# trained on, so a live turn and an upload of the same footage are read the
+# same way. It was 3 for speed until a check on 200 CREMA-D validation clips
+# (docs/LIVE_VS_UPLOAD.md) found 3 fps agreed with 5 fps on only 88% of clips
+# and scored 53.0% vs 57.0%. The cost is about two thirds more face work per
+# live turn (MediaPipe runs once per frame). Set 3 here if a slow machine
+# cannot keep up.
+LIVE_VIDEO_FPS: int = max(1, _env_int("LIVE_VIDEO_FPS", 5))
 
 # Seconds of audio the voice-emotion model (SpeechBrain) reads, taken from the
 # END of the clip. Used by BOTH paths, so a 15-second recording gets the same

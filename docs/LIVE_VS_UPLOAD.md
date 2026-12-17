@@ -8,7 +8,7 @@ through a live call (`/ws/stream`). Every setting below lives in
 | What | Upload | Live | Same? | Setting |
 |---|---|---|---|---|
 | Voice emotion (SpeechBrain) audio window | last 6 s | last 6 s | **Yes (new)** | `SER_MAX_SECONDS` |
-| Face frames per second | 5 | 3 | No, on purpose (speed) | `UPLOAD_VIDEO_FPS`, `LIVE_VIDEO_FPS` |
+| Face frames per second | 5 | 5 | **Yes (since 2026-12-17; was 3)** | `UPLOAD_VIDEO_FPS`, `LIVE_VIDEO_FPS` |
 | Speech-to-text model | openai-whisper base | faster-whisper tiny (int8) | No, on purpose (speed) | `UPLOAD_ASR_MODEL`, `LIVE_ASR_MODEL` |
 | Face smoothing window | 2 s | 2 s | Yes (already) | `SMOOTHING_SECONDS` (mediapipe_analyzer.py) |
 | Silence threshold, hallucination filter, text threshold, fusion, payload | shared code | shared code | Yes (already) | — |
@@ -31,7 +31,7 @@ through a live call (`/ws/stream`). Every setting below lives in
    meant "30 seconds" at 3 fps. It is now `30 s x LIVE_VIDEO_FPS`, so raising
    the live rate no longer shortens the window silently.
 
-## Why two settings still differ
+## Why one setting still differs
 
 **Speech-to-text.** Measured on 30 CREMA-D validation sentences, 4 CPU threads
 (`docs/evaluation/asr_validation.json`):
@@ -46,8 +46,9 @@ Running base live would make each turn wait about three times longer, so live
 keeps tiny. Text-emotion accuracy (GoEmotions) is measured on typed text, not
 on ASR output, so this choice does not change the 72.2% figure.
 
-**Face frame rate.** The face head was trained on 5 fps features, so uploads
-stay at 5. Live stays at 3 to keep turns fast. The head uses the mean and
+**Face frame rate (now the same).** The face head was trained on 5 fps
+features. Live used 3 fps for speed until the check below; Shazy chose to
+match uploads at 5 fps on 2026-12-17. The head uses the mean and
 spread of blendshapes across the turn, which change little with the sampling
 rate. `scripts/measure_live_upload_drift.py` measures, on CREMA-D validation
 clips, how often 3 fps and 5 fps give the same clip label, the accuracy of
@@ -89,8 +90,9 @@ a Linux cloud container, so face timings there are not laptop timings):
 The live rate is 4 points lower on these clips. That gap is not proven: it
 comes from 24 clips where the two rates disagree, so it could be noise. Also
 CREMA-D clips last only 2 to 3 s (about 7 frames at 3 fps), while real live
-turns are longer and give the head more frames. Setting `LIVE_VIDEO_FPS=5`
-removes the difference, at about two thirds more face time per turn.
+turns are longer and give the head more frames. Live now uses 5 fps
+(`LIVE_VIDEO_FPS=5`), which removes the difference at about two thirds more
+face time per turn. Set it back to 3 if a slow machine falls behind.
 
 ## How to re-measure
 
