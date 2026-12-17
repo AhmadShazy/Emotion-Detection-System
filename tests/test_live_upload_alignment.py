@@ -186,3 +186,16 @@ def test_live_and_upload_give_ser_the_same_samples(tmp_path, monkeypatch, second
     assert live_input.shape[-1] == upload_input.shape[-1] == expected
     assert torch.allclose(live_input, upload_input, atol=1e-6)
     assert live["voice_emo_raw"] == upload_label == "Happy"
+
+
+def test_live_face_rate_matches_upload_by_default(monkeypatch):
+    """Chosen 2026-12-17: live samples faces at the same rate as uploads."""
+    import importlib
+    from src.core import config
+    monkeypatch.delenv("LIVE_VIDEO_FPS", raising=False)
+    monkeypatch.delenv("UPLOAD_VIDEO_FPS", raising=False)
+    fresh = importlib.reload(config)
+    try:
+        assert fresh.LIVE_VIDEO_FPS == fresh.UPLOAD_VIDEO_FPS == 5
+    finally:
+        importlib.reload(config)

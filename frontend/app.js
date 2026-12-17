@@ -796,7 +796,7 @@ const MSG_VIDEO = 0x02;
 // results against this rate, so if the two sides disagreed it would silently
 // average over the wrong span of time. This is only the fallback used if the
 // handshake somehow arrives without it.
-let VIDEO_FPS = 3;
+let VIDEO_FPS = 5;
 
 let ws               = null;
 let liveStream       = null;   // the MediaStream from getUserMedia
