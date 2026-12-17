@@ -53,6 +53,10 @@ def build_record(raw_text, text_state, voice_state, face_state, fusion) -> dict:
             "av_fusion": fusion.get("av_fusion"),
             "probabilities": fusion.get("emotion_probabilities"),
             "contributions": fusion.get("modality_contributions"),
+            # This turn alone, before smoothing across the session's turns,
+            # and whether a clear new emotion restarted the smoothing.
+            "turn_family_scores": fusion.get("turn_family_scores"),
+            "smoothing_restarted": fusion.get("smoothing_restarted"),
         },
     }
     if text_state:

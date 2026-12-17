@@ -1,4 +1,5 @@
 from collections import deque
+from src.core import config
 from src.core.emotion_scores import round_distribution
 from src.core.emotion_labels import (
     CORE_LABELS, FAMILY, PAYLOAD_LABELS, SCORED_LABELS, family_of, to_payload_label,
@@ -6,12 +7,26 @@ from src.core.emotion_labels import (
 
 
 class EmotionStateManager:
-    def __init__(self, memory_size=5):
+    def __init__(self, memory_size=5, smoothing_alpha=None, switch_score=None,
+                 confidence_weight=None):
         """
         Decision-Level Fusion Engine.
         Fuses multimodal emotion estimates using adaptive weighting,
         temporal memory, and conflict resolution.
+
+        smoothing_alpha, switch_score and confidence_weight default to
+        EMOTION_SMOOTHING_ALPHA, EMOTION_SWITCH_SCORE and
+        CONFIDENCE_CURRENT_WEIGHT in src/core/config.py; see _smooth().
         """
+        self.smoothing_alpha = (config.EMOTION_SMOOTHING_ALPHA
+                                if smoothing_alpha is None else smoothing_alpha)
+        self.switch_score = (config.EMOTION_SWITCH_SCORE
+                             if switch_score is None else switch_score)
+        self.confidence_weight = (config.CONFIDENCE_CURRENT_WEIGHT
+                                  if confidence_weight is None else confidence_weight)
+        # The session's smoothed scores, {payload_label: mass}, as reported in
+        # the last payload. Empty until the first turn with usable evidence.
+        self.smoothed_scores = {}
         self.base_weights = {
             "voice": 0.4,
             "face":  0.3,
@@ -40,6 +55,64 @@ class EmotionStateManager:
         # exactly one emotion. Starting empty makes that promise true for all of
         # them.
         self.emotion_memory = deque(maxlen=memory_size)
+
+    @staticmethod
+    def _family_scores(scores):
+        """{family: summed mass} for a {payload_label: mass} dict."""
+        families = {}
+        for em, p in scores.items():
+            fam = FAMILY[em]
+            families[fam] = families.get(fam, 0.0) + p
+        return families
+
+    def _smooth(self, turn_scores):
+        """
+        Blends this turn's scores into the session's smoothed scores.
+
+        Before FYP 2 Phase 3 only `confidence` looked at earlier turns. The
+        label was the plain winner of the current turn, so a session that was
+        sad for five turns flipped to neutral the moment one turn leaned
+        neutral by 0.01, and the payload's probabilities (this turn only) and
+        confidence (this turn plus history) described two different things.
+
+        Now the scores themselves are smoothed per session:
+            smoothed = alpha * this_turn + (1 - alpha) * previous_smoothed
+        and the label, the probabilities and the confidence are all read from
+        the smoothed scores. A weak or ambiguous turn no longer flips the
+        label; a moderate new emotion takes over after about two turns.
+
+        A clear new emotion is not held back: when this turn's winning family
+        differs from the smoothed winner and has at least `switch_score` of
+        this turn's evidence, smoothing restarts from this turn and the new
+        label is reported at once.
+
+        The first turn has no history, so its scores pass through unchanged.
+        That keeps every single-turn result (and the locked accuracy numbers,
+        which run one fresh manager per sample) exactly as before.
+
+        Returns (smoothed_scores, switched) where switched is True when the
+        clear-new-emotion rule restarted the smoothing.
+        """
+        previous = self.smoothed_scores
+        if not previous:
+            return dict(turn_scores), False
+
+        turn_families = self._family_scores(turn_scores)
+        turn_family = max(turn_families.items(), key=lambda x: x[1])[0]
+
+        alpha = self.smoothing_alpha
+        blended = {
+            em: alpha * turn_scores.get(em, 0.0) + (1.0 - alpha) * previous.get(em, 0.0)
+            for em in set(turn_scores) | set(previous)
+        }
+        blended = {em: p for em, p in blended.items() if p > 0.0}
+        blended_families = self._family_scores(blended)
+        blended_family = max(blended_families.items(), key=lambda x: x[1])[0]
+
+        if (turn_family != blended_family
+                and turn_families[turn_family] >= self.switch_score):
+            return dict(turn_scores), True
+        return blended, False
 
     def _align_emotion(self, emotion):
         """
@@ -303,6 +376,8 @@ class EmotionStateManager:
                 weight, self._distribution(face_state))
 
         raw_probabilities = {}
+        smoothed          = {}
+        switched          = False
         family_scores     = {}
         target_family     = "neutral"
         target_emotion    = "neutral"
@@ -319,30 +394,37 @@ class EmotionStateManager:
             for em in scores:
                 raw_probabilities[em] = scores[em] / total_active_weight
 
+            # This turn's scores blended with the session's earlier turns
+            # (see _smooth). Everything below reads the SMOOTHED scores, so
+            # the label, the probabilities and the confidence agree.
+            smoothed, switched = self._smooth(raw_probabilities)
+            self.smoothed_scores = smoothed
+
             # Two-level decision (see src/core/emotion_labels.py).
             # 1. The family with the most combined score wins. This is the
             #    same 7-class decision as before the shared label table, so
             #    splitting "sad" into sad/guilt/shame cannot make a sad turn
             #    lose to a weaker happy one.
-            for em, p in raw_probabilities.items():
-                fam = FAMILY[em]
-                family_scores[fam] = family_scores.get(fam, 0.0) + p
+            family_scores = self._family_scores(smoothed)
             target_family = max(family_scores.items(), key=lambda x: x[1])[0]
             # 2. Inside that family, the label with the most score is named.
             #    On a tie the plain family label wins ("sad" over "guilt"), so
             #    a specific label is only reported when the evidence says so.
-            members = [em for em in raw_probabilities if FAMILY[em] == target_family]
+            members = [em for em in smoothed if FAMILY[em] == target_family]
             target_emotion = max(
                 members,
-                key=lambda em: (raw_probabilities[em], em == target_family),
+                key=lambda em: (smoothed[em], em == target_family),
             )
-            # Confidence stays the FAMILY's strength of evidence, exactly as
-            # before: how sure the system is about "sad", whichever of
-            # sad/guilt/shame it names.
+            # Confidence starts from the FAMILY's smoothed strength of
+            # evidence: how sure the system is about "sad", whichever of
+            # sad/guilt/shame it names. It is the same number the payload
+            # reports for the named label (before residual uncertainty).
             final_confidence = family_scores[target_family]
 
-        # ── Temporal smoothing ────────────────────────────────────────────────
-        alpha            = 0.7
+        # ── Persistence ───────────────────────────────────────────────────────
+        # confidence = weight * smoothed family score
+        #            + (1 - weight) * share of recent turns with this family
+        alpha            = self.confidence_weight
         historical_score = 0.0
 
         if total_active_weight > 0 and self.emotion_memory:
@@ -378,14 +460,16 @@ class EmotionStateManager:
         # Other families keep their labels apart, so a runner-up "anxiety" or
         # "frustration" is visible instead of being folded into fear/angry.
         spread = {e: 0.0 for e in SCORED_LABELS}
-        for em, p in raw_probabilities.items():
+        # These are the SMOOTHED scores (this turn blended with earlier turns),
+        # the same basis the label and confidence come from.
+        for em, p in smoothed.items():
             key = target_emotion if FAMILY[em] == target_family else em
             spread[key] += p
         # Unassigned evidence is uncertainty, not extra support for the winner.
         # The previous winner-complement rule made a lone 0.10 prediction look
         # like 0.94. Spread residual mass equally over the seven families (on
         # the family label, or on the named label for the winning family).
-        residual = max(0.0, 1.0 - sum(raw_probabilities.values())) / len(CORE_LABELS)
+        residual = max(0.0, 1.0 - sum(smoothed.values())) / len(CORE_LABELS)
         for e in CORE_LABELS:
             spread[target_emotion if e == target_family else e] += residual
         rounded = round_distribution(spread)
@@ -411,6 +495,14 @@ class EmotionStateManager:
                 "details":  str(conflict_details),
             },
             "av_fusion": "learned" if av_state is not None else "rules",
+            # Diagnostics only (not in the LLM payload): this turn's own
+            # family scores before smoothing, and whether a clear new emotion
+            # restarted the smoothing on this turn.
+            "turn_family_scores": {
+                k: round(float(v), 3)
+                for k, v in self._family_scores(raw_probabilities).items()
+            },
+            "smoothing_restarted": bool(switched),
             "modality_contributions": {
                 k: float(v) for k, v in modality_contributions.items()
             },
