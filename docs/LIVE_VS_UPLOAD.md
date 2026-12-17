@@ -77,10 +77,20 @@ Speech-to-text:
 | 10 s | 1.72 | 12.93 |
 | 20 s | 3.05 | 15.49 |
 
-Face 3 fps vs 5 fps label agreement: not yet measured on enough clips. Only
-2 CREMA-D validation videos are on the laptop (both agreed); the face timing
-from that run had no warm-up and is not used. Re-run once the validation
-videos are downloaded.
+Face 3 fps vs 5 fps, 200 CREMA-D validation clips from 15 actors (measured in
+a Linux cloud container, so face timings there are not laptop timings):
+
+| | Live rate (3 fps) | Upload rate (5 fps) |
+|---|---|---|
+| Same clip label as the other rate | 88% | 88% |
+| Accuracy vs human face labels | 53.0% | 57.0% |
+| Median face time per clip | 0.08 s | 0.13 s |
+
+The live rate is 4 points lower on these clips. That gap is not proven: it
+comes from 24 clips where the two rates disagree, so it could be noise. Also
+CREMA-D clips last only 2 to 3 s (about 7 frames at 3 fps), while real live
+turns are longer and give the head more frames. Setting `LIVE_VIDEO_FPS=5`
+removes the difference, at about two thirds more face time per turn.
 
 ## How to re-measure
 
