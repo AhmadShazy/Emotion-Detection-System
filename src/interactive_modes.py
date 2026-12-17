@@ -151,6 +151,8 @@ def process_voice_pipeline(wav_path: str):
     def _run_ser():
         try:
             engine = SEREngine()
+            # Same window as the live call (SER_MAX_SECONDS, read from the
+            # end), so one recording gets one voice reading in both modes.
             label, confidence = engine.predict_emotion(wav_path)
             print(f"[VoicePipeline] SER: {label} (conf={confidence:.3f})")
             return (label, confidence, getattr(engine, "last_embedding", None),

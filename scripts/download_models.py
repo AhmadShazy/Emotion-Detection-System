@@ -52,30 +52,34 @@ def download_roberta():
 # ── 2. Whisper base ───────────────────────────────────────────────────────────
 
 def download_whisper():
-    _header("2 / 5 — Whisper base (~140 MB)")
+    # Same size the server loads for uploads (UPLOAD_ASR_MODEL in config.py).
+    from src.core.config import UPLOAD_ASR_MODEL
+    _header(f"2 / 5 — Whisper {UPLOAD_ASR_MODEL} (upload ASR)")
     import whisper
     os.makedirs(WHISPER_CACHE, exist_ok=True)
     _info(f"Downloading to {WHISPER_CACHE} ...")
-    model = whisper.load_model("base", download_root=WHISPER_CACHE)
+    model = whisper.load_model(UPLOAD_ASR_MODEL, download_root=WHISPER_CACHE)
     del model
-    _ok("Whisper base cached.")
+    _ok(f"Whisper {UPLOAD_ASR_MODEL} cached.")
 
 
 # ── 3. faster-whisper tiny ────────────────────────────────────────────────────
 
 def download_faster_whisper():
-    _header("3 / 5 — faster-whisper tiny (~75 MB)")
+    # Same size the server loads for live calls (LIVE_ASR_MODEL in config.py).
+    from src.core.config import LIVE_ASR_MODEL
+    _header(f"3 / 5 — faster-whisper {LIVE_ASR_MODEL} (live ASR)")
     from faster_whisper import WhisperModel
     os.makedirs(FASTER_WHISPER_CACHE, exist_ok=True)
     _info(f"Downloading to {FASTER_WHISPER_CACHE} ...")
     model = WhisperModel(
-        "tiny",
+        LIVE_ASR_MODEL,
         device="cpu",
         compute_type="int8",
         download_root=FASTER_WHISPER_CACHE,
     )
     del model
-    _ok("faster-whisper tiny cached.")
+    _ok(f"faster-whisper {LIVE_ASR_MODEL} cached.")
 
 
 # ── 4. SpeechBrain Wav2Vec2 IEMOCAP ──────────────────────────────────────────

@@ -54,6 +54,29 @@ def _custom_load(filepath, **kwargs):
         raise
 
 
+def clip_to_tail(signal, sample_rate: int, max_seconds: float | None = None):
+    """
+    Keeps only the last `max_seconds` of a waveform, for the voice-emotion model.
+
+    The ONE place both paths cut audio before SER, so an uploaded file and a
+    live turn holding the same speech give the model the same samples. Works
+    on numpy arrays and torch tensors, shaped [time] or [channels, time]; the
+    cut is always along the last (time) axis.
+
+    max_seconds None reads SER_MAX_SECONDS from src/core/config.py. Zero or
+    less means no limit.
+    """
+    if max_seconds is None:
+        from src.core.config import SER_MAX_SECONDS
+        max_seconds = SER_MAX_SECONDS
+    if max_seconds is None or max_seconds <= 0 or sample_rate <= 0:
+        return signal
+    limit = int(round(max_seconds * sample_rate))
+    if signal.shape[-1] <= limit:
+        return signal
+    return signal[..., -limit:]
+
+
 class SEREngine:
     """
     Thin wrapper around the SpeechBrain classifier.
@@ -77,12 +100,15 @@ class SEREngine:
 
         print("[SEREngine] Classifier obtained from registry.")
 
-    def predict_emotion(self, audio_file: str) -> tuple:
+    def predict_emotion(self, audio_file: str, max_seconds: float | None = None) -> tuple:
         """
         Predicts emotion from a WAV file.
 
         Args:
-            audio_file: Path to a 16kHz mono WAV file.
+            audio_file:  Path to a 16kHz mono WAV file.
+            max_seconds: Seconds of audio, from the end, the model reads.
+                         None uses SER_MAX_SECONDS (the same limit the live
+                         call uses); zero or less reads the whole file.
 
         Returns:
             tuple: (label: str, confidence: float)
@@ -90,6 +116,7 @@ class SEREngine:
                 confidence — real softmax probability from SpeechBrain [0.0, 1.0]
         """
         signal, sample_rate = _custom_load(audio_file)
+        signal = clip_to_tail(signal, sample_rate, max_seconds)
         return self.predict_waveform(signal, sample_rate)
 
     def predict_waveform(self, signal: torch.Tensor, sample_rate: int = 16000) -> tuple:

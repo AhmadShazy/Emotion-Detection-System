@@ -56,6 +56,14 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(_env(name, str(default)).strip())
+    except ValueError:
+        print(f"[Config] {name} is not a number — using {default}.")
+        return default
+
+
 def _env_fraction(name: str, default: float) -> float:
     """
     Reads a number between 0.0 and 1.0. A value that is not a number, or is
@@ -168,6 +176,21 @@ INFERENCE_WORKERS: int = _env_int("INFERENCE_WORKERS", 2)
 # (~90ms to build, 3.8MB) but they compete for the same cores as everything else.
 FACE_POOL_WORKERS: int = _env_int("FACE_POOL_WORKERS", 2)
 
+# ── Live vs upload consistency ────────────────────────────────────────────────
+# The same words, voice and face should get the same answer whether they arrive
+# as an uploaded file or through a live call. Every setting that decides how
+# much of the input each model sees lives here, side by side, so a difference
+# between the two paths is a visible choice and never a constant buried in one
+# file (flaw #10 / #18). docs/LIVE_VS_UPLOAD.md lists what matches, what still
+# differs, and the measurements behind each choice.
+
+# Frames per second the face reading samples from an UPLOADED video.
+#
+# The trained face head (crema_face_head_v1) was fitted on blendshape mean/std
+# features taken at 5 fps (training/features.py), so uploads stay at 5.
+# It used to be FRAME_SAMPLE_FPS, hard-coded in src/video/ingest.py.
+UPLOAD_VIDEO_FPS: int = max(1, _env_int("UPLOAD_VIDEO_FPS", 5))
+
 # Frames per second the browser sends during a live call.
 #
 # The SERVER owns this number and announces it in the WebSocket handshake, so
@@ -176,9 +199,43 @@ FACE_POOL_WORKERS: int = _env_int("FACE_POOL_WORKERS", 2)
 # results against an assumed rate it had no way to verify — change one side and
 # the other silently smoothed over the wrong duration.
 #
-# The face reading is a majority vote over the whole turn, so a higher rate adds
-# cost without changing the answer much.
-LIVE_VIDEO_FPS: int = _env_int("LIVE_VIDEO_FPS", 3)
+# Default 3, not 5: a deliberate speed choice for live calls. MediaPipe runs
+# once per frame, so 5 fps means two thirds more face work per turn. The face
+# head reads the mean and spread of the blendshapes over the turn, which
+# depend on the frame rate far less than a frame count would.
+# scripts/measure_live_upload_drift.py measures how often 3 fps and 5 fps give
+# the same clip label and what each costs (docs/LIVE_VS_UPLOAD.md). Set it to
+# match UPLOAD_VIDEO_FPS if the machine has the headroom.
+LIVE_VIDEO_FPS: int = max(1, _env_int("LIVE_VIDEO_FPS", 3))
+
+# Seconds of audio the voice-emotion model (SpeechBrain) reads, taken from the
+# END of the clip. Used by BOTH paths, so a 15-second recording gets the same
+# voice reading whether it is uploaded or spoken in a live call.
+#
+# SER cost grows with input length (measured ~250 ms per second of audio), and
+# how someone finishes a thought carries the emotion better than how they began
+# it. Uploads used to read the whole file (up to 30 s of video) while live read
+# only the last 6 s, so long clips could get a different voice label by mode.
+# 0 or less means "no limit" for both paths. It used to be SER_MAX_SECONDS,
+# hard-coded in src/streaming/call_session.py and applied to live only.
+SER_MAX_SECONDS: float = _env_float("SER_MAX_SECONDS", 6.0)
+
+# Speech-to-text model size per path. These DELIBERATELY differ, for speed.
+#
+#   live   : faster-whisper, int8 on CPU. Answers must arrive within a second
+#            or two of the caller pausing.
+#   upload : openai-whisper, float32. The user is already waiting on an upload,
+#            and accuracy matters more than a second or two.
+#
+# Measured on 30 CREMA-D validation sentences (docs/evaluation/asr_validation.json,
+# 4 CPU threads): live tiny int8 = 11.6% word error rate, 1.11 s median;
+# upload base = 2.3% WER, 4.59 s median; faster-whisper base int8 = 8.1% WER,
+# 3.08 s median. Running base live would roughly triple the wait per turn, so
+# the live path keeps tiny. Both are read by src/core/model_registry.py and
+# scripts/download_models.py, so changing one here changes what is loaded
+# and what is downloaded.
+LIVE_ASR_MODEL: str = _env("LIVE_ASR_MODEL", "tiny").strip() or "tiny"
+UPLOAD_ASR_MODEL: str = _env("UPLOAD_ASR_MODEL", "base").strip() or "base"
 
 # Use the trained face head and learned voice+face fusion promoted after the
 # CREMA-D locked test (docs/FINAL_TEST_RESULTS.md). false restores the earlier
