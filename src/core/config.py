@@ -397,4 +397,18 @@ DIAG_LOG: bool = _env_bool("DIAG_LOG", False)
 # for the English GoEmotions classifier. Beam search trades CPU time for a
 # broader decoding search. Validate latency before raising it further.
 ASR_LANGUAGE = "en"
+# ASR_BEAM_SIZE is the LIVE call's beam (faster-whisper tiny).
 ASR_BEAM_SIZE: int = max(1, _env_int("ASR_BEAM_SIZE", 5))
+
+# Upload beam (openai-whisper base, /analyze/voice and /analyze/video), set
+# apart from the live one in FYP 2 Phase 4 (flaw #16). Uploads run one at a
+# time behind _WHISPER_LOCK (it must stay: without it two users' transcripts
+# mix), so a shorter transcription shortens everyone's queue.
+# Measured with scripts/measure_upload_speed.py on the 30 CREMA-D validation
+# clips, laptop CPU, 4 threads (docs/UPLOAD_SPEED.md):
+#   beam 5: WER 2.31%, median 2.97 s, p95 6.13 s
+#   beam 2: WER 1.73%, median 2.86 s, p95 3.71 s
+#   beam 1: WER 2.89%, median 2.20 s, p95 2.36 s
+# The rule fixed before measuring (WER rise <= 1.0 point AND median >= 25%
+# faster) picked beam 1. Set UPLOAD_ASR_BEAM_SIZE=5 to restore the old value.
+UPLOAD_ASR_BEAM_SIZE: int = max(1, _env_int("UPLOAD_ASR_BEAM_SIZE", 1))

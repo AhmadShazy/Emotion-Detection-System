@@ -13,7 +13,7 @@ import os
 import threading
 
 import numpy as np
-from src.core.config import ASR_LANGUAGE, ASR_BEAM_SIZE
+from src.core.config import ASR_LANGUAGE, UPLOAD_ASR_BEAM_SIZE
 from src.core.emotion_labels import NO_READING
 
 SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -172,7 +172,7 @@ def process_voice_pipeline(wav_path: str, speech_checked: bool = False):
             model = registry.get("whisper")
             with _WHISPER_LOCK:
                 transcription = model.transcribe(
-                    wav_path, language=ASR_LANGUAGE, beam_size=ASR_BEAM_SIZE,
+                    wav_path, language=ASR_LANGUAGE, beam_size=UPLOAD_ASR_BEAM_SIZE,
                     temperature=0.0, condition_on_previous_text=False, fp16=False,
                 )
             raw_text = transcription["text"].strip()
