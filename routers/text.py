@@ -25,6 +25,7 @@ from schemas.emotion import TextAnalysisRequest, UnifiedEmotionResponse
 from src.interactive_modes import process_text_emotion
 from src.core.emotion_labels import UNAVAILABLE
 from src.streaming.unified_pipeline import process_and_print_unified_json
+from routers.errors import server_error
 
 router = APIRouter()
 
@@ -56,8 +57,7 @@ async def analyze_text(request: TextAnalysisRequest):
         payload = await asyncio.to_thread(_run)
         return payload
 
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Text analysis pipeline error: {str(exc)}",
-        ) from exc
+        raise server_error("Text", exc) from exc

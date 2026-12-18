@@ -35,6 +35,7 @@ from src.interactive_modes import process_voice_pipeline, _is_hallucination
 from src.core.emotion_labels import UNAVAILABLE
 from src.streaming.unified_pipeline import process_and_print_unified_json
 from src.video.ingest import extract, cleanup, VideoIngestError, MAX_VIDEO_SECONDS
+from routers.errors import server_error
 
 router = APIRouter()
 
@@ -213,10 +214,7 @@ async def analyze_video(
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Video analysis pipeline error: {exc}",
-        ) from exc
+        raise server_error("Video", exc) from exc
     finally:
         # One directory holds every artefact, so one removal cleans up
         # completely — including when the request failed part-way.
