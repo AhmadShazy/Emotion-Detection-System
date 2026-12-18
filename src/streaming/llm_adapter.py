@@ -18,9 +18,16 @@ from src.core.emotion_labels import (
 from src.core.emotion_scores import round_distribution
 
 
+# Word stems that may take an ending ("annoyed", "frustrating"). Only stems a
+# tone rule below actually asks for are listed: "irritat", "stress", "regret"
+# and "panic" were left over from the keyword guessing removed in v1.6 and no
+# rule used them any more (flaw #12).
+_STEMS = {"annoy", "frustrat"}
+
+
 def _contains(text: str, terms: list[str]) -> bool:
     """Match complete words, with explicit stems for inflected emotion words."""
-    stems = {"annoy", "frustrat", "irritat", "stress", "regret", "panic"}
+    stems = _STEMS
     return any(re.search(r"\b" + re.escape(term) + (r"\w*" if term in stems else "") + r"\b", text)
                for term in terms)
 
@@ -111,7 +118,11 @@ class LLMAdapter:
         if fusion_output.get("confidence", 0.0) <= 0.0:
             return "neutral", 0.0
 
-        if family == "angry" or emotion == "disgust":
+        # Every one of the seven families has its own branch below, and the
+        # last one (neutral) has no condition, so every input gets a tone.
+        # tests/test_tone_rules.py walks every label fusion can produce against
+        # every voice label and fails if any tone becomes unreachable.
+        if family in ("angry", "disgust"):
             if emotion == "frustration" or _contains(text, ["annoy", "ugh", "frustrat"]):
                 return "frustrated", 0.85
             if has_voice:
@@ -120,7 +131,12 @@ class LLMAdapter:
 
         if family == "fear":
             if has_voice:
-                return ("panicked" if voice in ("fear", "angry") else "nervous"), 0.80
+                # The voice model has four classes (happy, angry, sad,
+                # neutral) and never says "fear", so the old test
+                # `voice in ("fear", "angry")` had a branch that could not
+                # fire. A raised (angry-sounding) voice is the only "panic"
+                # signal the voice can give.
+                return ("panicked" if voice == "angry" else "nervous"), 0.80
             return ("panicked" if strong and emotion == "fear" else "nervous"), 0.80
 
         if family == "sad":
@@ -148,13 +164,15 @@ class LLMAdapter:
             # Mostly confusion, curiosity or realization: not cheerful.
             return "conversational", 0.75
 
-        if family == "neutral":
-            # No voice reads as measured, the same as a level voice.
-            if not has_voice or voice == "neutral":
-                return "measured", 0.75
-            return "conversational", 0.75
-
-        return "neutral", 0.70
+        # Neutral family (neutral, and the calm/concerned keys no model
+        # produces). This used to be `if family == "neutral":` followed by a
+        # fallback `return "neutral", 0.70` that no input could reach: every
+        # label belongs to one of the seven families handled above. The
+        # "neutral" tone is still produced, by the no-evidence case at the top.
+        # No voice reads as measured, the same as a level voice.
+        if not has_voice or voice == "neutral":
+            return "measured", 0.75
+        return "conversational", 0.75
 
     def process(
         self,

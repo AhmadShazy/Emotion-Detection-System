@@ -1,0 +1,58 @@
+{
+  "dataset": "CREMA-D fusion_train (fit) and validation (report) actors; locked test actors not used",
+  "per_actor": 30,
+  "fps": 5,
+  "fitted_rule_confidence_scale": 0.25,
+  "served_rule_confidence_scale": 0.25,
+  "splits": {
+    "fusion_train": {
+      "head": {
+        "clips": 360,
+        "accuracy": 0.639,
+        "mean_confidence": 0.6,
+        "calibration_error": 0.066
+      },
+      "rules_frame_share": {
+        "clips": 360,
+        "accuracy": 0.375,
+        "mean_confidence": 0.906,
+        "calibration_error": 0.531
+      },
+      "rules_served": {
+        "clips": 360,
+        "accuracy": 0.375,
+        "mean_confidence": 0.377,
+        "calibration_error": 0.007
+      },
+      "timeline_agrees_with_label": {
+        "rule_timeline": 0.256,
+        "head_timeline": 0.718
+      }
+    },
+    "validation": {
+      "head": {
+        "clips": 450,
+        "accuracy": 0.533,
+        "mean_confidence": 0.575,
+        "calibration_error": 0.067
+      },
+      "rules_frame_share": {
+        "clips": 450,
+        "accuracy": 0.373,
+        "mean_confidence": 0.9,
+        "calibration_error": 0.526
+      },
+      "rules_served": {
+        "clips": 450,
+        "accuracy": 0.373,
+        "mean_confidence": 0.375,
+        "calibration_error": 0.011
+      },
+      "timeline_agrees_with_label": {
+        "rule_timeline": 0.32,
+        "head_timeline": 0.714
+      }
+    }
+  },
+  "head_enabled": true
+}
