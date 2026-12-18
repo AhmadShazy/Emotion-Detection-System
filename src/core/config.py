@@ -186,6 +186,16 @@ PAYLOAD_UTC_OFFSET_MINUTES: int = _parse_utc_offset(_raw_offset)
 # refused with AT_CAPACITY rather than accepted into unusable latency.
 MAX_ACTIVE_CALLS: int = _env_int("MAX_ACTIVE_CALLS", 2)
 
+# ── Sessions (flaw #14, FYP 2 Phase 4) ───────────────────────────────────────
+# Sessions live in this process's memory. Callers may keep choosing their own
+# session_id (Shazy's choice, so the LLM side cannot break), but the id must be
+# 1-128 characters of letters, digits, "-" or "_", and at most MAX_SESSIONS
+# exist at once. When full, the session idle the longest is dropped to make
+# room. Because sessions are in memory, Cloud Run must run with
+# --max-instances=1 (see deploy/README.md); a second instance would not see
+# the first one's sessions.
+MAX_SESSIONS: int = _env_int("MAX_SESSIONS", 1000)
+
 # Worker threads available for turn analysis across ALL live calls.
 INFERENCE_WORKERS: int = _env_int("INFERENCE_WORKERS", 2)
 

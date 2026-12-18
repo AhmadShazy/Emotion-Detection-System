@@ -35,7 +35,7 @@ from src.interactive_modes import process_voice_pipeline, _is_hallucination
 from src.core.emotion_labels import UNAVAILABLE, NO_READING
 from src.streaming.unified_pipeline import process_and_print_unified_json
 from src.video.ingest import extract, cleanup, VideoIngestError, MAX_VIDEO_SECONDS
-from routers.errors import server_error
+from routers.errors import server_error, check_session_id
 
 router = APIRouter()
 
@@ -103,6 +103,8 @@ async def analyze_video(
     session_id: Optional[str] = Form(default=None),
     request_id: Optional[str] = Form(default=None, max_length=128),
 ):
+    check_session_id(session_id)
+
     # A Content-Type may carry parameters, and MediaRecorder always sends them:
     # a browser recording arrives as "video/webm;codecs=vp9,opus", not plain
     # "video/webm". Compare only the type/subtype or every in-browser recording

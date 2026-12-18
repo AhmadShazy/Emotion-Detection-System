@@ -25,7 +25,8 @@ from schemas.emotion import TextAnalysisRequest, UnifiedEmotionResponse
 from src.interactive_modes import process_text_emotion
 from src.core.emotion_labels import UNAVAILABLE
 from src.streaming.unified_pipeline import process_and_print_unified_json
-from routers.errors import server_error
+from routers.errors import server_error, check_session_id, text_model_unavailable
+from src.core.model_registry import registry
 
 router = APIRouter()
 
@@ -36,6 +37,13 @@ router = APIRouter()
     summary="Text Emotion Analysis",
 )
 async def analyze_text(request: TextAnalysisRequest):
+    check_session_id(request.session_id)
+
+    # Text mode has only the text model. If it is not loaded, refuse with a
+    # 503 instead of returning (and forwarding) a fake neutral reading.
+    if not registry.is_available("roberta"):
+        raise text_model_unavailable()
+
     try:
         def _run():
             text_state = process_text_emotion(request.text)
