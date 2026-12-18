@@ -64,7 +64,7 @@ def voice_client(tmp_path, monkeypatch):
 
     seen_paths = []
 
-    def fake_pipeline(path):
+    def fake_pipeline(path, speech_checked=False):
         seen_paths.append(path)
         # The file handed to the models must exist while they run.
         assert os.path.isfile(path)
@@ -118,7 +118,7 @@ def test_converted_voice_upload_leaves_no_file(voice_client):
 def test_voice_failure_still_deletes_the_upload(voice_client, monkeypatch):
     client, folder, _ = voice_client
 
-    def boom(path):
+    def boom(path, speech_checked=False):
         raise RuntimeError(f"model exploded reading {SECRET}")
 
     monkeypatch.setattr(voice_router, "process_voice_pipeline", boom)
@@ -141,7 +141,7 @@ def test_unreadable_audio_is_400_without_paths(voice_client):
 def test_voice_crash_hides_exception_text(voice_client, monkeypatch):
     client, _, _ = voice_client
 
-    def boom(path):
+    def boom(path, speech_checked=False):
         raise RuntimeError(f"secret detail {SECRET}")
 
     monkeypatch.setattr(voice_router, "process_voice_pipeline", boom)
@@ -176,3 +176,28 @@ def test_server_error_helper_shape():
     assert err.status_code == 500
     assert SECRET not in err.detail
     assert err.detail.startswith("Video analysis failed on the server.")
+
+
+def test_voice_route_runs_the_silence_check_once(voice_client, monkeypatch):
+    """
+    Flaw #17: the route checks for speech (to answer 422) and used to let the
+    pipeline run the same RMS check again on the same file. The route now
+    tells the pipeline the check is done.
+    """
+    client, _, _ = voice_client
+    calls = []
+    monkeypatch.setattr(
+        voice_router, "_check_audio_has_speech",
+        lambda path: calls.append(path) or True,
+    )
+    flags = []
+
+    def fake_pipeline(path, speech_checked=False):
+        flags.append(speech_checked)
+        return None, None, "hello there", "neutral"
+
+    monkeypatch.setattr(voice_router, "process_voice_pipeline", fake_pipeline)
+    response = _post_voice(client, _wav_bytes(16000, 1))
+    assert response.status_code == 200, response.text
+    assert len(calls) == 1
+    assert flags == [True]

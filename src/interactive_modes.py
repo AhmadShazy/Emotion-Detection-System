@@ -14,6 +14,7 @@ import threading
 
 import numpy as np
 from src.core.config import ASR_LANGUAGE, ASR_BEAM_SIZE
+from src.core.emotion_labels import NO_READING
 
 SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,10 +27,9 @@ except ImportError:
     SEREngine = None
 
 try:
-    from src.text_emotion.analysis import analyze_text_emotion, load_emotion_model
+    from src.text_emotion.analysis import analyze_text_emotion
 except ImportError:
     def analyze_text_emotion(text, threshold=0.1): return []
-    def load_emotion_model(): return None
 
 from src.streaming.unified_pipeline import build_text_state, build_voice_state
 
@@ -108,15 +108,14 @@ def _check_audio_has_speech(
 def process_text_emotion(text: str) -> dict:
     """
     Analyzes text for emotion and returns built text_state.
-    load_emotion_model() is a no-op — registry handles loading.
+    The model is loaded once at startup by the ModelRegistry.
     """
-    load_emotion_model()
     results    = analyze_text_emotion(text, threshold=0.05)
     text_state = build_text_state(text, results)
     return text_state
 
 
-def process_voice_pipeline(wav_path: str):
+def process_voice_pipeline(wav_path: str, speech_checked: bool = False):
     """
     Runs SER + Whisper STT + Text Emotion on a given audio file.
     All models obtained from ModelRegistry — no loading here.
@@ -125,17 +124,23 @@ def process_voice_pipeline(wav_path: str):
         - Pre-Whisper silence check to avoid hallucinations
         - Post-Whisper hallucination filtering
 
+    speech_checked=True means the caller already ran _check_audio_has_speech
+    on this exact file (the /analyze/voice route does, to answer 422), so the
+    same RMS check is not run a second time.
+
     Returns:
         tuple: (text_state, voice_state, stt_result, ser_result)
+               stt_result / ser_result are NO_READING ("N/A") when that step
+               produced nothing.
                voice_state["confidence"] is the real SpeechBrain softmax score.
     """
     if not SEREngine or not wav_path or not os.path.exists(wav_path):
-        return None, None, "N/A", "N/A"
+        return None, None, NO_READING, NO_READING
 
     # Gate BOTH branches. Previously the same silent file skipped Whisper but
     # still received a confident SpeechBrain emotion from microphone silence.
-    if not _check_audio_has_speech(wav_path):
-        return None, None, "N/A", "N/A"
+    if not speech_checked and not _check_audio_has_speech(wav_path):
+        return None, None, NO_READING, NO_READING
 
     import concurrent.futures
 
@@ -159,7 +164,7 @@ def process_voice_pipeline(wav_path: str):
                     getattr(engine, "last_probabilities", None))
         except Exception as e:
             print(f"[VoicePipeline] SER failed: {e}")
-            return "N/A", 0.0, None, None
+            return NO_READING, 0.0, None, None
 
     def _run_stt():
         try:
@@ -174,13 +179,13 @@ def process_voice_pipeline(wav_path: str):
 
             if _is_hallucination(raw_text):
                 print(f"[VoicePipeline] ⚠️  Hallucination filtered: '{raw_text}'")
-                return "N/A"
+                return NO_READING
 
             print(f"[VoicePipeline] STT: '{raw_text}'")
             return raw_text
         except Exception as e:
             print(f"[VoicePipeline] STT failed: {e}")
-            return "N/A"
+            return NO_READING
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         f_ser = pool.submit(_run_ser)
@@ -190,7 +195,7 @@ def process_voice_pipeline(wav_path: str):
 
     # ── Step 4: Text Emotion ──────────────────────────────────────────────────
     text_state = None
-    if stt_result and stt_result != "N/A":
+    if stt_result and stt_result != NO_READING:
         try:
             te_results = analyze_text_emotion(stt_result, threshold=0.05)
             text_state = build_text_state(stt_result, te_results)

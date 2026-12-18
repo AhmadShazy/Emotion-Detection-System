@@ -18,7 +18,7 @@ import time
 
 from src.core import config
 from src.core.config import LOG_PAYLOADS, PAYLOAD_UTC_OFFSET_MINUTES
-from src.core.emotion_labels import UNAVAILABLE, is_available
+from src.core.emotion_labels import UNAVAILABLE, NO_READING, is_available
 from src.streaming.emotion_state_manager import EmotionStateManager
 from src.streaming.llm_adapter import LLMAdapter
 from src.streaming import llm_forwarder
@@ -139,7 +139,7 @@ def build_voice_state(emotion: str, confidence: float, embedding=None,
     Speech has already passed the silence gate before this is called, so the
     signal is treated as usable (1.0).
     """
-    if not emotion or emotion == "N/A":
+    if not emotion or emotion == NO_READING:
         return None
 
     state = {
@@ -198,7 +198,7 @@ def build_text_state(text: str, te_results: list) -> dict | None:
     related labels together (remorse + sadness + disappointment all count
     toward sad) instead of using the top label alone.
     """
-    if not text or not text.strip() or text == "N/A" or not te_results:
+    if not text or not text.strip() or text == NO_READING or not te_results:
         return None
 
     top = te_results[0]

@@ -153,6 +153,13 @@ SOURCE_TO_LABEL = {
 # "this modality did not run / gave no usable reading" value.
 UNAVAILABLE = "unavailable"
 
+# Internal only, never sent to the LLM side: what the upload pipeline returns
+# for a voice label or a transcript when that step produced nothing (silence,
+# hallucination filtered, model failed). Routes turn it into UNAVAILABLE (for
+# labels) or "" (for text) before the payload is built. One named constant
+# replaces the bare "N/A" strings that were compared in five files (flaw #17).
+NO_READING = "N/A"
+
 
 def to_payload_label(source_label) -> str | None:
     """Maps any model's label to its payload label. None for an empty label.
