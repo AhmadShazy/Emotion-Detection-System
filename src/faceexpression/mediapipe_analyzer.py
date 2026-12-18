@@ -72,6 +72,117 @@ def _smoothing_window(fps: float) -> int:
     """Frames needed to cover SMOOTHING_SECONDS at the given sample rate."""
     return max(1, round(SMOOTHING_SECONDS * fps))
 
+
+# ── One meaning for face confidence (flaw #9) ─────────────────────────────────
+# Face "confidence" means one thing whichever reader is active: the chance that
+# the face label is right. The trained head's softmax score already means that;
+# the rule reading's did not.
+#
+# The rules used to report the SHARE OF FRAMES that voted for the winning
+# label. That is agreement between frames, not correctness: on 810 CREMA-D
+# clips (fusion_train + validation actors, never the locked test actors) the
+# rules averaged 0.90 "confidence" while being right 37% of the time. The head
+# averaged 0.58 and was right 53-64% of the time, close to what it claims at
+# every level (0.3 -> 42% right, 0.6 -> 64%, 0.9 -> 78%). So switching
+# USE_LEARNED_HEADS changed what the number meant, and fusion trusted a
+# rule-based face far more than its record deserves.
+#
+# The rule frame shares are therefore shrunk toward an even spread over the
+# five rule labels:
+#     p(label) = RULE_CONFIDENCE_SCALE * share(label)
+#              + (1 - RULE_CONFIDENCE_SCALE) / 5
+# The winning label does not change (the order of the labels is kept), only
+# the size of the numbers. A unanimous clip now reads 0.40 and a 50/50 split
+# 0.28. 0.25 was fitted on the 360 fusion_train clips so that the average
+# confidence equals the accuracy (0.377 vs 0.375), then checked on the 450
+# validation clips: 0.375 vs 0.373; calibration error 0.53 -> 0.01.
+# Re-measure with the rules or the thresholds changed.
+RULE_CONFIDENCE_SCALE = 0.25
+RULE_LABELS = ("Happy", "Surprised", "Angry", "Sad", "Neutral")
+
+
+def _rule_probabilities(smoothed: list) -> dict:
+    """The rule reading as a probability over the five rule labels (see above)."""
+    from collections import Counter
+    counts = Counter(smoothed)
+    spread = (1.0 - RULE_CONFIDENCE_SCALE) / len(RULE_LABELS)
+    return {label: RULE_CONFIDENCE_SCALE * counts.get(label, 0) / len(smoothed) + spread
+            for label in RULE_LABELS}
+
+
+def _transitions(labels: list) -> float:
+    """Share of frame-to-frame steps where the label changes."""
+    if len(labels) < 2:
+        return 0.0
+    return sum(1 for i in range(1, len(labels)) if labels[i] != labels[i - 1]) / len(labels)
+
+
+def _read_face(emotions: list, blendshape_frames: list, frames_with_face: int,
+               frames_total: int, fps: float) -> tuple:
+    """
+    One face_state from per-frame readings, shared by the upload and live paths.
+
+    Returns (timeline_labels, face_state). The timeline labels come from the
+    SAME reader as the clip's emotion: the head when it runs, the rules
+    otherwise. Before, the timeline and the instability were always built from
+    the rule labels while the emotion came from the head, so the two could
+    disagree (flaw #9).
+    """
+    from collections import Counter
+    window = _smoothing_window(fps)
+    smoothed = _smooth(emotions, window=window)
+    dominant = Counter(smoothed).most_common(1)[0][0]
+    probabilities = _rule_probabilities(smoothed)
+
+    rule_state = {
+        "source":      "face",
+        "emotion":     dominant,
+        # Chance the label is right, on the same scale as the head's score.
+        "confidence":  probabilities[dominant],
+        # Reliability = how much of the clip actually contained a readable
+        # face. The OpenFace path hardcoded this to 1.0 regardless of tracking
+        # quality; a caller who looked away for most of the turn should carry
+        # less weight in fusion.
+        "reliability": frames_with_face / frames_total if frames_total else 0.0,
+        "instability": _transitions(emotions),
+        # The whole rule reading, so fusion can soft-vote with it instead of
+        # keeping only the top label.
+        "probabilities": probabilities,
+    }
+
+    state = _apply_learned_head(rule_state, blendshape_frames)
+    if state is rule_state:
+        return smoothed, rule_state
+
+    # The head ran: describe change over time with the head too.
+    labels = _head_window_labels(blendshape_frames, window)
+    if labels:
+        state["instability"] = _transitions(labels)
+        state["rule_instability"] = rule_state["instability"]
+        return labels, state
+    return smoothed, state
+
+
+def _head_window_labels(blendshape_frames: list, window: int) -> list:
+    """
+    The head's label for each frame, read over the trailing smoothing window.
+
+    The head was trained on whole CREMA-D clips (2-3 s), so each frame is read
+    together with the frames of the last SMOOTHING_SECONDS, which is about the
+    same length. Returns [] if the head cannot run.
+    """
+    from src.core import crema_heads
+    labels = []
+    try:
+        for i in range(len(blendshape_frames)):
+            start = max(0, i - max(1, window) + 1)
+            reading = crema_heads.predict_face(blendshape_frames[start:i + 1])
+            labels.append(reading["emotion"].capitalize())
+    except Exception as exc:
+        print(f"[MediaPipe] Head timeline failed, keeping rule timeline: {exc}")
+        return []
+    return labels
+
 MODEL_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
     "external", "mediapipe", "face_landmarker.task",
@@ -256,53 +367,27 @@ def analyze_frames(frame_paths: list) -> tuple:
             except Exception as exc:
                 print(f"[MediaPipe] Frame {os.path.basename(path)} failed: {exc}")
 
-    total = len(frame_paths)
-
     if not emotions:
         return ("No face detected in any frame.", None)
 
     from src.core.config import UPLOAD_VIDEO_FPS
-    smoothed = _smooth(emotions, window=_smoothing_window(UPLOAD_VIDEO_FPS))
-
-    from collections import Counter
-    counts = Counter(smoothed)
-    dominant, top_count = counts.most_common(1)[0]
-    confidence = top_count / len(smoothed)
-
-    # Reliability = how much of the clip actually contained a readable face.
-    # The OpenFace path hardcoded this to 1.0 regardless of tracking quality,
-    # which let a barely-usable video enter fusion at full weight. User-supplied
-    # video varies far more than a fixed webcam, so this now reflects reality.
-    reliability = frames_with_face / total if total else 0.0
-
-    transitions = sum(1 for i in range(1, len(emotions)) if emotions[i] != emotions[i - 1])
-    instability = transitions / len(emotions) if len(emotions) > 1 else 0.0
-
-    face_state = {
-        "source":      "face",
-        "emotion":     dominant,
-        "confidence":  confidence,
-        "reliability": reliability,
-        "instability": instability,
-        # Share of smoothed frames per label: the whole rule reading, so fusion
-        # can soft-vote with it instead of keeping only the top label.
-        "probabilities": {label: count / len(smoothed)
-                          for label, count in counts.items()},
-    }
-
-    return (_timeline(smoothed), _apply_learned_head(face_state, blendshape_frames))
+    labels, face_state = _read_face(emotions, blendshape_frames, frames_with_face,
+                                    len(frame_paths), UPLOAD_VIDEO_FPS)
+    return (_timeline(labels), face_state)
 
 
 def _apply_learned_head(face_state: dict, blendshape_frames: list) -> dict:
     """
     Replaces the rule label with the trained face head's reading for the clip.
 
-    The rules above still run per frame: they drive the timeline and the
-    instability measure, which describe change over time. The clip's emotion,
-    and its confidence, now come from the head promoted after the CREMA-D
+    The rules above still run per frame. The clip's emotion, and its
+    confidence, come from the head promoted after the CREMA-D
     locked test (36% -> 60% accuracy; it detects sad, disgust and fear, which
     the rules could not). It never outputs "Surprised". With
     USE_LEARNED_HEADS=false, or if the head cannot run, the rule reading stays.
+    Either way `confidence` is the chance the label is right (see
+    RULE_CONFIDENCE_SCALE), and _read_face builds the timeline and the
+    instability from whichever reader produced the label.
 
     `head_raw_probabilities` is kept for the learned voice+face fusion step.
     """
@@ -392,7 +477,6 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
     import cv2
     import numpy as np
     import mediapipe as mp
-    from collections import Counter
 
     emotions = []
     blendshape_frames = []
@@ -429,24 +513,6 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
     # The browser sends video at LIVE_VIDEO_FPS; smoothing covers the same real
     # duration here as it does on the upload path.
     from src.core.config import LIVE_VIDEO_FPS
-    smoothed = _smooth(emotions, window=_smoothing_window(LIVE_VIDEO_FPS))
-    counts = Counter(smoothed)
-    dominant, top_count = counts.most_common(1)[0]
-
-    transitions = sum(
-        1 for i in range(1, len(emotions)) if emotions[i] != emotions[i - 1]
-    )
-
-    face_state = {
-        "source":      "face",
-        "emotion":     dominant,
-        "confidence":  top_count / len(smoothed),
-        # How much of the turn actually contained a readable face. A caller who
-        # looked away for most of it should carry less weight in fusion.
-        "reliability": frames_with_face / len(jpeg_frames),
-        "instability": transitions / len(emotions) if len(emotions) > 1 else 0.0,
-        # Share of smoothed frames per label, for soft voting in fusion.
-        "probabilities": {label: count / len(smoothed)
-                          for label, count in counts.items()},
-    }
-    return _apply_learned_head(face_state, blendshape_frames)
+    _labels, face_state = _read_face(emotions, blendshape_frames, frames_with_face,
+                                     len(jpeg_frames), LIVE_VIDEO_FPS)
+    return face_state
