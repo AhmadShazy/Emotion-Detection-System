@@ -271,7 +271,10 @@ USE_LEARNED_HEADS: bool = _env_bool("USE_LEARNED_HEADS", True)
 # Needs USE_LEARNED_HEADS=true (the head must run). A turn with a face uses the
 # learned voice+face head instead, which already knows six classes, so these
 # settings only change turns without a face. Chosen on held-out CREMA-D
-# validation actors by scripts/measure_voice_classes.py (docs/VOICE_CLASSES.md).
+# validation actors by scripts/measure_voice_classes.py (docs/VOICE_CLASSES.md):
+# graft 1.0 passed the acceptance rule on validation (macro F1 0.30 -> 0.44)
+# but failed it on the fusion_train actors (happy F1 fell 0.07), so the default
+# stays "speechbrain". VOICE_CLASSES=graft with VOICE_CLASS_WEIGHT=1.0 turns it on.
 VOICE_CLASSES: str = (_env("VOICE_CLASSES", "speechbrain").strip().lower() or "speechbrain")
 if VOICE_CLASSES not in ("speechbrain", "blend", "graft"):
     print(f"[Config] VOICE_CLASSES must be speechbrain, blend or graft — using speechbrain.")

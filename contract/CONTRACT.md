@@ -1,4 +1,4 @@
-# Emotion Payload Contract — v1.6.1
+# Emotion Payload Contract — v1.6.2
 
 **The input module → the LLM module.**
 
@@ -294,10 +294,16 @@ available, it reports `detected: false` / `type: "none"` / `details: ""`.
 | `suppressed_frustration` | neutral | angry | Neutral face prediction, angry voice prediction |
 | `masked_sadness` | happy | sad | Positive face prediction, sad voice prediction |
 | `internal_sadness` | sad | neutral | Sad face prediction, neutral voice prediction |
+| `possible_sarcasm` | — | angry | Words read positive (happy family), angry voice prediction |
 | `none` | — | — | Signals agree, or only one was available |
 
-**Text-only requests can never report a conflict** — detecting one needs both a
-face and a voice.
+`possible_sarcasm` (v1.6.2) compares the **words** with the voice, so it works
+without a camera. It is checked only when none of the four face/voice patterns
+matched. Treat it as "the words and the voice disagree", for example
+"Fine, really. Great." said angrily, not as proof that the user is sarcastic.
+
+**Text-only requests can never report a conflict** — detecting one needs a
+voice plus a face or words.
 
 Inspect `conflict_analysis.detected` before interpreting the confidence table:
 disagreement can itself lower the fused score. However, a detected pattern does
@@ -341,6 +347,7 @@ curl -X POST -H "X-API-Key: YOUR_KEY" https://HOST/mock/emit/conflict_masked_ang
 | `conflict_masked_anger` | Smiling face, angry voice |
 | `conflict_suppressed_frustration` | Flat face, angry voice |
 | `conflict_internal_sadness` | Sad face, level voice |
+| `conflict_possible_sarcasm` | Positive words, angry voice, no camera (v1.6.2) |
 | `low_confidence_disagreement` | Signals disagree, nothing confident |
 | `no_speech_detected` | **Empty transcript** — handle this |
 
@@ -374,6 +381,21 @@ Nothing is ever `null`. Every key is always present.
 ---
 
 ## Changelog
+
+### v1.6.2 — one new `conflict_analysis.type` value: `possible_sarcasm`
+
+**No key, type or nesting changed.** `conflict_analysis.type` can now also be
+`possible_sarcasm`: the words read positive but the voice reads angry. Before,
+conflicts were only face-vs-voice, so "fine, really" said angrily with no
+camera reported nothing. It is detection only: the emotion scores, the label and
+the confidence are the same as without it. LLM-side code that checks `type`
+against a fixed list must accept this value. Details and measurements:
+[docs/VOICE_CLASSES.md](../docs/VOICE_CLASSES.md).
+
+Also in this release, switched off by default: `VOICE_CLASSES=graft` gives the
+voice-only reading fear and disgust (keys that already exist). It is off because
+it failed the acceptance rule on the second held-out check (happy F1 fell).
+
 
 ### v1.6.1 — the label is smoothed across turns, not only the confidence
 

@@ -266,6 +266,7 @@ def test_conflict_examples_actually_report_their_conflict():
         "conflict_masked_anger":           "masked_anger",
         "conflict_suppressed_frustration": "suppressed_frustration",
         "conflict_internal_sadness":       "internal_sadness",
+        "conflict_possible_sarcasm":       "possible_sarcasm",
     }
     for name, conflict_type in expected.items():
         path = os.path.join(PAYLOAD_DIR, f"{name}.json")

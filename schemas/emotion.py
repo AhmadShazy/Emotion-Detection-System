@@ -1,6 +1,6 @@
 """
 schemas/emotion.py
-Request and response models. The response matches contract v1.6.1, the shape the
+Request and response models. The response matches contract v1.6.2, the shape the
 LLM side parses (see contract/CONTRACT.md).
 """
 
