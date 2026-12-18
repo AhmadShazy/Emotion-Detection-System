@@ -271,7 +271,7 @@ check, and returns `neutral` forever.
 | Document | Contents |
 |---|---|
 | `contract/CONTRACT.md` | The JSON contract, field by field, with consumer guidance |
-| `docs/Technical-Reference.pdf` | Models, architecture and infrastructure, for sharing |
+| `docs/Technical-Reference.pdf` | Models, architecture and infrastructure, for sharing (built from `docs/TECHNICAL_REFERENCE.md` by `scripts/build_technical_reference.py`) |
 | `docs/MODEL_ACCURACY_REVIEW.md` | Current model audit, accuracy measurements, limitations and evaluation commands |
 | `BACKLOG.md` | Outstanding engineering work, ordered by priority |
 | `deploy/README.md` | Deployment runbook |
