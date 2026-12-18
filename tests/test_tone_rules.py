@@ -29,8 +29,9 @@ from src.streaming.llm_adapter import LLMAdapter
 
 CONTRACT = Path(__file__).resolve().parent.parent / "contract" / "CONTRACT.md"
 
-# The SpeechBrain IEMOCAP voice model's four labels, as ser_engine returns them.
-VOICE_LABELS = ("Happy", "Angry", "Neutral", "Sad")
+# The SpeechBrain IEMOCAP voice model's four labels, as ser_engine returns them,
+# plus the two the six-class voice reading adds (VOICE_CLASSES, flaw #7).
+VOICE_LABELS = ("Happy", "Angry", "Neutral", "Sad", "Fear", "Disgust")
 
 # calm and concerned stay payload keys, but no model maps to them (see
 # src/core/emotion_labels.py), so fusion never names them.
@@ -97,15 +98,16 @@ def test_every_family_has_its_own_tones(family):
     assert "neutral" not in with_voice | {text_only}
 
 
-def test_fear_with_angry_voice_is_panicked_and_other_voices_nervous():
-    """The voice model has no fear class; only a raised voice reads panicked."""
+def test_fear_with_angry_or_fearful_voice_is_panicked_and_other_voices_nervous():
+    """A raised or (six-class voice) frightened voice reads panicked."""
     adapter = LLMAdapter()
     fusion = {"dominant_emotion": "fear", "confidence": 0.7,
               "emotion_probabilities": {"fear": 0.8}}
     tones = {v: adapter.analyze_tone(fusion, {"text": "", "voice_emotion": v})[0]
              for v in VOICE_LABELS}
     assert tones == {"Happy": "nervous", "Angry": "panicked",
-                     "Neutral": "nervous", "Sad": "nervous"}
+                     "Neutral": "nervous", "Sad": "nervous",
+                     "Fear": "panicked", "Disgust": "nervous"}
 
 
 def test_unused_keyword_stems_are_gone():

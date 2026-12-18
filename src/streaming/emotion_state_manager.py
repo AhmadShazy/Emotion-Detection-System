@@ -221,8 +221,32 @@ class EmotionStateManager:
             conflict_flag    = True
             conflict_type    = "masked_sadness"
             conflict_details = "Face appears happy but voice indicates sadness."
+        elif v_emo == "angry" and self._text_reads_positive(text_state):
+            # Words vs voice (flaw #7). "Fine, really. Great." said in an
+            # angry voice: the words alone read happy, so text-and-voice turns
+            # without a camera never reported anything. Checked only when no
+            # face/voice pattern matched, so those keep their meaning. Like
+            # the other types this names a pattern in the predictions, not a
+            # proven intent: the LLM should treat it as "possible".
+            conflict_flag    = True
+            conflict_type    = "possible_sarcasm"
+            conflict_details = "Words read positive but voice indicates anger."
 
         return conflict_flag, conflict_type, conflict_details
+
+    def _text_reads_positive(self, text_state):
+        """
+        True when the words clearly lean happy: the happy family holds at
+        least SARCASM_TEXT_SHARE of the text model's mass for this turn.
+        """
+        if not text_state:
+            return False
+        families = self._family_scores(self._distribution(text_state))
+        total = sum(families.values())
+        if total <= 0.0:
+            return False
+        top = max(families.items(), key=lambda x: x[1])[0]
+        return top == "happy" and families[top] / total >= config.SARCASM_TEXT_SHARE
 
     @staticmethod
     def _learned_av(voice_state, face_state):

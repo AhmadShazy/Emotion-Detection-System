@@ -54,13 +54,14 @@ TIMESTAMP_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\
 TONE_ANALYSIS_KEYS    = {"tone", "confidence"}
 CONFLICT_KEYS         = {"detected", "type", "details"}
 
-# The four mismatches the fusion engine can name, plus "none".
+# The five mismatches the fusion engine can name, plus "none".
 CONFLICT_TYPES = {
     "none",
     "masked_anger",            # happy face, angry voice
     "suppressed_frustration",  # neutral face, angry voice
     "masked_sadness",          # happy face, sad voice
     "internal_sadness",        # sad face, neutral voice
+    "possible_sarcasm",        # positive words, angry voice (v1.6.2)
 }
 
 # The 15 emotion classes. Every payload carries all fifteen, always.

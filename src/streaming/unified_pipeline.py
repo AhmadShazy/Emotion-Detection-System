@@ -154,17 +154,39 @@ def build_voice_state(emotion: str, confidence: float, embedding=None,
         state["probabilities"] = {label: round(float(score), 4)
                                   for label, score in probabilities.items()}
 
-    # The voice head's scores feed ONLY the learned voice+face fusion. The
-    # voice label above stays on SpeechBrain's IEMOCAP output: the voice head
-    # failed the sadness check on the CREMA-D locked test.
+    # The voice head's raw scores feed the learned voice+face fusion. With
+    # VOICE_CLASSES=blend or graft (src/core/config.py) its scores are also
+    # combined with SpeechBrain's into one six-class voice reading, so a
+    # frightened or disgusted voice is no longer forced into happy, angry,
+    # neutral or sad (flaw #7, src/core/voice_classes.py). With the default
+    # "speechbrain" the label stays on SpeechBrain's IEMOCAP output: the voice
+    # head on its own failed the sadness check on the CREMA-D locked test.
     if embedding is not None:
         from src.core import crema_heads
         if crema_heads.enabled():
             try:
-                state["head_raw_probabilities"] = crema_heads.predict_voice(embedding)["raw_probabilities"]
+                head = crema_heads.predict_voice(embedding)
+                state["head_raw_probabilities"] = head["raw_probabilities"]
             except Exception as exc:
                 print(f"[VoicePipeline] Voice head failed; AV fusion will use the rules: {exc}")
+            else:
+                _apply_voice_classes(state, probabilities, head["probabilities"])
     return state
+
+
+def _apply_voice_classes(state: dict, speechbrain: dict | None, head: dict) -> None:
+    """Replaces the four-class voice reading with the configured six-class one."""
+    from src.core import config
+    from src.core.voice_classes import combine
+    merged = combine(speechbrain, head, config.VOICE_CLASSES, config.VOICE_CLASS_WEIGHT)
+    if not merged:
+        return
+    label = max(merged, key=merged.get)
+    state["emotion"]         = label
+    state["average_emotion"] = label
+    state["peak_emotion"]    = label
+    state["confidence"]      = round(merged[label], 4)
+    state["probabilities"]   = {k: round(v, 4) for k, v in merged.items()}
 
 
 def build_text_state(text: str, te_results: list) -> dict | None:
@@ -251,7 +273,12 @@ def process_and_print_unified_json(
         raw_inputs = {
             "text":          raw_text,
             "timestamp":     payload_timestamp(),
-            "voice_emotion": raw_modality_label(voice_state, voice_emo_raw),
+            # The voice state's own label wins over the caller's raw SER
+            # label: with six voice classes (flaw #7) the two can differ, and
+            # tone must describe the reading fusion used.
+            "voice_emotion": raw_modality_label(
+                voice_state,
+                voice_state.get("emotion") if voice_state else voice_emo_raw),
             "face_emotion":  raw_modality_label(face_state, face_emo_raw),
         }
 
