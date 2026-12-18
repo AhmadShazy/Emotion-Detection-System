@@ -32,8 +32,10 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 
 from schemas.emotion import UnifiedEmotionResponse
 from src.interactive_modes import process_voice_pipeline, _is_hallucination
+from src.core.emotion_labels import UNAVAILABLE, NO_READING
 from src.streaming.unified_pipeline import process_and_print_unified_json
 from src.video.ingest import extract, cleanup, VideoIngestError, MAX_VIDEO_SECONDS
+from routers.errors import server_error, check_session_id
 
 router = APIRouter()
 
@@ -101,6 +103,8 @@ async def analyze_video(
     session_id: Optional[str] = Form(default=None),
     request_id: Optional[str] = Form(default=None, max_length=128),
 ):
+    check_session_id(session_id)
+
     # A Content-Type may carry parameters, and MediaRecorder always sends them:
     # a browser recording arrives as "video/webm;codecs=vp9,opus", not plain
     # "video/webm". Compare only the type/subtype or every in-browser recording
@@ -163,7 +167,7 @@ async def analyze_video(
 
             def _run_audio():
                 if not media["has_audio"]:
-                    return None, None, "N/A", "N/A"
+                    return None, None, NO_READING, NO_READING
                 return process_voice_pipeline(media["audio_path"])
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
@@ -174,7 +178,7 @@ async def analyze_video(
 
             effective_text = (
                 stt_result
-                if stt_result and stt_result != "N/A"
+                if stt_result and stt_result != NO_READING
                    and not _is_hallucination(stt_result)
                 else ""
             )
@@ -188,8 +192,8 @@ async def analyze_video(
                 voice_state=voice_state,
                 face_state=face_state,
                 raw_text=effective_text,
-                voice_emo_raw=ser_result if ser_result != "N/A" else "neutral",
-                face_emo_raw=face_state["emotion"] if face_state else "neutral",
+                voice_emo_raw=ser_result if ser_result != NO_READING else UNAVAILABLE,
+                face_emo_raw=face_state["emotion"] if face_state else UNAVAILABLE,
                 session_id=session_id,
                 request_id=request_id,
             )
@@ -212,10 +216,7 @@ async def analyze_video(
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Video analysis pipeline error: {exc}",
-        ) from exc
+        raise server_error("Video", exc) from exc
     finally:
         # One directory holds every artefact, so one removal cleans up
         # completely — including when the request failed part-way.

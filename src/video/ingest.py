@@ -32,7 +32,12 @@ MAX_VIDEO_SECONDS = 30
 # Frames sampled per second. The face reading is aggregated over the whole clip,
 # so decoding every frame of 30 fps footage buys almost nothing for 10x the
 # cost. 5 fps gives 150 frames across the full window.
-FRAME_SAMPLE_FPS = 5
+#
+# The value lives in src/core/config.py as UPLOAD_VIDEO_FPS, next to the live
+# rate, so the two can be compared in one place. This name is kept for callers
+# that already import it.
+from src.core.config import UPLOAD_VIDEO_FPS
+FRAME_SAMPLE_FPS = UPLOAD_VIDEO_FPS
 
 # Audio format is NOT negotiable. src/ser/ser_engine.py reads the WAV with
 # soundfile and passes it straight to a wav2vec2 model that expects 16 kHz —
@@ -90,9 +95,11 @@ def probe_streams(path: str) -> dict:
     ], timeout=60)
 
     if result.returncode != 0:
+        # Tool output can contain server paths, so it goes to the log only.
+        print(f"[Video] ffprobe failed: {result.stderr.strip()[:300]}")
         raise VideoIngestError(
-            f"Could not read this file as video. It may be corrupt, empty, or "
-            f"not a video at all. ffprobe: {result.stderr.strip()[:200]}"
+            "Could not read this file as video. It may be corrupt, empty, or "
+            "not a video at all."
         )
 
     kinds, described = set(), []
@@ -176,9 +183,11 @@ def extract(path: str, job_dir: str) -> dict:
     result = _run(cmd)
 
     if result.returncode != 0:
+        # Tool output can contain server paths, so it goes to the log only.
+        print(f"[Video] ffmpeg decode failed: {result.stderr.strip()[:300]}")
         raise VideoIngestError(
-            f"Could not decode this video. ffmpeg said: "
-            f"{result.stderr.strip()[:300]}"
+            "Could not decode this video. The file may be damaged or use a "
+            "format this server cannot read."
         )
 
     frame_paths = sorted(glob.glob(os.path.join(frames_dir, "frame_*.jpg")))
@@ -226,7 +235,10 @@ def ensure_16k_mono(wav_path: str) -> str:
     try:
         info = sf.info(wav_path)
     except Exception as exc:
-        raise VideoIngestError(f"Could not read that audio file: {exc}")
+        # The library message includes the server-side file path, so it goes
+        # to the log only.
+        print(f"[Audio] Could not read upload: {exc}")
+        raise VideoIngestError("Could not read that audio file.") from exc
 
     if info.samplerate == AUDIO_SAMPLE_RATE and info.channels == 1:
         return wav_path
@@ -242,10 +254,8 @@ def ensure_16k_mono(wav_path: str) -> str:
     ], timeout=60)
 
     if result.returncode != 0 or not os.path.isfile(converted):
-        raise VideoIngestError(
-            f"Could not convert that audio to 16 kHz mono. "
-            f"ffmpeg said: {result.stderr.strip()[:200]}"
-        )
+        print(f"[Audio] ffmpeg convert failed: {result.stderr.strip()[:300]}")
+        raise VideoIngestError("Could not convert that audio to 16 kHz mono.")
 
     print(f"[Audio] Converted {info.samplerate} Hz / {info.channels}ch -> 16 kHz mono")
     return converted

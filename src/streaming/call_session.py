@@ -22,11 +22,17 @@ question.
 import time
 import numpy as np
 
+from src.core.config import LIVE_VIDEO_FPS, SER_MAX_SECONDS
 from src.streaming.turn_detector import TurnDetector, SAMPLE_RATE
 
-# Frames kept for the face reading. At the browser's ~3fps this is ~30s of
-# video, which comfortably covers the longest permitted turn.
-MAX_VIDEO_FRAMES = 90
+# Seconds of video kept for the face reading. Comfortably covers the longest
+# permitted turn (MAX_TURN_SECONDS, 20 s) plus the 1 s capture margin.
+VIDEO_BUFFER_SECONDS = 30
+
+# Frames kept for the face reading (150 at the default 5 fps), derived from the live frame rate. It used
+# to be a fixed 90, which only meant "30 seconds" at 3 fps: raising
+# LIVE_VIDEO_FPS would have silently shortened the window.
+MAX_VIDEO_FRAMES = VIDEO_BUFFER_SECONDS * LIVE_VIDEO_FPS
 
 # Above this, a frame is refused rather than buffered. A caller sending 4K
 # stills would otherwise consume memory for no analytical benefit — MediaPipe
@@ -144,14 +150,10 @@ class CallSession:
 
 # ── Analysis, run on the shared executor ──────────────────────────────────────
 
-# Cap on how much audio the voice-emotion model sees.
-#
-# SER cost is linear in input length — measured ~250ms per second of audio, so a
-# 20-second turn spends 5.2s in SER alone. Emotion is also weighted toward how
-# someone finishes a thought rather than how they began it, so the tail is the
-# informative part. The original streaming implementation capped at 5s for the
-# same reason ("prevent CPU hang on long unbroken sentences").
-SER_MAX_SECONDS = 6.0
+# How much audio the voice-emotion model sees is SER_MAX_SECONDS in
+# src/core/config.py, shared with the upload path (imported above so existing
+# callers of call_session.SER_MAX_SECONDS keep working). The cut itself is
+# src/ser/ser_engine.clip_to_tail, the same function uploads use.
 
 
 def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -> dict:
@@ -178,6 +180,7 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
     from src.text_emotion.analysis import analyze_text_emotion
     from src.faceexpression.mediapipe_analyzer import analyze_jpeg_frames
     from src.core.model_registry import registry
+    from src.core.emotion_labels import UNAVAILABLE
 
     # ── The three independent stages ─────────────────────────────────────────
 
@@ -190,6 +193,8 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
 
     def run_stt():
         try:
+            # faster-whisper LIVE_ASR_MODEL (tiny by default): a documented
+            # speed choice, see LIVE_ASR_MODEL in src/core/config.py.
             from src.core.config import ASR_LANGUAGE, ASR_BEAM_SIZE
             model = registry.get("faster_whisper")
             segments, _ = model.transcribe(
@@ -208,22 +213,23 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
     def run_ser():
         try:
             import torch
-            from src.ser.ser_engine import SEREngine
+            from src.ser.ser_engine import SEREngine, clip_to_tail
 
             # Only the tail, so cost stays flat regardless of how long the
-            # caller talked.
-            limit = int(SER_MAX_SECONDS * SAMPLE_RATE)
-            clip = audio[-limit:] if len(audio) > limit else audio
+            # caller talked. Same cut, same length as the upload path.
+            clip = clip_to_tail(audio, SAMPLE_RATE, SER_MAX_SECONDS)
 
             engine = SEREngine()
             label, confidence = engine.predict_waveform(torch.from_numpy(clip), SAMPLE_RATE)
             # Shared builder, so this path and the upload paths cannot disagree
-            # about how confidence becomes reliability.
+            # about how a SER reading becomes a voice_state.
             return label, build_voice_state(label, confidence,
-                                            getattr(engine, "last_embedding", None))
+                                            getattr(engine, "last_embedding", None),
+                                            getattr(engine, "last_probabilities", None))
         except Exception as exc:
             print(f"[Live] SER failed: {exc}")
-            return "neutral", None
+            # A failed voice model is a missing reading, not a neutral voice.
+            return UNAVAILABLE, None
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         f_face = pool.submit(run_face)
@@ -251,6 +257,6 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
         face_state=face_state,
         raw_text=transcript,
         voice_emo_raw=ser_label,
-        face_emo_raw=face_state["emotion"] if face_state else "neutral",
+        face_emo_raw=face_state["emotion"] if face_state else UNAVAILABLE,
         session_id=session_id,
     )

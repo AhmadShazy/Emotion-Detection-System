@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/generate_contract_payloads.py",
-  "generated_at": "2026-12-14T13:28:00Z",
+  "generated_at": "2026-12-18T14:23:07Z",
   "note": "Produced by running the real fusion engine. Do not hand-edit — re-run the generator instead.",
   "scenarios": [
     {
@@ -20,8 +20,8 @@
         "text"
       ],
       "dominant_emotion": "joy",
-      "confidence": 0.63,
-      "tone": "cheerful"
+      "confidence": 0.7,
+      "tone": "excited"
     },
     {
       "name": "text_only_sadness",
@@ -31,7 +31,7 @@
       ],
       "dominant_emotion": "sad",
       "confidence": 0.5,
-      "tone": "reflective"
+      "tone": "somber"
     },
     {
       "name": "voice_and_text_agree",
@@ -41,7 +41,7 @@
         "voice"
       ],
       "dominant_emotion": "angry",
-      "confidence": 0.53,
+      "confidence": 0.6,
       "tone": "hostile"
     },
     {
@@ -77,8 +77,19 @@
         "face"
       ],
       "dominant_emotion": "sad",
-      "confidence": 0.19,
+      "confidence": 0.2,
       "tone": "reflective"
+    },
+    {
+      "name": "conflict_possible_sarcasm",
+      "description": "Positive words in an angry voice, no camera (v1.6.2). The words alone read happy; conflict_analysis names the mismatch. Detection only.",
+      "signals": [
+        "text",
+        "voice"
+      ],
+      "dominant_emotion": "angry",
+      "confidence": 0.31,
+      "tone": "hostile"
     },
     {
       "name": "low_confidence_disagreement",
@@ -88,9 +99,9 @@
         "voice",
         "face"
       ],
-      "dominant_emotion": "neutral",
-      "confidence": 0.12,
-      "tone": "conversational"
+      "dominant_emotion": "happy",
+      "confidence": 0.18,
+      "tone": "cheerful"
     },
     {
       "name": "no_speech_detected",

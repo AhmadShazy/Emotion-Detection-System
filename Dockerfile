@@ -142,6 +142,13 @@ COPY --chown=appuser:appuser src/core/console.py        ./src/core/
 # dies with ModuleNotFoundError — after pip, and after three of the five models
 # have already downloaded.
 COPY --chown=appuser:appuser src/core/speechbrain_compat.py ./src/core/
+# download_models.py also reads the ASR model sizes (UPLOAD_ASR_MODEL,
+# LIVE_ASR_MODEL) from config.py, inside download_whisper() and
+# download_faster_whisper(), so the image caches the same sizes the server
+# loads. Without this copy both steps die with "No module named
+# 'src.core.config'" and the build stops. config.py needs only os, re and
+# python-dotenv, which requirements.lock has already installed above.
+COPY --chown=appuser:appuser src/core/config.py         ./src/core/
 COPY --chown=appuser:appuser scripts/download_models.py ./scripts/
 
 USER appuser

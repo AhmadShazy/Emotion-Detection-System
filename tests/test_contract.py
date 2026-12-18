@@ -54,13 +54,14 @@ TIMESTAMP_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\
 TONE_ANALYSIS_KEYS    = {"tone", "confidence"}
 CONFLICT_KEYS         = {"detected", "type", "details"}
 
-# The four mismatches the fusion engine can name, plus "none".
+# The five mismatches the fusion engine can name, plus "none".
 CONFLICT_TYPES = {
     "none",
     "masked_anger",            # happy face, angry voice
     "suppressed_frustration",  # neutral face, angry voice
     "masked_sadness",          # happy face, sad voice
     "internal_sadness",        # sad face, neutral voice
+    "possible_sarcasm",        # positive words, angry voice (v1.6.2)
 }
 
 # The 15 emotion classes. Every payload carries all fifteen, always.
@@ -265,6 +266,7 @@ def test_conflict_examples_actually_report_their_conflict():
         "conflict_masked_anger":           "masked_anger",
         "conflict_suppressed_frustration": "suppressed_frustration",
         "conflict_internal_sadness":       "internal_sadness",
+        "conflict_possible_sarcasm":       "possible_sarcasm",
     }
     for name, conflict_type in expected.items():
         path = os.path.join(PAYLOAD_DIR, f"{name}.json")
@@ -439,27 +441,42 @@ def test_live_session_continuity():
 
 def test_voice_state_is_built_in_exactly_one_place():
     """
-    The upload paths and the live call must agree on how SER confidence becomes
-    the reliability the fusion engine weights by.
+    The upload paths and the live call must agree on how a SER reading becomes
+    the voice_state the fusion engine weights.
 
-    They each had their own copy of the formula. Identical at the time, but that
-    is precisely the shape of thing that drifts — tweak one and the same audio
-    scores differently depending on which mode it arrived through.
+    They each had their own copy of the reliability formula once. Identical at
+    the time, but that is precisely the shape of thing that drifts — tweak one
+    and the same audio scores differently depending on which mode it arrived
+    through. Both paths must go through unified_pipeline.build_voice_state.
+
+    It also guards against the old formula coming back: reliability used to be
+    confidence + 0.15, and fusion multiplied by confidence again, so voice was
+    counted at roughly confidence squared and lost to text.
     """
     import subprocess
 
-    result = subprocess.run(
-        ["git", "grep", "-n", "confidence + 0.15", "--", "src/"],
-        capture_output=True, text=True, cwd=PROJECT_ROOT,
-    )
-    hits = [ln for ln in result.stdout.splitlines() if ln.strip()]
+    def grep(pattern):
+        result = subprocess.run(
+            ["git", "grep", "-n", "--untracked", pattern, "--", "src/"],
+            capture_output=True, text=True, cwd=PROJECT_ROOT,
+        )
+        assert result.returncode in (0, 1), result.stderr.strip()
+        return [ln for ln in result.stdout.splitlines() if ln.strip()]
 
-    assert len(hits) == 1, (
-        "The SER reliability formula should exist in exactly one place "
-        f"(unified_pipeline.build_voice_state). Found {len(hits)}:\n"
-        + "\n".join(hits)
+    definitions = grep("def build_voice_state")
+    assert len(definitions) == 1 and "unified_pipeline" in definitions[0], (
+        "build_voice_state should be defined once, in unified_pipeline:\n"
+        + "\n".join(definitions)
     )
-    assert "unified_pipeline" in hits[0], f"unexpected location: {hits[0]}"
+    assert not grep("confidence + 0.15"), (
+        "Voice reliability must not be derived from confidence; fusion already "
+        "multiplies by the probabilities, so that counts confidence twice."
+    )
+    for caller in ("src/interactive_modes.py", "src/streaming/call_session.py"):
+        with open(os.path.join(PROJECT_ROOT, caller), encoding="utf-8") as handle:
+            assert "build_voice_state(" in handle.read(), (
+                f"{caller} must build its voice_state with the shared helper"
+            )
 
 
 def test_speechbrain_patches_exist_in_exactly_one_place():

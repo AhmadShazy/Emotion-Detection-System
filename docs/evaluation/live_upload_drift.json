@@ -1,0 +1,257 @@
+{
+ "face": {
+  "clips": 200,
+  "live_fps": 3,
+  "upload_fps": 5,
+  "label_agreement": 0.88,
+  "live_accuracy": 0.53,
+  "upload_accuracy": 0.57,
+  "live_median_seconds": 0.0784067839999949,
+  "upload_median_seconds": 0.1288238865000011,
+  "live_ms_per_frame": 12.101041345870184,
+  "upload_ms_per_frame": 11.807843820968461,
+  "disagreements": [
+   {
+    "id": "1034_IEO_SAD_MD",
+    "gold": [
+     "neutral"
+    ],
+    "upload": "angry",
+    "upload_frames": 11,
+    "live": "neutral",
+    "live_frames": 6
+   },
+   {
+    "id": "1068_IEO_SAD_MD",
+    "gold": [
+     "neutral"
+    ],
+    "upload": "neutral",
+    "upload_frames": 14,
+    "live": "happy",
+    "live_frames": 8
+   },
+   {
+    "id": "1060_IEO_ANG_MD",
+    "gold": [
+     "neutral"
+    ],
+    "upload": "neutral",
+    "upload_frames": 10,
+    "live": "fear",
+    "live_frames": 6
+   },
+   {
+    "id": "1003_IEO_ANG_MD",
+    "gold": [
+     "fear"
+    ],
+    "live": "fear",
+    "live_frames": 8,
+    "upload": "angry",
+    "upload_frames": 13
+   },
+   {
+    "id": "1008_IEO_ANG_MD",
+    "gold": [
+     "angry"
+    ],
+    "upload": "happy",
+    "upload_frames": 13,
+    "live": "fear",
+    "live_frames": 8
+   },
+   {
+    "id": "1050_IEO_DIS_MD",
+    "gold": [
+     "happy"
+    ],
+    "live": "fear",
+    "live_frames": 7,
+    "upload": "sad",
+    "upload_frames": 11
+   },
+   {
+    "id": "1031_IEO_DIS_MD",
+    "gold": [
+     "disgust"
+    ],
+    "upload": "disgust",
+    "upload_frames": 11,
+    "live": "neutral",
+    "live_frames": 7
+   },
+   {
+    "id": "1041_IEO_FEA_HI",
+    "gold": [
+     "angry"
+    ],
+    "upload": "neutral",
+    "upload_frames": 11,
+    "live": "angry",
+    "live_frames": 7
+   },
+   {
+    "id": "1075_IEO_SAD_HI",
+    "gold": [
+     "sad"
+    ],
+    "upload": "happy",
+    "upload_frames": 14,
+    "live": "neutral",
+    "live_frames": 9
+   },
+   {
+    "id": "1036_IEO_SAD_HI",
+    "gold": [
+     "sad"
+    ],
+    "live": "fear",
+    "live_frames": 9,
+    "upload": "sad",
+    "upload_frames": 15
+   },
+   {
+    "id": "1041_IEO_ANG_HI",
+    "gold": [
+     "angry"
+    ],
+    "upload": "angry",
+    "upload_frames": 12,
+    "live": "sad",
+    "live_frames": 7
+   },
+   {
+    "id": "1003_IEO_ANG_HI",
+    "gold": [
+     "fear"
+    ],
+    "upload": "angry",
+    "upload_frames": 13,
+    "live": "fear",
+    "live_frames": 8
+   },
+   {
+    "id": "1063_IEO_ANG_HI",
+    "gold": [
+     "angry"
+    ],
+    "live": "disgust",
+    "live_frames": 7,
+    "upload": "angry",
+    "upload_frames": 11
+   },
+   {
+    "id": "1068_IEO_ANG_HI",
+    "gold": [
+     "angry"
+    ],
+    "upload": "angry",
+    "upload_frames": 15,
+    "live": "happy",
+    "live_frames": 9
+   },
+   {
+    "id": "1049_IEO_ANG_HI",
+    "gold": [
+     "angry"
+    ],
+    "live": "happy",
+    "live_frames": 7,
+    "upload": "angry",
+    "upload_frames": 12
+   },
+   {
+    "id": "1079_IEO_ANG_HI",
+    "gold": [
+     "angry"
+    ],
+    "upload": "angry",
+    "upload_frames": 9,
+    "live": "disgust",
+    "live_frames": 5
+   },
+   {
+    "id": "1034_IEO_HAP_HI",
+    "gold": [
+     "happy"
+    ],
+    "live": "angry",
+    "live_frames": 6,
+    "upload": "happy",
+    "upload_frames": 11
+   },
+   {
+    "id": "1041_IEO_DIS_HI",
+    "gold": [
+     "disgust"
+    ],
+    "upload": "disgust",
+    "upload_frames": 14,
+    "live": "sad",
+    "live_frames": 9
+   },
+   {
+    "id": "1003_IEO_FEA_LO",
+    "gold": [
+     "neutral"
+    ],
+    "live": "fear",
+    "live_frames": 8,
+    "upload": "sad",
+    "upload_frames": 13
+   },
+   {
+    "id": "1075_IEO_FEA_LO",
+    "gold": [
+     "neutral"
+    ],
+    "upload": "neutral",
+    "upload_frames": 9,
+    "live": "angry",
+    "live_frames": 5
+   },
+   {
+    "id": "1008_IEO_SAD_LO",
+    "gold": [
+     "neutral"
+    ],
+    "live": "sad",
+    "live_frames": 9,
+    "upload": "angry",
+    "upload_frames": 15
+   },
+   {
+    "id": "1060_IEO_ANG_LO",
+    "gold": [
+     "neutral"
+    ],
+    "upload": "neutral",
+    "upload_frames": 9,
+    "live": "sad",
+    "live_frames": 6
+   },
+   {
+    "id": "1008_IEO_ANG_LO",
+    "gold": [
+     "angry"
+    ],
+    "upload": "happy",
+    "upload_frames": 12,
+    "live": "fear",
+    "live_frames": 7
+   },
+   {
+    "id": "1050_IEO_HAP_LO",
+    "gold": [
+     "happy"
+    ],
+    "upload": "fear",
+    "upload_frames": 9,
+    "live": "happy",
+    "live_frames": 6
+   }
+  ],
+  "note": "CREMA-D validation actors only, cloud Linux CPU"
+ }
+}

@@ -129,6 +129,5 @@ predictions are right 73.8% of the time.
 - **Voice only, text only, face only**: voice keeps the SpeechBrain label;
   text is unchanged; face-only uses the face head.
 - `USE_LEARNED_HEADS=false` restores the earlier rules with no code change.
-- The live call samples faces at about 3 fps, while training used 5 fps. The
-  head reads averages over the turn, so this should matter little, but it is
-  untested on labelled live footage.
+- The live call now samples faces at 5 fps, the same rate training used
+  (it was 3 fps until December 2026; see docs/LIVE_VS_UPLOAD.md).

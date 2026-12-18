@@ -1,5 +1,11 @@
 """Evaluate the installed text model and seven-class pipeline on GoEmotions.
 
+Two tasks are scored on the same RoBERTa outputs:
+  * the seven-class family decision (the locked accuracy number), and
+  * the payload label the LLM receives (guilt, anxiety, frustration, ...),
+    for the shared mapping table AND for the legacy keyword refinement that
+    v1.6 removed, so the two can be compared on identical predictions.
+
 Download test.tsv, emotions.txt and ekman_mapping.json from the official
 google-research/google-research/goemotions/data directory into a local folder.
 No training, threshold search, API calls, or LLM forwarding happens here.
@@ -32,7 +38,8 @@ def load_examples(directory, limit=0, seed=42):
     gold_mapping["neutral"] = "neutral"
     with (directory / "test.tsv").open(encoding="utf-8", newline="") as handle:
         rows = [{"id": row[2], "text": row[0],
-                 "gold": sorted({gold_mapping[names[int(i)]] for i in row[1].split(",")})}
+                 "gold": sorted({gold_mapping[names[int(i)]] for i in row[1].split(",")}),
+                 "gold_source": sorted({names[int(i)] for i in row[1].split(",")})}
                 for row in csv.reader(handle, delimiter="\t")]
     if limit:
         rows = random.Random(seed).sample(rows, min(limit, len(rows)))
@@ -62,23 +69,88 @@ def classification_metrics(gold, predicted):
     }
 
 
+def legacy_keyword_label(base, text):
+    """Frozen copy of LLMAdapter.map_emotion as it was before contract v1.6.
+
+    Kept only so the evaluation can measure the old keyword refinement and the
+    new mapping table on the same predictions. Not used by the API.
+    """
+    import re
+
+    def has(terms):
+        stems = {"annoy", "frustrat", "irritat", "stress", "regret", "panic"}
+        return any(re.search(r"\b" + re.escape(t) + (r"\w*" if t in stems else "") + r"\b", text)
+                   for t in terms)
+
+    text = text.lower()
+    if base == "sad":
+        if has(["overwhelmed", "stress", "anxious", "worried"]): return "anxiety"
+        if has(["sorry", "regret", "my fault"]): return "guilt"
+        if has(["ashamed", "embarrassed", "humiliated"]): return "shame"
+    elif base == "angry":
+        if has(["annoy", "ugh", "frustrat", "irritat"]): return "frustration"
+        if has(["gross", "ew", "disgusting"]): return "disgust"
+    elif base == "happy":
+        if has(["great", "amazing", "love", "wonderful", "fantastic"]): return "joy"
+    elif base == "neutral":
+        if has(["fine", "okay", "alright", "chill"]): return "calm"
+        if has(["hope", "wish", "care", "worried about"]): return "concerned"
+    elif base == "fear":
+        if has(["worry", "nervous", "anxious", "panic"]): return "anxiety"
+    return base
+
+
+def payload_label_metrics(rows, table_labels, legacy_labels):
+    """Payload-label agreement with human GoEmotions labels (mapped by the table).
+
+    A prediction counts as correct when it equals the payload label of any of
+    the row's gold go_emotions labels. Per-label recall is reported for the
+    labels that the old pipeline could only reach through keywords.
+    """
+    from src.core.emotion_labels import to_payload_label
+
+    gold_sets = [{to_payload_label(g) for g in row["gold_source"]} for row in rows]
+    refined = ("joy", "guilt", "shame", "anxiety", "frustration")
+
+    def summary(predicted):
+        recall = {}
+        for label in refined:
+            hits = [p == label for gold, p in zip(gold_sets, predicted) if label in gold]
+            recall[label] = {"support": len(hits),
+                             "recall": (sum(hits) / len(hits)) if hits else None}
+        return {
+            "accuracy": sum(p in gold for gold, p in zip(gold_sets, predicted)) / len(rows),
+            "refined_label_recall": recall,
+        }
+
+    return {"mapping_table": summary(table_labels),
+            "legacy_keywords": summary(legacy_labels)}
+
+
 def score_rows(rows, scores):
     from src.streaming.emotion_state_manager import EmotionStateManager
     from src.streaming.unified_pipeline import build_text_state
 
-    predictions = []
+    predictions = []      # seven-class family (the locked accuracy number)
+    table_labels = []     # payload label from the shared mapping table
+    legacy_labels = []    # payload label from the pre-v1.6 keyword rules
     with contextlib.redirect_stdout(io.StringIO()):
         for row, prediction in zip(rows, scores):
             selected = sorted((p for p in prediction if p["score"] > 0.05),
                               key=lambda p: p["score"], reverse=True)
             state = build_text_state(row["text"], selected)
             result = EmotionStateManager().fuse(state, None, None)
-            predictions.append(result["dominant_emotion"])
+            family = result["dominant_family"]
+            predictions.append(family)
+            table_labels.append(result["dominant_emotion"])
+            legacy_labels.append(legacy_keyword_label(family, row["text"])
+                                 if result["confidence"] > 0 else family)
     single = [(row["gold"][0], pred) for row, pred in zip(rows, predictions) if len(row["gold"]) == 1]
     return {
         "all_examples": len(rows),
         "top1_in_gold_set_accuracy": sum(pred in row["gold"] for row, pred in zip(rows, predictions)) / len(rows),
         "single_core_label": classification_metrics([r[0] for r in single], [r[1] for r in single]),
+        "payload_label": payload_label_metrics(rows, table_labels, legacy_labels),
     }, predictions
 
 

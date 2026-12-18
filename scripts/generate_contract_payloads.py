@@ -63,7 +63,7 @@ def face_state(emotion: str, confidence: float,
 
 # ── The scenarios ─────────────────────────────────────────────────────────────
 # Chosen to span the range the LLM team must handle: single-signal, agreeing
-# multi-signal, each of the four conflict types, disagreement with low
+# multi-signal, each conflict type, disagreement with low
 # confidence, and the silence case where there is no text at all.
 
 SCENARIOS = [
@@ -122,6 +122,13 @@ SCENARIOS = [
         "face":  face_state("Sad", 0.71, 1.0),
     },
     {
+        "name": "conflict_possible_sarcasm",
+        "why":  "Positive words in an angry voice, no camera (v1.6.2). The words alone "
+                "read happy; conflict_analysis names the mismatch. Detection only.",
+        "text": "Oh great, that is just wonderful.",
+        "voice": voice_state("Angry", 0.80, 1.0), "face": None,
+    },
+    {
         "name": "low_confidence_disagreement",
         "why":  "All three signals disagree and none is confident. The LLM should treat "
                 "a payload like this as weak evidence, not a firm read.",
@@ -166,8 +173,8 @@ def main():
             voice_state=spec["voice"],
             face_state=spec["face"],
             raw_text=spec["text"],
-            voice_emo_raw=(spec["voice"] or {}).get("emotion") or "neutral",
-            face_emo_raw=(spec["face"] or {}).get("emotion") or "neutral",
+            voice_emo_raw=(spec["voice"] or {}).get("emotion") or "unavailable",
+            face_emo_raw=(spec["face"] or {}).get("emotion") or "unavailable",
             # Each scenario gets its own session so smoothing history never
             # leaks between examples.
             session_id=session_id,

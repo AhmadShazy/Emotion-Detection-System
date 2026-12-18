@@ -1,4 +1,4 @@
-# Emotion Payload Contract — v1.5
+# Emotion Payload Contract — v1.6.2
 
 **The input module → the LLM module.**
 
@@ -18,11 +18,16 @@ Two ways, and the LLM side may use either:
 
 | Direction | How |
 |---|---|
-| **Push** | `/analyze/text` forwards to `LLM_ENDPOINT_URL` when configured; `/mock/emit/{name}` explicitly sends a frozen example. Voice, video and live turns do not automatically push. |
+| **Push** | Every mode (`/analyze/text`, `/analyze/voice`, `/analyze/video` and each live-call turn on `/ws/stream`) forwards its payload to `LLM_ENDPOINT_URL` when configured; `/mock/emit/{name}` explicitly sends a frozen example. |
 | **Pull** | The caller receives the same payload as the HTTP response body from `/analyze/*`. |
 
 Push is fire-and-forget: a slow or failing LLM endpoint never blocks or fails
-the user's request. It times out after 5 seconds and is logged, not retried.
+the user's request. Each payload is sent once as a JSON `POST` from a background
+queue. Each attempt times out after 5 seconds (`LLM_FORWARD_TIMEOUT_SECONDS`);
+network errors, `429` and `5xx` are retried twice with back-off
+(`LLM_FORWARD_RETRIES`); any other `4xx` is logged and not retried. If
+`LLM_ENDPOINT_TOKEN` is set, the request carries `Authorization: Bearer <token>`.
+The payload body is identical to the HTTP response body of the same request.
 
 ---
 
@@ -133,10 +138,35 @@ joy     calm    fear        disgust     shame
 guilt   anxiety frustration concerned
 ```
 
+Every label belongs to one of seven **families**:
+
+| Family | Labels |
+|---|---|
+| happy | happy, joy |
+| sad | sad, guilt, shame |
+| angry | angry, frustration |
+| fear | fear, anxiety |
+| surprised | surprised |
+| disgust | disgust |
+| neutral | neutral, calm, concerned |
+
+The system first picks the family with the most combined evidence, then names
+the strongest label inside it. Each model label maps to exactly one payload
+label through one fixed table (`src/core/emotion_labels.py`); for example the
+text model's `remorse` is `guilt`, `embarrassment` is `shame`, `nervousness` is
+`anxiety` and `annoyance` is `frustration`. No label is guessed from words in
+the transcript.
+
+`calm` and `concerned` stay in the vocabulary, but no current model produces
+them (before v1.6 they came only from keyword guesses such as "fine" → calm).
+Treat them like `empathetic`: valid keys that are currently always 0.0.
+
 ### `emotion_analysis.confidence` · float, 0.0–1.0
 
-Strength of evidence after blending this turn's reading with recent history
-(70% now, 30% recent). Rounded to two decimals.
+Strength of evidence for `dominant_emotion`'s family: 70% from its smoothed
+score (the same score `emotion_probabilities` reports, before the leftover
+uncertainty is spread) and 30% from how often that family won in the last five
+turns of the session. Rounded to two decimals.
 
 **Read this as a strength-of-evidence signal, not a probability.** Some
 practical guidance:
@@ -183,14 +213,26 @@ input module measures it.
 Despite the legacy field name, these are **normalized heuristic scores**, not
 calibrated probabilities that the user's emotion is correct.
 
-Current-turn evidence is weighted across available modalities. Unassigned mass
-is spread uniformly over the seven core classes. For example, a single score of
+Evidence is weighted across available modalities and then **smoothed across
+the turns of the session**: each turn's scores are blended with the session's
+earlier scores (60% this turn, 40% earlier, `EMOTION_SMOOTHING_ALPHA`), and
+`dominant_emotion` is picked from the smoothed scores. So one weak or
+ambiguous turn does not flip the label, while a new emotion that holds for two
+turns takes over. A clear new emotion (at least half of the turn's evidence,
+`EMOTION_SWITCH_SCORE`) replaces the old one at once: the smoothing restarts
+from that turn. The first turn of a session has no history and is reported
+as measured. Unassigned mass is spread uniformly over the seven families. For example, a single score of
 0.10 is not converted to 0.94 by allocating all uncertainty to the winner.
-Keyword refinements transfer the base label's score to the refined label;
-they do not duplicate it. Unsupported refinement labels receive zero.
 
-Temporal `confidence` remains separate and no longer overwrites a distribution
-entry. With positive evidence, `dominant_emotion` is a maximum-scoring label
+The winning family's whole score is reported on `dominant_emotion` (so
+`sad 0.30 + guilt 0.25` is reported as `guilt 0.55` when guilt is named, and
+the other labels of that family are 0.0). Every other family keeps its labels
+apart, so a runner-up such as `anxiety` or `frustration` can carry a score of
+its own. Labels no model produces receive zero.
+
+`dominant_emotion`, `emotion_probabilities` and `confidence` all come from the
+same smoothed scores, so they always describe the same reading. With positive
+evidence, `dominant_emotion` is a maximum-scoring label
 (rounding can produce ties). For no usable input, the system returns neutral
 with confidence zero and a near-uniform core distribution; rounding differences
 in that distribution carry no emotional meaning. Missing turns do not build
@@ -217,6 +259,18 @@ measured    conversational        neutral
 An uncalibrated heuristic score, independent of emotion confidence. No trained
 tone classifier is used. With no evidence the tone is neutral and its score is zero.
 
+A modality that is missing (text mode has no voice or face; silence or a
+failed model) counts as **unavailable**, not as a neutral reading. Without a
+voice, the tone follows the text alone: a strong angry, sad or fearful text
+reading can be `hostile`, `somber` or `panicked`, a weaker one `tense`,
+`reflective` or `nervous`. Before v1.6 a missing voice was treated as a level
+voice, so text mode could never produce the stronger tones.
+
+A weak reading (`confidence` below 0.35) never gets an intense tone: `hostile`,
+`panicked`, `somber`, `excited` and `amazed` are softened to `tense`,
+`nervous`, `reflective`, `cheerful` and `cheerful`. Payloads with a detected
+conflict are exempt, because their confidence is low by construction.
+
 ### `conflict_analysis` · object
 
 **Whether predicted face and voice labels match a recognized disagreement.**
@@ -240,10 +294,16 @@ available, it reports `detected: false` / `type: "none"` / `details: ""`.
 | `suppressed_frustration` | neutral | angry | Neutral face prediction, angry voice prediction |
 | `masked_sadness` | happy | sad | Positive face prediction, sad voice prediction |
 | `internal_sadness` | sad | neutral | Sad face prediction, neutral voice prediction |
+| `possible_sarcasm` | — | angry | Words read positive (happy family), angry voice prediction |
 | `none` | — | — | Signals agree, or only one was available |
 
-**Text-only requests can never report a conflict** — detecting one needs both a
-face and a voice.
+`possible_sarcasm` (v1.6.2) compares the **words** with the voice, so it works
+without a camera. It is checked only when none of the four face/voice patterns
+matched. Treat it as "the words and the voice disagree", for example
+"Fine, really. Great." said angrily, not as proof that the user is sarcastic.
+
+**Text-only requests can never report a conflict** — detecting one needs a
+voice plus a face or words.
 
 Inspect `conflict_analysis.detected` before interpreting the confidence table:
 disagreement can itself lower the fused score. However, a detected pattern does
@@ -255,7 +315,8 @@ a conflict. See the [accuracy review](../docs/MODEL_ACCURACY_REVIEW.md).
 ### `context.conversation_history` and `conversation_context.turns` · lists
 
 Always present and always empty lists. Conversation memory is kept by the LLM
-side; the input module only describes the current turn.
+side; the input module keeps no transcript history, only the short
+per-session emotion smoothing described under `emotion_probabilities`.
 
 ---
 
@@ -286,6 +347,7 @@ curl -X POST -H "X-API-Key: YOUR_KEY" https://HOST/mock/emit/conflict_masked_ang
 | `conflict_masked_anger` | Smiling face, angry voice |
 | `conflict_suppressed_frustration` | Flat face, angry voice |
 | `conflict_internal_sadness` | Sad face, level voice |
+| `conflict_possible_sarcasm` | Positive words, angry voice, no camera (v1.6.2) |
 | `low_confidence_disagreement` | Signals disagree, nothing confident |
 | `no_speech_detected` | **Empty transcript** — handle this |
 
@@ -319,6 +381,67 @@ Nothing is ever `null`. Every key is always present.
 ---
 
 ## Changelog
+
+### v1.6.2 — one new `conflict_analysis.type` value: `possible_sarcasm`
+
+**No key, type or nesting changed.** `conflict_analysis.type` can now also be
+`possible_sarcasm`: the words read positive but the voice reads angry. Before,
+conflicts were only face-vs-voice, so "fine, really" said angrily with no
+camera reported nothing. It is detection only: the emotion scores, the label and
+the confidence are the same as without it. LLM-side code that checks `type`
+against a fixed list must accept this value. Details and measurements:
+[docs/VOICE_CLASSES.md](../docs/VOICE_CLASSES.md).
+
+Also in this release, switched off by default: `VOICE_CLASSES=graft` gives the
+voice-only reading fear and disgust (keys that already exist). It is off because
+it failed the acceptance rule on the second held-out check (happy F1 fell).
+
+
+### v1.6.1 — the label is smoothed across turns, not only the confidence
+
+**No key, type, nesting or allowed value changed; every guarantee above still
+holds.** Only how the values are computed within a session moved:
+
+- `emotion_probabilities` are smoothed across the turns of a session (60% this
+  turn, 40% earlier) instead of describing the current turn alone.
+- `dominant_emotion` is picked from those smoothed scores. Before, it was the
+  plain winner of the current turn, so it could flip on every turn even while
+  `confidence` was smoothed. One weak turn no longer flips it; a new emotion
+  that holds for two turns takes over; a clear new emotion (at least half of
+  the turn's evidence) takes over at once.
+- `confidence` is built from the same smoothed score, so the label, the
+  probabilities and the confidence no longer sit on different bases.
+- The first turn of every session is exactly as before, so the measured
+  single-turn accuracy is unchanged. A reading repeated four times still
+  climbs 0.63 → 0.69 → 0.75 → 0.81.
+- The weights are settings (`EMOTION_SMOOTHING_ALPHA` 0.6,
+  `EMOTION_SWITCH_SCORE` 0.5, `CONFIDENCE_CURRENT_WEIGHT` 0.7); setting
+  `EMOTION_SMOOTHING_ALPHA=1.0` restores the old per-turn label.
+
+### v1.6 — one label space, missing modalities are "unavailable"
+
+**No key changed name, type or presence, and every guarantee above still
+holds.** The vocabularies of `dominant_emotion`, `emotion_probabilities` and
+`tone` are unchanged. Only which values appear, and when, moves:
+
+- `dominant_emotion` comes from one fixed mapping table instead of keyword
+  guesses. Text that the model reads as remorse is `guilt` whether or not it
+  says "sorry"; nervousness is `anxiety`, annoyance `frustration`,
+  embarrassment `shame`, joy/excitement/amusement/love `joy`. A plain sadness
+  reading stays `sad` even when the text says "sorry".
+- The family decision (which of the seven families wins) and `confidence` are
+  unchanged, so the measured seven-class accuracy is unchanged.
+- `calm` and `concerned` are no longer produced; they only ever came from
+  keywords ("fine", "hope"). They stay as keys at 0.0.
+- `emotion_probabilities`: families other than the winner now keep their
+  specific labels (for example `anxiety 0.2` instead of being folded into
+  `fear`).
+- `tone`: a missing voice no longer counts as a neutral voice, so text mode can
+  produce `hostile`, `somber`, `panicked` and `excited`. Confusion or curiosity
+  (`surprised`) now reads `conversational` instead of `cheerful`, and positive
+  words in an angry voice read `tense` instead of `excited`.
+- `tone`: a weak reading (`confidence` below 0.35, no conflict) gets the mild
+  tone instead of an intense one.
 
 ### v1.5 — matches the shape the LLM side parses
 

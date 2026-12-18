@@ -8,15 +8,6 @@ Model is owned by ModelRegistry — never loaded here directly.
 from src.core.model_registry import registry
 
 
-def load_emotion_model():
-    """
-    Kept for backward compatibility with any code that calls it.
-    Actual loading is done by registry.load_all() at startup.
-    This is now a no-op.
-    """
-    pass
-
-
 def analyze_text_emotion(text: str, threshold: float = 0.1) -> list:
     """
     Analyzes emotion of given text using RoBERTa go_emotions model.
