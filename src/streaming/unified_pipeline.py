@@ -11,13 +11,14 @@ Sessions are kept for:
 """
 
 import json
+import re
 import uuid
 import datetime
 import threading
 import time
 
 from src.core import config
-from src.core.config import LOG_PAYLOADS, PAYLOAD_UTC_OFFSET_MINUTES
+from src.core.config import LOG_PAYLOADS, PAYLOAD_UTC_OFFSET_MINUTES, MAX_SESSIONS
 from src.core.emotion_labels import UNAVAILABLE, NO_READING, is_available
 from src.streaming.emotion_state_manager import EmotionStateManager
 from src.streaming.llm_adapter import LLMAdapter
@@ -25,6 +26,31 @@ from src.streaming import llm_forwarder
 
 # ── Session configuration ─────────────────────────────────────────────────────
 SESSION_TIMEOUT_MINUTES = 30
+
+# Allowed shape of a caller-chosen session id: 1-128 characters of letters,
+# digits, "-" and "_". Server-made ids (sess- + 8 hex) always match.
+_SESSION_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,128}")
+
+
+class InvalidSessionId(ValueError):
+    """The caller sent a session_id that is not a safe, short identifier."""
+
+
+def validate_session_id(session_id: str | None) -> None:
+    """
+    Raises InvalidSessionId when a caller-supplied id has the wrong shape.
+
+    None is fine (the server makes a new id). Anything else must match
+    _SESSION_ID_PATTERN, so ids cannot be huge, contain spaces, slashes,
+    control characters or markup, and cannot be used to flood logs.
+    """
+    if session_id is None:
+        return
+    if not isinstance(session_id, str) or not _SESSION_ID_PATTERN.fullmatch(session_id):
+        raise InvalidSessionId(
+            "session_id must be 1-128 characters: letters, digits, '-' or '_'."
+        )
+
 
 # ── Session store ─────────────────────────────────────────────────────────────
 _sessions: dict   = {}
@@ -56,10 +82,27 @@ class _Session:
 
 # ── Session manager helpers ───────────────────────────────────────────────────
 
+def _evict_idlest_locked() -> None:
+    """
+    Drops the session idle the longest. Caller must hold _sessions_lock.
+
+    Runs only when MAX_SESSIONS is reached, so memory stays bounded however
+    many ids callers invent. The dropped caller simply starts fresh next turn,
+    exactly as after the 30-minute expiry.
+    """
+    idlest = min(_sessions.values(), key=lambda s: s.last_active)
+    del _sessions[idlest.session_id]
+    print(f"[Session] Limit of {MAX_SESSIONS} reached, "
+          f"dropped idlest session: {idlest.session_id}")
+
+
 def get_or_create_session(session_id: str | None = None) -> _Session:
+    validate_session_id(session_id)
     with _sessions_lock:
         if session_id is None or session_id not in _sessions:
             new_id  = session_id or f"sess-{uuid.uuid4().hex[:8]}"
+            while len(_sessions) >= max(1, MAX_SESSIONS):
+                _evict_idlest_locked()
             session = _Session(new_id)
             _sessions[new_id] = session
             return session

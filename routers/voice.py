@@ -29,7 +29,7 @@ from src.interactive_modes import (
 from src.video.ingest import ensure_16k_mono, VideoIngestError
 from src.core.emotion_labels import UNAVAILABLE, NO_READING
 from src.streaming.unified_pipeline import process_and_print_unified_json
-from routers.errors import server_error
+from routers.errors import server_error, check_session_id
 
 router = APIRouter()
 
@@ -50,6 +50,8 @@ async def analyze_voice(
     session_id: Optional[str] = Form(default=None),
     request_id: Optional[str] = Form(default=None, max_length=128),
 ):
+    check_session_id(session_id)
+
     content_type = (file.content_type or "").lower()
     filename     = (file.filename    or "").lower()
 

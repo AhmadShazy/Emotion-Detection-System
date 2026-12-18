@@ -158,6 +158,8 @@ def test_text_crash_hides_exception_text(monkeypatch):
         raise RuntimeError(f"secret detail {SECRET}")
 
     monkeypatch.setattr(text_router, "process_text_emotion", boom)
+    # The text model counts as loaded, so the route reaches the crash.
+    monkeypatch.setattr(text_router.registry, "is_available", lambda name: True)
     app = FastAPI()
     app.include_router(text_router.router, prefix="/analyze")
     client = TestClient(app)

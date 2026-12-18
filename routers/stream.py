@@ -64,6 +64,7 @@ _executor: concurrent.futures.ThreadPoolExecutor | None = None
 # CPU, so the honest capacity here is small — telling someone the server is
 # busy beats accepting them and delivering minute-long latency.
 from src.core.config import MAX_ACTIVE_CALLS, LIVE_VIDEO_FPS
+from src.streaming.unified_pipeline import InvalidSessionId, validate_session_id
 _active_calls = 0
 _active_lock = asyncio.Lock()
 
@@ -84,6 +85,20 @@ async def live_stream(
     session_id: Optional[str] = Query(default=None),
 ):
     global _active_calls
+
+    # A malformed session_id is refused before a call slot is taken
+    # (flaw #14). Same rule as the upload routes.
+    try:
+        validate_session_id(session_id)
+    except InvalidSessionId as exc:
+        await websocket.accept()
+        await websocket.send_json({
+            "type":    "error",
+            "code":    "INVALID_SESSION_ID",
+            "message": str(exc),
+        })
+        await websocket.close(code=1008)
+        return
 
     async with _active_lock:
         at_capacity = _active_calls >= MAX_ACTIVE_CALLS

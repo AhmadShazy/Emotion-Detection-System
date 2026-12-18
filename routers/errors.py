@@ -25,6 +25,38 @@ import uuid
 
 from fastapi import HTTPException
 
+from src.streaming.unified_pipeline import InvalidSessionId, validate_session_id
+
+
+def check_session_id(session_id) -> None:
+    """
+    Raises a 400 when a caller-supplied session_id has the wrong shape
+    (flaw #14). Called at the very start of each upload route, before any
+    file is written or model is run.
+    """
+    try:
+        validate_session_id(session_id)
+    except InvalidSessionId as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def text_model_unavailable() -> HTTPException:
+    """
+    A 503 for text mode when the RoBERTa model is not loaded (flaw #15).
+
+    Before, text mode answered 200 with a neutral 0.0 reading in this case,
+    which looked like a real "neutral" result and was forwarded to the LLM
+    side. Text mode has no other modality to fall back on, so the honest
+    answer is "service unavailable" and no payload is built or forwarded.
+    """
+    return HTTPException(
+        status_code=503,
+        detail=(
+            "The text emotion model is not loaded on the server, so this text "
+            "could not be analysed. Please try again later."
+        ),
+    )
+
 
 def server_error(mode: str, exc: BaseException) -> HTTPException:
     """
