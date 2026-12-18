@@ -27,7 +27,7 @@ from src.interactive_modes import (
     process_voice_pipeline, _check_audio_has_speech, _is_hallucination,
 )
 from src.video.ingest import ensure_16k_mono, VideoIngestError
-from src.core.emotion_labels import UNAVAILABLE
+from src.core.emotion_labels import UNAVAILABLE, NO_READING
 from src.streaming.unified_pipeline import process_and_print_unified_json
 from routers.errors import server_error
 
@@ -118,11 +118,12 @@ async def analyze_voice(
 
         def _run():
             text_state, voice_state, stt_result, ser_result = (
-                process_voice_pipeline(wav_path)
+                # The silence check above already ran on this file.
+                process_voice_pipeline(wav_path, speech_checked=True)
             )
             effective_text = (
                 stt_result
-                if stt_result and stt_result != "N/A"
+                if stt_result and stt_result != NO_READING
                    and not _is_hallucination(stt_result)
                 else ""
             )
@@ -131,7 +132,7 @@ async def analyze_voice(
                 voice_state=voice_state,
                 face_state=None,
                 raw_text=effective_text,
-                voice_emo_raw=ser_result if ser_result != "N/A" else UNAVAILABLE,
+                voice_emo_raw=ser_result if ser_result != NO_READING else UNAVAILABLE,
                 face_emo_raw=UNAVAILABLE,
                 session_id=session_id,
                 request_id=request_id,

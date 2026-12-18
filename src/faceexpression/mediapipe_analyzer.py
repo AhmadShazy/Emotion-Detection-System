@@ -273,19 +273,6 @@ def lease_landmarker(timeout: float = 30.0):
         pool.put(landmarker)
 
 
-def _get_landmarker():
-    """
-    Back-compat shim for callers that just want an instance without leasing.
-
-    Prefer lease_landmarker(). This exists because tests and the Phase 3 batch
-    path referenced it directly.
-    """
-    pool = _get_pool()
-    landmarker = pool.get()
-    pool.put(landmarker)
-    return landmarker
-
-
 def _scores(blendshapes) -> dict:
     return {c.category_name: c.score for c in blendshapes}
 
@@ -325,33 +312,32 @@ def classify_frame(scores: dict) -> str:
     return "Neutral"
 
 
-def analyze_frames(frame_paths: list) -> tuple:
+def _read_frames(frames: list, decode, what: str) -> tuple:
     """
-    Reads every sampled frame and aggregates one face_state.
+    The per-frame loop shared by the upload path and the live path.
 
-    Returns (timeline_str, face_state | None). face_state is None when no face
-    was found in any frame — a legitimate outcome for a video shot in the dark
-    or pointed at a ceiling, and the fusion engine already handles a missing
-    face modality.
+    frames is any list (file paths or JPEG bytes); decode turns one item into
+    an RGB numpy array, or None to skip it. Everything after decoding (face
+    detection, blendshape scores, rule label per frame) is identical for both
+    paths, so it lives here once instead of in two near-copies (flaw #17).
+
+    Returns (emotions, blendshape_frames, frames_with_face).
     """
     import mediapipe as mp
-    import numpy as np
-    from PIL import Image
 
     emotions = []
     blendshape_frames = []
     frames_with_face = 0
 
-    # One lease for the whole batch. This is a single upload being processed as
-    # a unit, so holding an instance for its duration is right — and the pool
-    # means other callers still have their own instances to work with.
+    # One lease for the whole batch. A batch is processed as a unit, so holding
+    # an instance for its duration is right, and the pool means other callers
+    # still have their own instances to work with.
     with lease_landmarker() as landmarker:
-        for path in frame_paths:
+        for frame in frames:
             try:
-                # Load fully and close immediately. PIL keeps a lazy file handle
-                # otherwise, which blocks the cleanup rmtree on Windows.
-                with Image.open(path) as img:
-                    rgb = np.asarray(img.convert("RGB"))
+                rgb = decode(frame)
+                if rgb is None:
+                    continue
 
                 image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
                 result = landmarker.detect(image)
@@ -365,7 +351,47 @@ def analyze_frames(frame_paths: list) -> tuple:
                 emotions.append(classify_frame(scores))
 
             except Exception as exc:
-                print(f"[MediaPipe] Frame {os.path.basename(path)} failed: {exc}")
+                print(f"[MediaPipe] {what} failed: {exc}")
+
+    return emotions, blendshape_frames, frames_with_face
+
+
+def _decode_file(path: str):
+    """Reads one frame file as RGB (upload path, files written by ffmpeg)."""
+    import numpy as np
+    from PIL import Image
+
+    # Load fully and close immediately. PIL keeps a lazy file handle
+    # otherwise, which blocks the cleanup rmtree on Windows.
+    with Image.open(path) as img:
+        return np.asarray(img.convert("RGB"))
+
+
+def _decode_jpeg(raw: bytes):
+    """Decodes one in-memory JPEG as RGB (live path), or None if unreadable."""
+    import cv2
+    import numpy as np
+
+    buf = np.frombuffer(raw, dtype=np.uint8)
+    bgr = cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    if bgr is None:
+        return None
+    # OpenCV decodes BGR; MediaPipe expects SRGB.
+    return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+
+
+def analyze_frames(frame_paths: list) -> tuple:
+    """
+    Reads every sampled frame and aggregates one face_state.
+
+    Returns (timeline_str, face_state | None). face_state is None when no face
+    was found in any frame — a legitimate outcome for a video shot in the dark
+    or pointed at a ceiling, and the fusion engine already handles a missing
+    face modality.
+    """
+    emotions, blendshape_frames, frames_with_face = _read_frames(
+        frame_paths, _decode_file, "Frame",
+    )
 
     if not emotions:
         return ("No face detected in any frame.", None)
@@ -474,38 +500,9 @@ def analyze_jpeg_frames(jpeg_frames: list) -> dict | None:
     if not jpeg_frames:
         return None
 
-    import cv2
-    import numpy as np
-    import mediapipe as mp
-
-    emotions = []
-    blendshape_frames = []
-    frames_with_face = 0
-
-    with lease_landmarker() as landmarker:
-        for raw in jpeg_frames:
-            try:
-                buf = np.frombuffer(raw, dtype=np.uint8)
-                bgr = cv2.imdecode(buf, cv2.IMREAD_COLOR)
-                if bgr is None:
-                    continue
-
-                # OpenCV decodes BGR; MediaPipe expects SRGB.
-                rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-                result = landmarker.detect(
-                    mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-                )
-
-                if not result.face_blendshapes:
-                    continue
-
-                frames_with_face += 1
-                scores = _scores(result.face_blendshapes[0])
-                blendshape_frames.append(scores)
-                emotions.append(classify_frame(scores))
-
-            except Exception as exc:
-                print(f"[MediaPipe] Live frame failed: {exc}")
+    emotions, blendshape_frames, frames_with_face = _read_frames(
+        jpeg_frames, _decode_jpeg, "Live frame",
+    )
 
     if not emotions:
         return None

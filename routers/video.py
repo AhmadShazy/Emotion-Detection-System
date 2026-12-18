@@ -32,7 +32,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 
 from schemas.emotion import UnifiedEmotionResponse
 from src.interactive_modes import process_voice_pipeline, _is_hallucination
-from src.core.emotion_labels import UNAVAILABLE
+from src.core.emotion_labels import UNAVAILABLE, NO_READING
 from src.streaming.unified_pipeline import process_and_print_unified_json
 from src.video.ingest import extract, cleanup, VideoIngestError, MAX_VIDEO_SECONDS
 from routers.errors import server_error
@@ -165,7 +165,7 @@ async def analyze_video(
 
             def _run_audio():
                 if not media["has_audio"]:
-                    return None, None, "N/A", "N/A"
+                    return None, None, NO_READING, NO_READING
                 return process_voice_pipeline(media["audio_path"])
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
@@ -176,7 +176,7 @@ async def analyze_video(
 
             effective_text = (
                 stt_result
-                if stt_result and stt_result != "N/A"
+                if stt_result and stt_result != NO_READING
                    and not _is_hallucination(stt_result)
                 else ""
             )
@@ -190,7 +190,7 @@ async def analyze_video(
                 voice_state=voice_state,
                 face_state=face_state,
                 raw_text=effective_text,
-                voice_emo_raw=ser_result if ser_result != "N/A" else UNAVAILABLE,
+                voice_emo_raw=ser_result if ser_result != NO_READING else UNAVAILABLE,
                 face_emo_raw=face_state["emotion"] if face_state else UNAVAILABLE,
                 session_id=session_id,
                 request_id=request_id,
