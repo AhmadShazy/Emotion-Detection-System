@@ -302,6 +302,10 @@ CONFIDENCE_CURRENT_WEIGHT: float = _env_fraction("CONFIDENCE_CURRENT_WEIGHT", 0.
 #
 # Base weight of each modality. Hand-set in the original design: voice a little
 # ahead of face and text because tone of voice is the hardest signal to fake.
+# Checked 2026-12-18 on CREMA-D validation actors (docs/FUSION_TUNING.md):
+# face 0.5 gained only +0.87 accuracy points, under the 1-point bar set before
+# the run, so the defaults stay. Text weight cannot be judged on CREMA-D (its
+# sentences carry no emotion by design).
 FUSION_WEIGHT_VOICE: float = _env_weight("FUSION_WEIGHT_VOICE", 0.4)
 FUSION_WEIGHT_FACE: float = _env_weight("FUSION_WEIGHT_FACE", 0.3)
 FUSION_WEIGHT_TEXT: float = _env_weight("FUSION_WEIGHT_TEXT", 0.3)

@@ -90,7 +90,12 @@ def text_scores(sentences, cache_path: Path) -> dict:
     cached = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     missing = [s for s in sentences if s not in cached]
     if missing:
+        from src.core.model_registry import registry
         from src.text_emotion.analysis import analyze_text_emotion
+        # The server loads models at startup; a script has to ask. Only
+        # RoBERTa is needed here, so the other models are not loaded.
+        if not registry.is_available("roberta"):
+            registry._load_roberta()
         for sentence in missing:
             with _quiet():
                 result = analyze_text_emotion(sentence, threshold=0.05)
