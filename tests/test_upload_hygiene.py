@@ -203,3 +203,32 @@ def test_voice_route_runs_the_silence_check_once(voice_client, monkeypatch):
     assert response.status_code == 200, response.text
     assert len(calls) == 1
     assert flags == [True]
+
+
+def test_uploads_use_the_upload_beam_size(tmp_path, monkeypatch):
+    """
+    Flaw #16: uploads decode with UPLOAD_ASR_BEAM_SIZE (default 1), separate
+    from the live call's ASR_BEAM_SIZE.
+    """
+    from types import SimpleNamespace
+    import src.interactive_modes as modes
+    from src.core import config
+    from src.core.model_registry import registry
+
+    wav = tmp_path / "clip.wav"
+    wav.write_bytes(_wav_bytes(16000, 1))
+
+    calls = []
+
+    def transcribe(path, **kwargs):
+        calls.append(kwargs)
+        return {"text": "hello there"}
+
+    monkeypatch.setattr(registry, "get", lambda name: SimpleNamespace(transcribe=transcribe))
+    monkeypatch.setattr(modes, "SEREngine", lambda: SimpleNamespace(
+        predict_emotion=lambda path: ("neu", 0.5)))
+    monkeypatch.setattr(modes, "analyze_text_emotion", lambda *a, **k: [])
+
+    modes.process_voice_pipeline(str(wav), speech_checked=True)
+    assert calls and calls[0]["beam_size"] == config.UPLOAD_ASR_BEAM_SIZE
+    assert config.UPLOAD_ASR_BEAM_SIZE == 1

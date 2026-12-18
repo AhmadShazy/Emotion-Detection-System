@@ -54,6 +54,8 @@ comes from SpeechBrain directly. `USE_LEARNED_HEADS=false` restores the earlier
 face rules and rule-based fusion. See the [final test results](docs/FINAL_TEST_RESULTS.md).
 The application targets English. Speech recognition uses explicit English and
 beam search (`ASR_BEAM_SIZE=5`, configurable); live decoding also uses VAD.
+Uploads decode greedily (`UPLOAD_ASR_BEAM_SIZE=1`), measured 26% faster for
++0.6 points word error, see `docs/UPLOAD_SPEED.md`.
 
 The September accuracy review corrected text label mapping, speech preprocessing,
 face rules and fusion confidence handling. On all 5,427 official GoEmotions test
