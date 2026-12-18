@@ -1,0 +1,7246 @@
+{
+  "purpose": "Check the fusion settings (flaw #11) on held-out CREMA-D actors",
+  "root": "C:\\Users\\ahmad\\Desktop\\Emotion-Detection-System\\data\\colab_crema_full",
+  "splits_used": [
+    "validation",
+    "fusion_train"
+  ],
+  "test_split_loaded": false,
+  "selection_rule": {
+    "chosen_on": "validation",
+    "checked_on": "fusion_train",
+    "min_accuracy_gain": 0.01,
+    "macro_f1": "must not fall",
+    "bootstrap": "accuracy gain 95% interval above 0 (2,000 actor resamples)"
+  },
+  "text_only_label_per_sentence": {
+    "Don't forget a jacket": "neutral",
+    "I think I have a doctor's appointment": "neutral",
+    "I think I've seen this before": "surprised",
+    "I wonder what this is about": "surprised",
+    "I would like a new alarm clock": "happy",
+    "I'm on my way to the meeting": "neutral",
+    "It's eleven o'clock": "neutral",
+    "Maybe tomorrow it will be cold": "neutral",
+    "That is exactly what happened": "neutral",
+    "The airplane is almost full": "neutral",
+    "The surface is slick": "neutral",
+    "We'll stop in a couple of minutes": "neutral"
+  },
+  "roberta_results": {
+    "Don't forget a jacket": [
+      {
+        "label": "neutral",
+        "score": 0.9020960330963135
+      },
+      {
+        "label": "caring",
+        "score": 0.07354654371738434
+      }
+    ],
+    "I think I have a doctor's appointment": [
+      {
+        "label": "neutral",
+        "score": 0.895133376121521
+      }
+    ],
+    "I think I've seen this before": [
+      {
+        "label": "realization",
+        "score": 0.3359767198562622
+      },
+      {
+        "label": "approval",
+        "score": 0.27187037467956543
+      },
+      {
+        "label": "neutral",
+        "score": 0.22858329117298126
+      },
+      {
+        "label": "confusion",
+        "score": 0.1900116503238678
+      }
+    ],
+    "I wonder what this is about": [
+      {
+        "label": "surprise",
+        "score": 0.7292957901954651
+      },
+      {
+        "label": "curiosity",
+        "score": 0.19414740800857544
+      },
+      {
+        "label": "excitement",
+        "score": 0.06968578696250916
+      },
+      {
+        "label": "neutral",
+        "score": 0.05990779772400856
+      }
+    ],
+    "I would like a new alarm clock": [
+      {
+        "label": "desire",
+        "score": 0.7883367538452148
+      },
+      {
+        "label": "neutral",
+        "score": 0.07996121048927307
+      }
+    ],
+    "I'm on my way to the meeting": [
+      {
+        "label": "neutral",
+        "score": 0.9609693288803101
+      }
+    ],
+    "It's eleven o'clock": [
+      {
+        "label": "neutral",
+        "score": 0.8269369602203369
+      }
+    ],
+    "Maybe tomorrow it will be cold": [
+      {
+        "label": "neutral",
+        "score": 0.5912681221961975
+      },
+      {
+        "label": "optimism",
+        "score": 0.417048841714859
+      }
+    ],
+    "That is exactly what happened": [
+      {
+        "label": "neutral",
+        "score": 0.4411213994026184
+      },
+      {
+        "label": "approval",
+        "score": 0.233572319149971
+      },
+      {
+        "label": "realization",
+        "score": 0.17626504600048065
+      },
+      {
+        "label": "surprise",
+        "score": 0.05259062722325325
+      }
+    ],
+    "The airplane is almost full": [
+      {
+        "label": "neutral",
+        "score": 0.9137224555015564
+      }
+    ],
+    "The surface is slick": [
+      {
+        "label": "neutral",
+        "score": 0.9688124656677246
+      }
+    ],
+    "We'll stop in a couple of minutes": [
+      {
+        "label": "neutral",
+        "score": 0.9268273711204529
+      }
+    ]
+  },
+  "paths": {
+    "served": {
+      "path": "served",
+      "grid": {
+        "voice": [
+          0.4
+        ],
+        "face": [
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5
+        ],
+        "text": [
+          0.0,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.3,
+          0.4,
+          0.6,
+          0.8
+        ],
+        "trusted": [
+          1.5
+        ],
+        "doubted": [
+          0.5
+        ]
+      },
+      "settings_tried": 45,
+      "default": {
+        "setting": {
+          "voice": 0.4,
+          "face": 0.3,
+          "text": 0.3,
+          "trusted": 1.5,
+          "doubted": 0.5
+        },
+        "validation": {
+          "accuracy": 0.6020942408376964,
+          "macro_f1": 0.5367195705380791,
+          "recall": {
+            "angry": 0.7102272727272727,
+            "disgust": 0.44370860927152317,
+            "fear": 0.25,
+            "happy": 0.850828729281768,
+            "neutral": 0.7857142857142857,
+            "sad": 0.1509433962264151
+          }
+        },
+        "fusion_train": {
+          "accuracy": 0.6835306781485468,
+          "macro_f1": 0.6566354301725339,
+          "recall": {
+            "angry": 0.7819548872180451,
+            "disgust": 0.539568345323741,
+            "fear": 0.384180790960452,
+            "happy": 0.8711656441717791,
+            "neutral": 0.8615384615384616,
+            "sad": 0.38596491228070173
+          }
+        }
+      },
+      "best_on_validation": {
+        "setting": {
+          "voice": 0.4,
+          "face": 0.5,
+          "text": 0.3,
+          "trusted": 1.5,
+          "doubted": 0.5
+        },
+        "validation": {
+          "accuracy": 0.6108202443280978,
+          "macro_f1": 0.5519229576189604,
+          "recall": {
+            "angry": 0.7386363636363636,
+            "disgust": 0.48344370860927155,
+            "fear": 0.27380952380952384,
+            "happy": 0.861878453038674,
+            "neutral": 0.7554945054945055,
+            "sad": 0.18867924528301888
+          }
+        },
+        "fusion_train": {
+          "accuracy": 0.697524219590958,
+          "macro_f1": 0.6694100884920248,
+          "recall": {
+            "angry": 0.7894736842105263,
+            "disgust": 0.5611510791366906,
+            "fear": 0.423728813559322,
+            "happy": 0.8834355828220859,
+            "neutral": 0.8461538461538461,
+            "sad": 0.45614035087719296
+          }
+        }
+      },
+      "validation_bootstrap_best_minus_default": {
+        "macro_f1": {
+          "mean": 0.015389176731276244,
+          "ci95": [
+            0.005858752947208859,
+            0.02521697700134182
+          ]
+        },
+        "accuracy": {
+          "mean": 0.008696380544199975,
+          "ci95": [
+            0.00087565674255696,
+            0.01671137819208909
+          ]
+        },
+        "sad_recall": {
+          "mean": 0.038176705841260504,
+          "ci95": [
+            0.010986024844720487,
+            0.07142857142857142
+          ]
+        }
+      },
+      "recommend_change": false,
+      "why_not": [
+        "validation accuracy gain +0.0087 is under 0.01"
+      ],
+      "all_settings": [
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5898778359511344,
+          "macro_f1": 0.5574486813966087
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.05,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5951134380453752,
+          "macro_f1": 0.5576766829013344
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6047120418848168,
+          "macro_f1": 0.5579439319298226
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.15,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6038394415357766,
+          "macro_f1": 0.5479526425017242
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6073298429319371,
+          "macro_f1": 0.5445549753576583
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5663176265270506,
+          "macro_f1": 0.4970500305906789
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.4,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.518324607329843,
+          "macro_f1": 0.42489824747272825
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3228621291448517,
+          "macro_f1": 0.1865377060188752
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.8,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3045375218150087,
+          "macro_f1": 0.1479344271799228
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5898778359511344,
+          "macro_f1": 0.5574486813966087
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.05,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5968586387434555,
+          "macro_f1": 0.5599549276740531
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6012216404886562,
+          "macro_f1": 0.558413747300515
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.15,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6047120418848168,
+          "macro_f1": 0.5514850740177261
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6099476439790575,
+          "macro_f1": 0.5509539199172877
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5863874345549738,
+          "macro_f1": 0.5206952856485709
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.4,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5541012216404887,
+          "macro_f1": 0.4722166743954297
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.387434554973822,
+          "macro_f1": 0.2678069479659773
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.8,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.31762652705061084,
+          "macro_f1": 0.1726900149598374
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5898778359511344,
+          "macro_f1": 0.5574486813966087
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.05,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5959860383944153,
+          "macro_f1": 0.5595544659864112
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6012216404886562,
+          "macro_f1": 0.5596101648885423
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.15,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6038394415357766,
+          "macro_f1": 0.5554590066944396
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6020942408376964,
+          "macro_f1": 0.5466993456534085
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6020942408376964,
+          "macro_f1": 0.5367195705380791
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.4,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5680628272251309,
+          "macro_f1": 0.49910123590673505
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.48342059336823734,
+          "macro_f1": 0.3734381520912277
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.8,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3237347294938918,
+          "macro_f1": 0.18669622893396995
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5898778359511344,
+          "macro_f1": 0.5574486813966087
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.05,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5977312390924956,
+          "macro_f1": 0.561321922799194
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5986038394415357,
+          "macro_f1": 0.5594909925938568
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.15,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6029668411867365,
+          "macro_f1": 0.5568159596188026
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6047120418848168,
+          "macro_f1": 0.551945422632109
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6055846422338569,
+          "macro_f1": 0.5434279890856354
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.4,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5828970331588132,
+          "macro_f1": 0.518173283894075
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5270506108202443,
+          "macro_f1": 0.43713921921751314
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.8,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.38394415357766143,
+          "macro_f1": 0.2608386182342167
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5898778359511344,
+          "macro_f1": 0.5574486813966087
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.05,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5968586387434555,
+          "macro_f1": 0.5607931389741353
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5968586387434555,
+          "macro_f1": 0.558142957481127
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.15,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6029668411867365,
+          "macro_f1": 0.5595078049426804
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6047120418848168,
+          "macro_f1": 0.5543439065729207
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6108202443280978,
+          "macro_f1": 0.5519229576189604
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.4,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.6020942408376964,
+          "macro_f1": 0.5377441342714707
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.5488656195462478,
+          "macro_f1": 0.46511097415354974
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.8,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.44502617801047123,
+          "macro_f1": 0.33538668781747055
+        }
+      ]
+    },
+    "rules": {
+      "path": "rules",
+      "grid": {
+        "voice": [
+          0.4
+        ],
+        "face": [
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6
+        ],
+        "text": [
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.45,
+          0.6
+        ],
+        "trusted": [
+          1.0,
+          1.25,
+          1.5,
+          2.0
+        ],
+        "doubted": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ]
+      },
+      "settings_tried": 576,
+      "default": {
+        "setting": {
+          "voice": 0.4,
+          "face": 0.3,
+          "text": 0.3,
+          "trusted": 1.5,
+          "doubted": 0.5
+        },
+        "validation": {
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.23339578216101653,
+          "recall": {
+            "angry": 0.8579545454545454,
+            "disgust": 0.0,
+            "fear": 0.0,
+            "happy": 0.07734806629834254,
+            "neutral": 0.8461538461538461,
+            "sad": 0.08490566037735849
+          }
+        },
+        "fusion_train": {
+          "accuracy": 0.39720129171151775,
+          "macro_f1": 0.22635911242859474,
+          "recall": {
+            "angry": 0.8270676691729323,
+            "disgust": 0.0,
+            "fear": 0.0,
+            "happy": 0.06134969325153374,
+            "neutral": 0.9384615384615385,
+            "sad": 0.08771929824561403
+          }
+        }
+      },
+      "best_on_validation": {
+        "setting": {
+          "voice": 0.4,
+          "face": 0.4,
+          "text": 0.45,
+          "trusted": 1.5,
+          "doubted": 0.25
+        },
+        "validation": {
+          "accuracy": 0.4336823734729494,
+          "macro_f1": 0.23592904220024868,
+          "recall": {
+            "angry": 0.8579545454545454,
+            "disgust": 0.0,
+            "fear": 0.0,
+            "happy": 0.07734806629834254,
+            "neutral": 0.8956043956043956,
+            "sad": 0.05660377358490566
+          }
+        },
+        "fusion_train": {
+          "accuracy": 0.3939720129171152,
+          "macro_f1": 0.21380688533276115,
+          "recall": {
+            "angry": 0.8120300751879699,
+            "disgust": 0.0,
+            "fear": 0.0,
+            "happy": 0.06134969325153374,
+            "neutral": 0.95,
+            "sad": 0.017543859649122806
+          }
+        }
+      },
+      "validation_bootstrap_best_minus_default": {
+        "macro_f1": {
+          "mean": 0.002374590601645383,
+          "ci95": [
+            -0.008773649011940804,
+            0.013043457357893765
+          ]
+        },
+        "accuracy": {
+          "mean": 0.01345575584662265,
+          "ci95": [
+            -0.00265727766993947,
+            0.03757794222999844
+          ]
+        },
+        "sad_recall": {
+          "mean": -0.030074478506930787,
+          "ci95": [
+            -0.08991317671092952,
+            0.0
+          ]
+        }
+      },
+      "recommend_change": false,
+      "why_not": [
+        "actor bootstrap interval for the accuracy gain includes zero",
+        "fusion_train does not move the same way"
+      ],
+      "all_settings": [
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.25000430227410614
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.25009348956811367
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.25000430227410614
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.25000430227410614
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.249576251260325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24938636015822158
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24929545451998106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504325875674354
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.25052235945748796
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.25052235945748796
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.25052235945748796
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.248470665967972
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.248470665967972
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.248470665967972
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24890189813002447
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24837674160271125
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.248470665967972
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.248470665967972
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24837674160271125
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24828376067686272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.24808716446460674
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.24808716446460674
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.24851536502375962
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24697675932790378
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24713568458062005
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.24756267367926757
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.24756267367926757
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.24798995172789204
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24709846171512506
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24709846171512506
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24709846171512506
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24709846171512506
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24690972325565705
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24690972325565705
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24690972325565705
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24700362315612512
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3586387434554974,
+          "macro_f1": 0.1988154227477773
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3586387434554974,
+          "macro_f1": 0.1988154227477773
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3586387434554974,
+          "macro_f1": 0.19897784370398022
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3586387434554974,
+          "macro_f1": 0.19897784370398022
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.23974076852987106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4075043630017452,
+          "macro_f1": 0.23134506957864995
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3944153577661431,
+          "macro_f1": 0.22141806220435445
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.39092495636998253,
+          "macro_f1": 0.21882424927196867
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.24474007878245715
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.24474007878245715
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.24474007878245715
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4293193717277487,
+          "macro_f1": 0.2451587627453814
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.24373429201043684
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.24373429201043684
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.24373429201043684
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42757417102966844,
+          "macro_f1": 0.24415162503000828
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.31239092495637,
+          "macro_f1": 0.15030523869938697
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.31239092495637,
+          "macro_f1": 0.15030523869938697
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.31239092495637,
+          "macro_f1": 0.15030523869938697
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.31239092495637,
+          "macro_f1": 0.15030523869938697
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.31849912739965097,
+          "macro_f1": 0.15882769848431774
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.31849912739965097,
+          "macro_f1": 0.15892672499950808
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.31849912739965097,
+          "macro_f1": 0.15892672499950808
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.31849912739965097,
+          "macro_f1": 0.15892672499950808
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3551483420593368,
+          "macro_f1": 0.19350037707546608
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3551483420593368,
+          "macro_f1": 0.19378632136094984
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3472949389179756,
+          "macro_f1": 0.18645440580924452
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.34642233856893545,
+          "macro_f1": 0.18772432140941933
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3944153577661431,
+          "macro_f1": 0.2231521230099304
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3944153577661431,
+          "macro_f1": 0.2231521230099304
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3944153577661431,
+          "macro_f1": 0.2231521230099304
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.1,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3944153577661431,
+          "macro_f1": 0.2231521230099304
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.2499563044926417
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.2499563044926417
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2503838655200887
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.2499563044926417
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2503838655200887
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.2499563044926417
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.2499563044926417
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2503838655200887
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2504729089334108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2481279702209935
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24821947284319532
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24821947284319532
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24821947284319532
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2480373987092912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24910206237635005
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24953083721010508
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.24995987904567482
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25038919370381596
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24900990933036893
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24910206237635005
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24910206237635005
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.24953083721010508
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24891869124517754
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24900990933036893
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24910206237635005
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24910206237635005
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24891869124517754
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24891869124517754
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24891869124517754
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24900990933036893
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24296790653228503
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.24191957031561162
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3900523560209424,
+          "macro_f1": 0.22105921498165562
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38219895287958117,
+          "macro_f1": 0.2186766155405
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.24244771703965404
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24286487638932197
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.24328237194109
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.24256136483620297
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.24200786862091384
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.24200786862091384
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.24242482386864195
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.2428421090325078
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.2418074364961439
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.24190719343641032
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.24200786862091384
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.24200786862091384
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.35602094240837695,
+          "macro_f1": 0.19127062517681104
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.35602094240837695,
+          "macro_f1": 0.19142888187718196
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.1849198683605883
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.18525372602145773
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4048865619546248,
+          "macro_f1": 0.22340496304016613
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.38830715532286214,
+          "macro_f1": 0.21109831912291965
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.38132635253054104,
+          "macro_f1": 0.20918524725316034
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38219895287958117,
+          "macro_f1": 0.21022605401947794
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23685017115698304
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.23726521049880356
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23582708644653838
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3987783595113438,
+          "macro_f1": 0.21989612573718142
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.2358892634392428
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.2363030323677091
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.2363030323677091
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.2367171637972522
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3324607329842932,
+          "macro_f1": 0.16031868305295346
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3324607329842932,
+          "macro_f1": 0.16031868305295346
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.32809773123909247,
+          "macro_f1": 0.15361566657187095
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3263525305410122,
+          "macro_f1": 0.15088714682526974
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.33856893542757416,
+          "macro_f1": 0.168276357004877
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.33856893542757416,
+          "macro_f1": 0.168276357004877
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3324607329842932,
+          "macro_f1": 0.15995026364151974
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3324607329842932,
+          "macro_f1": 0.16015181375928736
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.37521815008726006,
+          "macro_f1": 0.200369333121634
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.36649214659685864,
+          "macro_f1": 0.19501377591377367
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3656195462478185,
+          "macro_f1": 0.1945358144952969
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3656195462478185,
+          "macro_f1": 0.1945358144952969
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4144851657940663,
+          "macro_f1": 0.22864218999264566
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4144851657940663,
+          "macro_f1": 0.22864218999264566
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41535776614310643,
+          "macro_f1": 0.22905881807984632
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.2,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4118673647469459,
+          "macro_f1": 0.22746217884891337
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24919077043686663
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24937058739595805
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.2482262414812236
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24876349708243475
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24813493724923708
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24876349708243475
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4162303664921466,
+          "macro_f1": 0.24876349708243475
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24919077043686663
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41710296684118675,
+          "macro_f1": 0.24928021487809246
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24882115270523164
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24900305411925816
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.2494380838817264
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25029522445144275
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24882115270523164
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24882115270523164
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24900305411925816
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24900990933036893
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24882115270523164
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24882115270523164
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.2489116380701388
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4179755671902269,
+          "macro_f1": 0.24900305411925816
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.2500757967193348
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.2500757967193348
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.2500757967193348
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.2500757967193348
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.2413546081742776
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.24218822322200584
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4118673647469459,
+          "macro_f1": 0.23517630302197967
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38917975567190227,
+          "macro_f1": 0.22280519766156304
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.2413546081742776
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.2413546081742776
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.24218822322200584
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24258050837123799
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.24115897489266522
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.2413546081742776
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.2413546081742776
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.24177125768076302
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.24115897489266522
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.24115897489266522
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.24125633528690016
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.2413546081742776
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23432618329290777
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.387434554973822,
+          "macro_f1": 0.21207582110380171
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.37783595113438045,
+          "macro_f1": 0.20843883974868926
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3682373472949389,
+          "macro_f1": 0.20082450567440238
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.23339152678673084
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23422119220666263
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.40924956369982546,
+          "macro_f1": 0.226405979477571
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38917975567190227,
+          "macro_f1": 0.21609009386186595
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.23298133901494486
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.23339578216101653
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.23381056506730838
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23422569334090518
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.23277825447490597
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.23298133901494486
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.23298133901494486
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.23298133901494486
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.36038394415357766,
+          "macro_f1": 0.19078432991654107
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3542757417102967,
+          "macro_f1": 0.1842711426205631
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.17937728542391
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.17951848784025562
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3961605584642234,
+          "macro_f1": 0.21316064496864737
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3856893542757417,
+          "macro_f1": 0.2087059405241223
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3856893542757417,
+          "macro_f1": 0.20906377679039326
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3795811518324607,
+          "macro_f1": 0.20419808464426595
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.43019197207678883,
+          "macro_f1": 0.23651592219709092
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42757417102966844,
+          "macro_f1": 0.23547585603225626
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3961605584642234,
+          "macro_f1": 0.21460034103270206
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38830715532286214,
+          "macro_f1": 0.21221806362227688
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.23556701186919535
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4293193717277487,
+          "macro_f1": 0.2359781326689522
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.43019197207678883,
+          "macro_f1": 0.2363896238112272
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.43106457242582896,
+          "macro_f1": 0.2368014909428524
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.34467713787085513,
+          "macro_f1": 0.17214681981029237
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3403141361256545,
+          "macro_f1": 0.16616401209532386
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.337696335078534,
+          "macro_f1": 0.1625068281058097
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3403141361256545,
+          "macro_f1": 0.16542276309503975
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3507853403141361,
+          "macro_f1": 0.1790750472539985
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.34467713787085513,
+          "macro_f1": 0.17170365201504723
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.34467713787085513,
+          "macro_f1": 0.1720306587499253
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3403141361256545,
+          "macro_f1": 0.16611317408639187
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3795811518324607,
+          "macro_f1": 0.20083699429778967
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.37783595113438045,
+          "macro_f1": 0.2022674256153952
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.37783595113438045,
+          "macro_f1": 0.2022674256153952
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3717277486910995,
+          "macro_f1": 0.19691454461673707
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.23427436371863722
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42757417102966844,
+          "macro_f1": 0.23468823137607164
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41012216404886565,
+          "macro_f1": 0.2239655980982954
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.3,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.39267015706806285,
+          "macro_f1": 0.21188917737503257
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.2500775189416187
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25047147392248353
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.2510614802455767
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.2499861238284267
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.2500775189416187
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.2510614802455767
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.2500775189416187
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.41972076788830714,
+          "macro_f1": 0.2506351481820407
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4205933682373473,
+          "macro_f1": 0.25115101388733047
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23966022044902915
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23975915390798783
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.2409803472783053
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.39267015706806285,
+          "macro_f1": 0.22286090035970751
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23956219878710586
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23975915390798783
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23973248375915376
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24001394768038664
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23956219878710586
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23956219878710586
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23975915390798783
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24014811486194088
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24123523018355508
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24123523018355508
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24123523018355508
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.24143183635900176
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.23656715388606986
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.23739025977622688
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.393542757417103,
+          "macro_f1": 0.21784039946305486
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3743455497382199,
+          "macro_f1": 0.20641019721760323
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23615611234824616
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.23656715388606986
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.23735283309492194
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4040139616055846,
+          "macro_f1": 0.22547975166388698
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.2360551937838924
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23615611234824616
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.23656715388606986
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.23735283309492194
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23595517975783417
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.2360551937838924
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23615611234824616
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23615611234824616
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23297515629950274
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.38394415357766143,
+          "macro_f1": 0.21000658254799967
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3726003490401396,
+          "macro_f1": 0.201187376070902
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3717277486910995,
+          "macro_f1": 0.20331573073220735
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.2338939918554452
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.2336000303818221
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.393542757417103,
+          "macro_f1": 0.21631496963722874
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3726003490401396,
+          "macro_f1": 0.20071022517534146
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.23307057217611318
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23389353009149152
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.23430553337992352
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.22184813555643693
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.23296824850123873
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.23307057217611318
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.23307057217611318
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.23389353009149152
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.36300174520069806,
+          "macro_f1": 0.1894262745255876
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3568935427574171,
+          "macro_f1": 0.18325418453306494
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3525305410122164,
+          "macro_f1": 0.17818483710469138
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.35340314136125656,
+          "macro_f1": 0.18183796832028606
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.39528795811518325,
+          "macro_f1": 0.2094422503404059
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.38917975567190227,
+          "macro_f1": 0.20860333351248364
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.38219895287958117,
+          "macro_f1": 0.2030652305669719
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3769633507853403,
+          "macro_f1": 0.19876569507541889
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4336823734729494,
+          "macro_f1": 0.23592904220024868
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.40575916230366493,
+          "macro_f1": 0.2185435783020653
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.39092495636998253,
+          "macro_f1": 0.2112893012697331
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38394415357766143,
+          "macro_f1": 0.20600982244114466
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4319371727748691,
+          "macro_f1": 0.23498240302267048
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4328097731239092,
+          "macro_f1": 0.2353906418337697
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4336823734729494,
+          "macro_f1": 0.23579926090755998
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.418848167539267,
+          "macro_f1": 0.22678261779211661
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.17691038922523847
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.343804537521815,
+          "macro_f1": 0.16885635674647723
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.34554973821989526,
+          "macro_f1": 0.170946212904323
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.34554973821989526,
+          "macro_f1": 0.17126003774562412
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.35602094240837695,
+          "macro_f1": 0.18350312751964407
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.1767087530920434
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.34554973821989526,
+          "macro_f1": 0.17110867687876563
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.34554973821989526,
+          "macro_f1": 0.17084835785985772
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.38394415357766143,
+          "macro_f1": 0.20600147183447104
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3830715532286213,
+          "macro_f1": 0.2056087264849942
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3769633507853403,
+          "macro_f1": 0.20041735249450385
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3726003490401396,
+          "macro_f1": 0.19669124609260846
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4319371727748691,
+          "macro_f1": 0.23679380853503942
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4293193717277487,
+          "macro_f1": 0.23578640166819323
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.39790575916230364,
+          "macro_f1": 0.21493202364589162
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.4,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3900523560209424,
+          "macro_f1": 0.21233187038928017
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.24655589101598455
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4005235602094241,
+          "macro_f1": 0.24443251474407057
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4005235602094241,
+          "macro_f1": 0.24437478367500542
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38132635253054104,
+          "macro_f1": 0.2455493377496126
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.24655589101598455
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.24655589101598455
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4005235602094241,
+          "macro_f1": 0.2444769474304368
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.24481399016754415
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.246512743405967
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.24655589101598455
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4005235602094241,
+          "macro_f1": 0.24443251474407057
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.39965095986038396,
+          "macro_f1": 0.24398089943625448
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4005235602094241,
+          "macro_f1": 0.24611898911829425
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.24655589101598455
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.24655589101598455
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4005235602094241,
+          "macro_f1": 0.24443251474407057
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23047953624147777
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.2308100766966467
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.40575916230366493,
+          "macro_f1": 0.22297142676368778
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3830715532286213,
+          "macro_f1": 0.221604478248136
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23032661177752248
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23047953624147777
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.2311998193167845
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4013961605584642,
+          "macro_f1": 0.22020254974687006
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23032661177752248
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.2304026913831478
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23042052142184086
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23067436251745277
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23266538144710636
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23266538144710636
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.23274129264619847
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23042052142184086
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.2283281523775399
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.40575916230366493,
+          "macro_f1": 0.21591415879020334
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3717277486910995,
+          "macro_f1": 0.19499251713604393
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38219895287958117,
+          "macro_f1": 0.21873359427908867
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.22754979946384865
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4258289703315881,
+          "macro_f1": 0.2283281523775399
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4083769633507853,
+          "macro_f1": 0.2207798215141155
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3795811518324607,
+          "macro_f1": 0.2024146797951902
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.22754979946384865
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.22754979946384865
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.228679604682297
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4075043630017452,
+          "macro_f1": 0.2200824714443805
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.2273912745933987
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.22754979946384865
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.22754979946384865
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.22790058578626415
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4005235602094241,
+          "macro_f1": 0.21203845174433408
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3760907504363002,
+          "macro_f1": 0.19823492254102693
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.37085514834205935,
+          "macro_f1": 0.1972075039192059
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3787085514834206,
+          "macro_f1": 0.21544991626065216
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.22638634473280306
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4040139616055846,
+          "macro_f1": 0.213981740480507
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3769633507853403,
+          "macro_f1": 0.1985925264171934
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.37085514834205935,
+          "macro_f1": 0.19693022762688162
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.2256068845159727
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.22677559089801577
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4040139616055846,
+          "macro_f1": 0.213998035190325
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38045375218150085,
+          "macro_f1": 0.20117342836651483
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.2256068845159727
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.2256068845159727
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.2259962416975441
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.2267452319620666
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.35602094240837695,
+          "macro_f1": 0.18093786922038715
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.1745509018346425
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3507853403141361,
+          "macro_f1": 0.17809005213852636
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3551483420593368,
+          "macro_f1": 0.18246560688539534
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.39092495636998253,
+          "macro_f1": 0.20764556192361774
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.38045375218150085,
+          "macro_f1": 0.19983325662346962
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3743455497382199,
+          "macro_f1": 0.19501889242609946
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3760907504363002,
+          "macro_f1": 0.2012787308372933
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.43106457242582896,
+          "macro_f1": 0.23183586953399019
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.39528795811518325,
+          "macro_f1": 0.21235047769445636
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.38219895287958117,
+          "macro_f1": 0.20294680219083383
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.37521815008726006,
+          "macro_f1": 0.19763338484219714
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4293193717277487,
+          "macro_f1": 0.2309407573947078
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.43019197207678883,
+          "macro_f1": 0.23133220976821345
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4293193717277487,
+          "macro_f1": 0.2309456585321563
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3987783595113438,
+          "macro_f1": 0.21419448408853817
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.34554973821989526,
+          "macro_f1": 0.16779579538497758
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3411867364746946,
+          "macro_f1": 0.16212036480793482
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.34467713787085513,
+          "macro_f1": 0.1667433201731331
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.34205933682373474,
+          "macro_f1": 0.16112253363028156
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.349912739965096,
+          "macro_f1": 0.17260954043259166
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.34467713787085513,
+          "macro_f1": 0.16649329223321455
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.34467713787085513,
+          "macro_f1": 0.16729179964580787
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.34467713787085513,
+          "macro_f1": 0.16696480122517732
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.38219895287958117,
+          "macro_f1": 0.20024320213481384
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3760907504363002,
+          "macro_f1": 0.1951501530806712
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.37085514834205935,
+          "macro_f1": 0.19071619691480882
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3743455497382199,
+          "macro_f1": 0.19664576308032397
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.43106457242582896,
+          "macro_f1": 0.2319925298320635
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.40663176265270506,
+          "macro_f1": 0.21692457307412313
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3900523560209424,
+          "macro_f1": 0.20805931654532275
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.5,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38219895287958117,
+          "macro_f1": 0.2022717290037518
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.2610889897707503
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41012216404886565,
+          "macro_f1": 0.25862480768911583
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41273996509598604,
+          "macro_f1": 0.26111776459812663
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3787085514834206,
+          "macro_f1": 0.24444979133362887
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.2610889897707503
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.41012216404886565,
+          "macro_f1": 0.258587340366656
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41012216404886565,
+          "macro_f1": 0.25852581726497653
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3987783595113438,
+          "macro_f1": 0.26188424174998653
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.2610889897707503
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.2610889897707503
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41012216404886565,
+          "macro_f1": 0.25862480768911583
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.2589569140256866
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.26105276611697237
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.2610889897707503
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.2611258345917845
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.0,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.41012216404886565,
+          "macro_f1": 0.25862480768911583
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4083769633507853,
+          "macro_f1": 0.2463434513057198
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4109947643979058,
+          "macro_f1": 0.24734891089849112
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.36038394415357766,
+          "macro_f1": 0.219134940639412
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.36736474694589877,
+          "macro_f1": 0.2275466902354343
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4083769633507853,
+          "macro_f1": 0.2462565582616459
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4083769633507853,
+          "macro_f1": 0.24618984200913574
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3987783595113438,
+          "macro_f1": 0.2401180625840377
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.37347294938917974,
+          "macro_f1": 0.23532856102404512
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4083769633507853,
+          "macro_f1": 0.2462565582616459
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4083769633507853,
+          "macro_f1": 0.2463434513057198
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.40924956369982546,
+          "macro_f1": 0.24657627021379858
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.39528795811518325,
+          "macro_f1": 0.2400689704380877
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.40924956369982546,
+          "macro_f1": 0.24874313562755912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.40924956369982546,
+          "macro_f1": 0.24874313562755912
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4083769633507853,
+          "macro_f1": 0.24618984200913574
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.1,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.40924956369982546,
+          "macro_f1": 0.24657627021379858
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.2351819248826291
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.38917975567190227,
+          "macro_f1": 0.21636386220802784
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3647469458987784,
+          "macro_f1": 0.20239668199726832
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3760907504363002,
+          "macro_f1": 0.21815771875631396
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.23440847782787766
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.23549084900331008
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3830715532286213,
+          "macro_f1": 0.21201210274616292
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3787085514834206,
+          "macro_f1": 0.22307452787749682
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.23440847782787766
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23479513340616257
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.41273996509598604,
+          "macro_f1": 0.2287012197250963
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38132635253054104,
+          "macro_f1": 0.21085852631899835
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.23426927119424304
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4214659685863874,
+          "macro_f1": 0.23440847782787766
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.23471686884214585
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.2,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.42408376963350786,
+          "macro_f1": 0.23549084900331008
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3900523560209424,
+          "macro_f1": 0.208513442417552
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.37085514834205935,
+          "macro_f1": 0.19747575912159301
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.36649214659685864,
+          "macro_f1": 0.1988455574446343
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3760907504363002,
+          "macro_f1": 0.21199297513202145
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.230231746826739
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.39179755671902267,
+          "macro_f1": 0.21226792298599076
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3699825479930192,
+          "macro_f1": 0.19659080691074668
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3795811518324607,
+          "macro_f1": 0.21859293580889627
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4232111692844677,
+          "macro_f1": 0.22946870066530542
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.23024283215151317
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3900523560209424,
+          "macro_f1": 0.21089823031462163
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.37085514834205935,
+          "macro_f1": 0.19979007827639914
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.229081901568301
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.4223385689354276,
+          "macro_f1": 0.229081901568301
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.23018192230858717
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.3,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.40575916230366493,
+          "macro_f1": 0.2185381014999884
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.35165794066317624,
+          "macro_f1": 0.1785121938026106
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3472949389179756,
+          "macro_f1": 0.17411020053856108
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.343804537521815,
+          "macro_f1": 0.1725035812406662
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.36300174520069806,
+          "macro_f1": 0.1902614333192962
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3830715532286213,
+          "macro_f1": 0.20311216104267452
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3769633507853403,
+          "macro_f1": 0.19859585123372755
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.37347294938917974,
+          "macro_f1": 0.1984001391475433
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3787085514834206,
+          "macro_f1": 0.21339580562352925
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.424956369982548,
+          "macro_f1": 0.22966768334276397
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3856893542757417,
+          "macro_f1": 0.20708052953767428
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3743455497382199,
+          "macro_f1": 0.19846200992773097
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.37347294938917974,
+          "macro_f1": 0.20031551973193643
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.42670157068062825,
+          "macro_f1": 0.23044561456529233
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.42844677137870857,
+          "macro_f1": 0.23122070078383908
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.40226876090750435,
+          "macro_f1": 0.21493652426935583
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.45,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.38394415357766143,
+          "macro_f1": 0.2054387131347557
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.34642233856893545,
+          "macro_f1": 0.16958571071603146
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.34642233856893545,
+          "macro_f1": 0.16971325510302607
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3472949389179756,
+          "macro_f1": 0.17141465583761653
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.343804537521815,
+          "macro_f1": 0.16516723366756492
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.25
+          },
+          "accuracy": 0.3507853403141361,
+          "macro_f1": 0.174563820880574
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.5
+          },
+          "accuracy": 0.34642233856893545,
+          "macro_f1": 0.16950914434149622
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 0.75
+          },
+          "accuracy": 0.3472949389179756,
+          "macro_f1": 0.17131415219650514
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.25,
+            "doubted": 1.0
+          },
+          "accuracy": 0.34642233856893545,
+          "macro_f1": 0.17089782791928887
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.25
+          },
+          "accuracy": 0.38394415357766143,
+          "macro_f1": 0.20285235400839585
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.5
+          },
+          "accuracy": 0.37783595113438045,
+          "macro_f1": 0.19782005489882162
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 0.75
+          },
+          "accuracy": 0.37347294938917974,
+          "macro_f1": 0.1942723127867195
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 1.5,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3743455497382199,
+          "macro_f1": 0.19990130956912444
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.25
+          },
+          "accuracy": 0.4336823734729494,
+          "macro_f1": 0.23507665188742066
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.5
+          },
+          "accuracy": 0.3987783595113438,
+          "macro_f1": 0.21302057297576996
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 0.75
+          },
+          "accuracy": 0.38917975567190227,
+          "macro_f1": 0.20926836247890926
+        },
+        {
+          "setting": {
+            "voice": 0.4,
+            "face": 0.6,
+            "text": 0.6,
+            "trusted": 2.0,
+            "doubted": 1.0
+          },
+          "accuracy": 0.3795811518324607,
+          "macro_f1": 0.2017751520787688
+        }
+      ]
+    }
+  }
+}
