@@ -16,6 +16,7 @@ import datetime
 import threading
 import time
 
+from src.core import config
 from src.core.config import LOG_PAYLOADS, PAYLOAD_UTC_OFFSET_MINUTES
 from src.core.emotion_labels import UNAVAILABLE, is_available
 from src.streaming.emotion_state_manager import EmotionStateManager
@@ -179,9 +180,13 @@ def build_text_state(text: str, te_results: list) -> dict | None:
         return None
 
     top = te_results[0]
-    reliability = 0.7 if len(text.split()) < 3 else 1.0
+    # Signal quality, not confidence (see build_voice_state). The numbers are
+    # TEXT_SHORT_WORDS / TEXT_SHORT_RELIABILITY / TEXT_PUNCTUATION_BONUS in
+    # src/core/config.py (defaults 3 words / 0.7 / +0.2).
+    reliability = (config.TEXT_SHORT_RELIABILITY
+                   if len(text.split()) < config.TEXT_SHORT_WORDS else 1.0)
     if "!" in text or "?" in text:
-        reliability = min(1.0, reliability + 0.2)
+        reliability = min(1.0, reliability + config.TEXT_PUNCTUATION_BONUS)
     return {"emotion": top["label"], "confidence": top["score"],
             "reliability": reliability,
             "probabilities": {r["label"]: r["score"] for r in te_results}}

@@ -81,6 +81,23 @@ def _env_fraction(name: str, default: float) -> float:
     return value
 
 
+def _env_weight(name: str, default: float) -> float:
+    """
+    Reads a weight: any number 0.0 or above. A value that is not a number, is
+    negative, or is not finite falls back to the default with a warning, so a
+    typo cannot make a modality vote AGAINST its own reading.
+    """
+    try:
+        value = float(_env(name, str(default)).strip())
+    except ValueError:
+        print(f"[Config] {name} is not a number — using {default}.")
+        return default
+    if not (value >= 0.0 and value != float("inf")):
+        print(f"[Config] {name} must be 0 or more — using {default}.")
+        return default
+    return value
+
+
 # NOTE: there is deliberately no TEXT_ONLY_MODE setting. The server once had a
 # reduced mode that served only /analyze/text and loaded only RoBERTa, so it
 # could run on a free tier that could not host the full stack. That deployment
@@ -268,6 +285,60 @@ EMOTION_SWITCH_SCORE: float = _env_fraction("EMOTION_SWITCH_SCORE", 0.5)
 # often the same family won in the last few turns (CONTRACT.md: 70% now,
 # 30% recent). Unchanged from the old hard-coded value.
 CONFIDENCE_CURRENT_WEIGHT: float = _env_fraction("CONFIDENCE_CURRENT_WEIGHT", 0.7)
+
+# ── Fusion weights ────────────────────────────────────────────────────────────
+# How much each modality counts when text, voice and face are combined into one
+# reading (src/streaming/emotion_state_manager.py, fuse()). These were numbers
+# written straight into the fusion code with no record of where they came from
+# (flaw #11). They live here now, with the defaults left exactly as they were,
+# and docs/FUSION_TUNING.md records how they were checked against held-out
+# CREMA-D validation actors.
+#
+# A modality's vote weight in one turn is:
+#     base weight x trust x reliability (x conflict factor, rule path only)
+# Only the RATIOS between modalities matter: fusion divides by the total weight,
+# so 0.4/0.3/0.3 and 4/3/3 give identical results. A turn with only one
+# modality is never affected by these numbers.
+#
+# Base weight of each modality. Hand-set in the original design: voice a little
+# ahead of face and text because tone of voice is the hardest signal to fake.
+# Checked 2026-12-18 on CREMA-D validation actors (docs/FUSION_TUNING.md):
+# face 0.5 gained only +0.87 accuracy points, under the 1-point bar set before
+# the run, so the defaults stay. Text weight cannot be judged on CREMA-D (its
+# sentences carry no emotion by design).
+FUSION_WEIGHT_VOICE: float = _env_weight("FUSION_WEIGHT_VOICE", 0.4)
+FUSION_WEIGHT_FACE: float = _env_weight("FUSION_WEIGHT_FACE", 0.3)
+FUSION_WEIGHT_TEXT: float = _env_weight("FUSION_WEIGHT_TEXT", 0.3)
+
+# Trust in each modality's model, multiplied into the same weight. Kept apart
+# from the base weight because it describes the MODEL (how far its scores can
+# be believed), while the base weight describes the SIGNAL. RoBERTa is trusted
+# fully; the SpeechBrain voice model and the face reading a little less.
+# Hand-set; see docs/FUSION_TUNING.md.
+FUSION_TRUST_VOICE: float = _env_weight("FUSION_TRUST_VOICE", 0.9)
+FUSION_TRUST_FACE: float = _env_weight("FUSION_TRUST_FACE", 0.8)
+FUSION_TRUST_TEXT: float = _env_weight("FUSION_TRUST_TEXT", 1.0)
+
+# When face and voice disagree in a known pattern (masked anger, suppressed
+# frustration, masked sadness, internal sadness), the side that is harder to
+# fake has its weight multiplied by CONFLICT_TRUSTED_FACTOR and the other side
+# by CONFLICT_DOUBTED_FACTOR. Voice is trusted for the first three, face for
+# internal sadness (where the doubted factor is not applied, as before).
+# Only used by the rule-based voice+face path (USE_LEARNED_HEADS=false, or a
+# turn where a head did not run). The learned voice+face head was trained on
+# these disagreements, so it gets no reweighting. 1.0 and 1.0 switch it off.
+CONFLICT_TRUSTED_FACTOR: float = _env_weight("CONFLICT_TRUSTED_FACTOR", 1.5)
+CONFLICT_DOUBTED_FACTOR: float = _env_weight("CONFLICT_DOUBTED_FACTOR", 0.5)
+
+# Text reliability (signal quality, src/streaming/unified_pipeline.py,
+# build_text_state). A message with fewer than TEXT_SHORT_WORDS words counts
+# at TEXT_SHORT_RELIABILITY of its weight ("ok", "fine" carry little emotion);
+# a "!" or "?" adds TEXT_PUNCTUATION_BONUS back (capped at 1.0), because
+# punctuation is itself emotional evidence. Set TEXT_SHORT_RELIABILITY=1.0 and
+# TEXT_PUNCTUATION_BONUS=0 to treat every message the same.
+TEXT_SHORT_WORDS: int = max(0, _env_int("TEXT_SHORT_WORDS", 3))
+TEXT_SHORT_RELIABILITY: float = _env_fraction("TEXT_SHORT_RELIABILITY", 0.7)
+TEXT_PUNCTUATION_BONUS: float = _env_fraction("TEXT_PUNCTUATION_BONUS", 0.2)
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 # When true, every outbound payload is printed in full. Useful while developing;

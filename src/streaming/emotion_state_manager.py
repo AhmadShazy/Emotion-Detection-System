@@ -27,20 +27,27 @@ class EmotionStateManager:
         # The session's smoothed scores, {payload_label: mass}, as reported in
         # the last payload. Empty until the first turn with usable evidence.
         self.smoothed_scores = {}
+        # Base weight of each modality, FUSION_WEIGHT_* in src/core/config.py
+        # (defaults 0.4 / 0.3 / 0.3). Only the ratios matter.
         self.base_weights = {
-            "voice": 0.4,
-            "face":  0.3,
-            "text":  0.3,
+            "voice": config.FUSION_WEIGHT_VOICE,
+            "face":  config.FUSION_WEIGHT_FACE,
+            "text":  config.FUSION_WEIGHT_TEXT,
         }
-        # How much a modality's self-reported confidence is worth. This is a
+        # How much a modality's self-reported confidence is worth,
+        # FUSION_TRUST_* in config (defaults 0.9 / 0.8 / 1.0). This is a
         # TRUST weight, so it belongs on the weight and not on the confidence
         # value — see fuse() for why that distinction decides whether agreement
         # raises confidence or lowers it.
         self.calibration = {
-            "voice": 0.9,
-            "face":  0.8,
-            "text":  1.0,
+            "voice": config.FUSION_TRUST_VOICE,
+            "face":  config.FUSION_TRUST_FACE,
+            "text":  config.FUSION_TRUST_TEXT,
         }
+        # Conflict reweighting on the rule-based voice+face path,
+        # CONFLICT_TRUSTED_FACTOR / CONFLICT_DOUBTED_FACTOR (defaults 1.5 / 0.5).
+        self.conflict_trusted_factor = config.CONFLICT_TRUSTED_FACTOR
+        self.conflict_doubted_factor = config.CONFLICT_DOUBTED_FACTOR
         self.current_stable_emotion = "neutral"
         self.memory_size            = memory_size
 
@@ -306,10 +313,12 @@ class EmotionStateManager:
             if conflict_type in [
                 "masked_anger", "suppressed_frustration", "masked_sadness"
             ]:
-                v_weight_mod = 1.5
-                f_weight_mod = 0.5
+                # Voice is harder to fake than a smile or a neutral face.
+                v_weight_mod = self.conflict_trusted_factor
+                f_weight_mod = self.conflict_doubted_factor
             elif conflict_type == "internal_sadness":
-                f_weight_mod = 1.5
+                # A sad face behind a level voice: trust the face.
+                f_weight_mod = self.conflict_trusted_factor
 
         modality_contributions = {"voice": 0.0, "face": 0.0, "text": 0.0}
 
@@ -360,8 +369,10 @@ class EmotionStateManager:
             f_weight = self.base_weights["face"] * f_rel * self.calibration["face"]
             weight   = v_weight + f_weight
             contrib  = vote(weight, self._distribution(av_state))
-            modality_contributions["voice"] = contrib * v_weight / weight
-            modality_contributions["face"]  = contrib * f_weight / weight
+            if weight > 0:
+                # Both weights can be set to 0 in config; then neither counts.
+                modality_contributions["voice"] = contrib * v_weight / weight
+                modality_contributions["face"]  = contrib * f_weight / weight
 
         if av_state is None and voice_state and voice_state["emotion"]:
             weight = (self.base_weights["voice"] * v_rel * v_weight_mod
