@@ -131,12 +131,11 @@ class LLMAdapter:
 
         if family == "fear":
             if has_voice:
-                # The voice model has four classes (happy, angry, sad,
-                # neutral) and never says "fear", so the old test
-                # `voice in ("fear", "angry")` had a branch that could not
-                # fire. A raised (angry-sounding) voice is the only "panic"
-                # signal the voice can give.
-                return ("panicked" if voice == "angry" else "nervous"), 0.80
+                # A raised (angry-sounding) voice, or with six voice classes
+                # (VOICE_CLASSES=blend/graft, flaw #7) a frightened one, is
+                # the "panic" signal. With the default four-class SpeechBrain
+                # reading the voice never says fear, so only "angry" fires.
+                return ("panicked" if voice in ("angry", "fear") else "nervous"), 0.80
             return ("panicked" if strong and emotion == "fear" else "nervous"), 0.80
 
         if family == "sad":
@@ -195,8 +194,8 @@ class LLMAdapter:
         # ── Conflict analysis ────────────────────────────────────────────────
         # The fusion engine detects when the face and the voice disagree, and
         # names the mismatch (masked_anger, suppressed_frustration,
-        # masked_sadness, internal_sadness). It already re-weights the modalities
-        # accordingly, so the result below always influenced dominant_emotion.
+        # masked_sadness, internal_sadness), or when the words read positive
+        # but the voice angry (possible_sarcasm, detection only).
         #
         # It matters because "angry" and "hiding that they are angry" call for
         # very different replies. Always emitted, with detected=false rather

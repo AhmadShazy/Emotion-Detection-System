@@ -63,7 +63,7 @@ def face_state(emotion: str, confidence: float,
 
 # ── The scenarios ─────────────────────────────────────────────────────────────
 # Chosen to span the range the LLM team must handle: single-signal, agreeing
-# multi-signal, each of the four conflict types, disagreement with low
+# multi-signal, each conflict type, disagreement with low
 # confidence, and the silence case where there is no text at all.
 
 SCENARIOS = [
@@ -120,6 +120,13 @@ SCENARIOS = [
         "text": "I am okay. Just tired.",
         "voice": voice_state("Neutral", 0.66, 0.8),
         "face":  face_state("Sad", 0.71, 1.0),
+    },
+    {
+        "name": "conflict_possible_sarcasm",
+        "why":  "Positive words in an angry voice, no camera (v1.6.2). The words alone "
+                "read happy; conflict_analysis names the mismatch. Detection only.",
+        "text": "Oh great, that is just wonderful.",
+        "voice": voice_state("Angry", 0.80, 1.0), "face": None,
     },
     {
         "name": "low_confidence_disagreement",

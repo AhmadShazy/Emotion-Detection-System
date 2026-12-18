@@ -259,6 +259,28 @@ UPLOAD_ASR_MODEL: str = _env("UPLOAD_ASR_MODEL", "base").strip() or "base"
 # blendshape rules and rule-based fusion without a code change.
 USE_LEARNED_HEADS: bool = _env_bool("USE_LEARNED_HEADS", True)
 
+# ── Voice classes (flaw #7) ───────────────────────────────────────────────────
+# The voice-only reading (no face in the turn) comes from SpeechBrain, which
+# knows four emotions: happy, angry, neutral, sad. The CREMA-D voice head reads
+# the same embedding and also knows fear and disgust. src/core/voice_classes.py
+# explains the two ways of combining them:
+#     speechbrain  four classes, exactly as before
+#     blend        VOICE_CLASS_WEIGHT * SpeechBrain + (1 - weight) * head
+#     graft        SpeechBrain's four-way split plus the head's fear/disgust
+#                  mass times VOICE_CLASS_WEIGHT
+# Needs USE_LEARNED_HEADS=true (the head must run). A turn with a face uses the
+# learned voice+face head instead, which already knows six classes, so these
+# settings only change turns without a face. Chosen on held-out CREMA-D
+# validation actors by scripts/measure_voice_classes.py (docs/VOICE_CLASSES.md):
+# graft 1.0 passed the acceptance rule on validation (macro F1 0.30 -> 0.44)
+# but failed it on the fusion_train actors (happy F1 fell 0.07), so the default
+# stays "speechbrain". VOICE_CLASSES=graft with VOICE_CLASS_WEIGHT=1.0 turns it on.
+VOICE_CLASSES: str = (_env("VOICE_CLASSES", "speechbrain").strip().lower() or "speechbrain")
+if VOICE_CLASSES not in ("speechbrain", "blend", "graft"):
+    print(f"[Config] VOICE_CLASSES must be speechbrain, blend or graft — using speechbrain.")
+    VOICE_CLASSES = "speechbrain"
+VOICE_CLASS_WEIGHT: float = _env_weight("VOICE_CLASS_WEIGHT", 1.0)
+
 # ── Emotion smoothing across turns ────────────────────────────────────────────
 # A session's emotion is smoothed over its turns so one noisy turn does not flip
 # the label. The smoothed scores are what the payload reports in
@@ -329,6 +351,13 @@ FUSION_TRUST_TEXT: float = _env_weight("FUSION_TRUST_TEXT", 1.0)
 # these disagreements, so it gets no reweighting. 1.0 and 1.0 switch it off.
 CONFLICT_TRUSTED_FACTOR: float = _env_weight("CONFLICT_TRUSTED_FACTOR", 1.5)
 CONFLICT_DOUBTED_FACTOR: float = _env_weight("CONFLICT_DOUBTED_FACTOR", 0.5)
+
+# Words-vs-voice pattern "possible_sarcasm" (flaw #7): reported when the voice
+# reads angry and the text model puts at least this share of its mass on the
+# happy family ("Fine, really. Great." in an angry voice). Detection only: it
+# reweights nothing. Hand-set; no sarcasm-labelled speech was available to
+# tune it, so docs/VOICE_CLASSES.md reports only how often it fires on CREMA-D.
+SARCASM_TEXT_SHARE: float = _env_fraction("SARCASM_TEXT_SHARE", 0.5)
 
 # Text reliability (signal quality, src/streaming/unified_pipeline.py,
 # build_text_state). A message with fewer than TEXT_SHORT_WORDS words counts
