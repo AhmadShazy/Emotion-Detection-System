@@ -93,7 +93,7 @@ def prepare(root: Path) -> dict:
     manifest = {"dataset": "CREMA-D", "revision": REVISION,
                 "summary_sha256": hashlib.sha256(raw).hexdigest(),
                 "labels": LABELS, "splits": list(DEV_SPLITS),
-                "rows": [{k: row[k] for k in ("id", "actor", "split", "voice_gold")} for row in rows]}
+                "rows": [{k: row[k] for k in ("id", "actor", "split", "voice_gold", "face_gold")} for row in rows]}
     save_json(root / "manifest.json", manifest)
     counts = {s: sum(r["split"] == s for r in manifest["rows"]) for s in DEV_SPLITS}
     print(json.dumps({"clips": len(rows), "per_split": counts}))
