@@ -233,26 +233,105 @@ def extract(root: Path, name: str, limit: int = 0) -> None:
 
 
 # ----------------------------------------------------------------------------- scoring
+ACTED = {"ANG": "angry", "DIS": "disgust", "FEA": "fear", "HAP": "happy", "NEU": "neutral", "SAD": "sad"}
+# Declared before scoring: a head on the two embeddings side by side.
+COMBOS = {"speechbrain+e2v_base": ("speechbrain", "e2v_base"),
+          "speechbrain+e2v_large": ("speechbrain", "e2v_large")}
+
+
+def intended(row):
+    """The emotion the actor was asked to perform (from the clip name)."""
+    return ACTED[row["id"].split("_")[2]]
+
+
 def load_cache(root: Path, name: str, rows):
-    x, zero_shot, seconds = [], [], []
-    for row in rows:
-        data = np.load(root / "features" / name / f"{row['id']}.npz")
-        meta = json.loads(str(data["meta"]))
-        x.append(data["embedding"])
-        scores = meta["scores"].get("scores", meta["scores"]) if isinstance(meta["scores"], dict) else {}
-        # Zero-shot label: best of the six CREMA-D labels the model can say.
-        zero_shot.append(max(scores, key=scores.get) if scores else "abstain")
-        seconds.append(meta["seconds"])
-    x = np.stack(x) if x and x[0].size else None
-    return x, zero_shot, float(np.median(seconds))
+    """Embeddings (or None), zero-shot labels, median seconds per clip."""
+    parts = COMBOS.get(name, (name,))
+    blocks, zero_shot, seconds = [], [], []
+    for part in parts:
+        x, labels, secs = [], [], []
+        for row in rows:
+            data = np.load(root / "features" / part / f"{row['id']}.npz")
+            meta = json.loads(str(data["meta"]))
+            scores = meta["scores"]
+            if "scores" in scores and isinstance(scores["scores"], dict):   # SenseVoice
+                scores = scores["scores"]
+            x.append(data["embedding"])
+            # Zero-shot label: best of the six CREMA-D labels the model can say.
+            labels.append(max(scores, key=scores.get) if scores else "abstain")
+            secs.append(meta["seconds"])
+        blocks.append(np.stack(x) if x and x[0].size else None)
+        zero_shot, seconds = labels, seconds + secs
+    x = None if any(b is None for b in blocks) else np.concatenate(blocks, axis=1)
+    return x, (zero_shot if len(parts) == 1 else None), float(np.median(seconds)) * len(parts)
 
 
-def score(root: Path, output: Path) -> dict:
+def select_head(x, y, actors, baseline_train_predictions):
+    """Pick C and a sad offset on TRAIN actors only, exactly like final_candidate.py.
+
+    Out-of-fold (actor-grouped 3-fold) probabilities for each C, then each declared
+    sad offset; keep settings that pass protocol v2 against the served model's
+    predictions on the same training clips, and take the best macro F1. If none
+    pass, take the smallest worst shortfall (marked as a research fallback).
+    Returns (predict_function, record).
+    """
     from sklearn.exceptions import ConvergenceWarning
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import GroupKFold
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
+    from training.final_candidate import SAD_OFFSETS, labels_of, screen_v2, shift_sad
+    from training.regression_followup import summarize
+
+    def build(c):
+        return make_pipeline(StandardScaler(), LogisticRegression(
+            C=c, class_weight="balanced", max_iter=5000, random_state=20261002))
+
+    gold = [[v] for v in y]
+    baseline = summarize(gold, list(baseline_train_predictions))
+    folds = list(GroupKFold(n_splits=3).split(x, y, groups=actors))
+    trials = []
+    for c in (0.001, 0.01, 0.1, 1.0, 10.0):
+        oof = np.zeros((len(y), len(LABELS)))
+        for tr, held in folds:
+            model = build(c)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", ConvergenceWarning)
+                model.fit(x[tr], y[tr])
+            if list(model.classes_) != LABELS:
+                raise ValueError("Unexpected class order")
+            oof[held] = model.predict_proba(x[held])
+        for offset in SAD_OFFSETS:
+            result = summarize(gold, labels_of(shift_sad(oof, offset)))
+            trials.append({"C": c, "sad_offset": offset, "cv_macro_f1": result["macro_f1_unique"],
+                           "screen": screen_v2(result, baseline)})
+    passing = [t for t in trials if t["screen"]["passes"]]
+    if passing:
+        best, policy = max(passing, key=lambda t: (t["cv_macro_f1"], -t["sad_offset"])), "passes_v2_on_train_cv"
+    else:
+        best = min(trials, key=lambda t: (t["screen"]["worst_shortfall"], -t["cv_macro_f1"]))
+        policy = "research_fallback_not_approved"
+    model = build(best["C"])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        model.fit(x, y)
+
+    def predict(features, model=model, offset=best["sad_offset"]):
+        return labels_of(shift_sad(model.predict_proba(features), offset))
+    record = {"selected_C": best["C"], "selected_sad_offset": best["sad_offset"],
+              "selection_policy": policy, "passing_settings": len(passing),
+              "trials": [{k: t[k] for k in ("C", "sad_offset", "cv_macro_f1")} |
+                         {"passes": t["screen"]["passes"]} for t in trials]}
+    return predict, record
+
+
+def complete(root: Path, name: str, total: int) -> bool:
+    return all((root / "features" / part).is_dir()
+               and len(list((root / "features" / part).glob("*.npz"))) == total
+               for part in COMBOS.get(name, (name,)))
+
+
+def score(root: Path, output: Path) -> dict:
     from training.final_candidate import screen_v2
     from training.regression_followup import summarize
 
@@ -260,54 +339,43 @@ def score(root: Path, output: Path) -> dict:
     by_split = {s: [r for r in rows if r["split"] == s] for s in DEV_SPLITS}
     # Heads train on clips with one majority human label (same policy as before).
     train_rows = [r for r in by_split["train"] if len(r["voice_gold"]) == 1]
-    available = [n for n in MODELS if (root / "features" / n).is_dir()
-                 and len(list((root / "features" / n).glob("*.npz"))) == len(rows)]
+    available = [n for n in list(MODELS) + list(COMBOS) if complete(root, n, len(rows))]
     report = {"protocol": "v2 (training/final_candidate.py)", "revision": REVISION,
-              "clips": {s: len(v) for s, v in by_split.items()}, "results": {}}
+              "clips": {s: len(v) for s, v in by_split.items()},
+              "note": ("Selection and v2 screens use the crowd's majority perceived voice label. "
+                       "'intended' = the emotion the actor was asked to perform; report only."),
+              "results": {}}
 
     def evaluate(predictions_by_split):
-        return {s: summarize([r["voice_gold"] for r in by_split[s]], predictions_by_split[s])
-                for s in ("validation", "fusion_train")}
+        out = {s: summarize([r["voice_gold"] for r in by_split[s]], predictions_by_split[s])
+               for s in ("validation", "fusion_train")}
+        out["validation_intended"] = summarize([[intended(r)] for r in by_split["validation"]],
+                                               predictions_by_split["validation"])
+        return out
 
     for name in available:
         entry = {}
-        _, train_zs, sec = load_cache(root, name, train_rows)
-        preds = {s: load_cache(root, name, by_split[s])[1] for s in ("validation", "fusion_train")}
-        entry["zero_shot"] = evaluate(preds)
+        x_train, train_zs, sec = load_cache(root, name, train_rows)
         entry["median_seconds_per_clip"] = sec
-        x_train, _, _ = load_cache(root, name, train_rows)
+        if train_zs is not None:
+            entry["zero_shot"] = evaluate({s: load_cache(root, name, by_split[s])[1]
+                                           for s in ("validation", "fusion_train")})
         if x_train is not None:
             y = np.asarray([r["voice_gold"][0] for r in train_rows])
             actors = np.asarray([r["actor"] for r in train_rows])
-            folds = list(GroupKFold(n_splits=3).split(x_train, y, groups=actors))
-            trials = []
-            for c in (0.01, 0.1, 1.0, 10.0):
-                oof = np.empty(len(y), dtype=object)
-                for tr, held in folds:
-                    model = make_pipeline(StandardScaler(), LogisticRegression(
-                        C=c, class_weight="balanced", max_iter=5000, random_state=20261002))
-                    with warnings.catch_warnings():
-                        warnings.simplefilter("ignore", ConvergenceWarning)
-                        model.fit(x_train[tr], y[tr])
-                    oof[held] = model.predict(x_train[held])
-                cv = summarize([[v] for v in y], list(oof))
-                trials.append({"C": c, "cv_macro_f1": cv["macro_f1_unique"]})
-            best_c = max(trials, key=lambda t: t["cv_macro_f1"])["C"]
-            model = make_pipeline(StandardScaler(), LogisticRegression(
-                C=best_c, class_weight="balanced", max_iter=5000, random_state=20261002))
-            model.fit(x_train, y)
-            preds = {s: model.predict(load_cache(root, name, by_split[s])[0]).tolist()
-                     for s in ("validation", "fusion_train")}
-            entry["head"] = evaluate(preds)
-            entry["head_cv"] = {"trials": trials, "selected_C": best_c}
+            served_train = load_cache(root, "speechbrain", train_rows)[1]
+            predict, record = select_head(x_train, y, actors, served_train)
+            entry["head"] = evaluate({s: predict(load_cache(root, name, by_split[s])[0])
+                                      for s in ("validation", "fusion_train")})
+            entry["head_selection"] = record
         report["results"][name] = entry
+        print(f"scored {name}", flush=True)
 
     # Screens against today's served label and against today's embedding head.
     references = {}
     if "speechbrain" in report["results"]:
         references["served_speechbrain_4class"] = report["results"]["speechbrain"]["zero_shot"]
-        if "head" in report["results"]["speechbrain"]:
-            references["speechbrain_head"] = report["results"]["speechbrain"]["head"]
+        references["speechbrain_head"] = report["results"]["speechbrain"]["head"]
     for name, entry in report["results"].items():
         for mode in ("zero_shot", "head"):
             if mode not in entry:
@@ -321,8 +389,8 @@ def score(root: Path, output: Path) -> dict:
 
 
 def print_table(report):
-    print(f"\n{'model':<12} {'mode':<10} {'val acc':>8} {'val F1':>7} {'sad rec':>8} "
-          f"{'ft acc':>7} {'ft F1':>6}  passes v2 vs served / vs SB head (val, fusion_train)")
+    print(f"\n{'model':<22} {'mode':<10} {'val acc':>8} {'val F1':>7} {'sad rec':>8} "
+          f"{'ft acc':>7} {'ft F1':>6} {'int acc':>8}  passes v2 vs served / vs SB head (val, fusion_train)")
     for name, entry in report["results"].items():
         for mode in ("zero_shot", "head"):
             if mode not in entry:
@@ -332,9 +400,10 @@ def print_table(report):
             verdict = " / ".join(
                 f"{'Y' if s['validation']['passes'] else 'n'}{'Y' if s['fusion_train']['passes'] else 'n'}"
                 for s in screens.values())
-            print(f"{name:<12} {mode:<10} {v['accuracy_unique']:>8.3f} {v['macro_f1_unique']:>7.3f} "
+            i = entry[mode]["validation_intended"]
+            print(f"{name:<22} {mode:<10} {v['accuracy_unique']:>8.3f} {v['macro_f1_unique']:>7.3f} "
                   f"{v['recall_unique']['sad']:>8.3f} {f['accuracy_unique']:>7.3f} "
-                  f"{f['macro_f1_unique']:>6.3f}  {verdict}")
+                  f"{f['macro_f1_unique']:>6.3f} {i['accuracy_unique']:>8.3f}  {verdict}")
 
 
 def main():

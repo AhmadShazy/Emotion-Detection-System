@@ -1,0 +1,48 @@
+{
+  "reference_scope": "CREMA-D scripted sentences, validation actors only",
+  "normalization": "OpenAI Whisper EnglishTextNormalizer",
+  "models": {
+    "sensevoice_all_validation": {
+      "word_errors": 250,
+      "reference_words": 7122,
+      "wer": 0.035102499297950014,
+      "clips": 1224,
+      "median_seconds": 0.15548761299987746
+    },
+    "sensevoice_same30": {
+      "word_errors": 5,
+      "reference_words": 173,
+      "wer": 0.028901734104046242,
+      "clips": 30,
+      "median_seconds": 0.1616796415000863
+    },
+    "fw_tiny_int8_same30": {
+      "word_errors": 18,
+      "reference_words": 173,
+      "wer": 0.10404624277456648,
+      "clips": 30,
+      "median_seconds": 0.7347310999998626
+    },
+    "fw_base_int8_same30": {
+      "word_errors": 15,
+      "reference_words": 173,
+      "wer": 0.08670520231213873,
+      "clips": 30,
+      "median_seconds": 1.1299546314999134
+    }
+  },
+  "previous_laptop_run": {
+    "live_tiny_int8": {
+      "wer": 0.11560693641618497,
+      "median_seconds": 1.1103184499661438
+    },
+    "upload_base_float32": {
+      "wer": 0.023121387283236993,
+      "median_seconds": 4.594864650047384
+    },
+    "candidate_base_int8": {
+      "wer": 0.08092485549132948,
+      "median_seconds": 3.084647150069941
+    }
+  }
+}

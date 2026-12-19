@@ -33,7 +33,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -41,6 +40,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from training.crema import LABELS, save_json  # noqa: E402
+from scripts.voice_bakeoff import select_head  # noqa: E402
 
 EFF_MODEL = "enet_b0_8_best_vgaf"
 # EmotiEffLib 8-class order -> our label (None = no CREMA-D counterpart).
@@ -125,11 +125,6 @@ def extract(root: Path, limit: int = 0) -> None:
 
 
 def score(root: Path, output: Path) -> dict:
-    from sklearn.exceptions import ConvergenceWarning
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.model_selection import GroupKFold
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
     from src.core import crema_heads
     from training.final_candidate import screen_v2
     from training.regression_followup import summarize
@@ -178,31 +173,15 @@ def score(root: Path, output: Path) -> dict:
         x = np.stack([vector(data[r["id"]], kind) for r in train])
         y = np.asarray([r["face_gold"][0] for r in train])
         actors = np.asarray([r["actor"] for r in train])
-        folds = list(GroupKFold(n_splits=3).split(x, y, groups=actors))
-        trials = []
-        for c in (0.001, 0.01, 0.1, 1.0):
-            oof = np.empty(len(y), dtype=object)
-            for tr, held in folds:
-                model = make_pipeline(StandardScaler(), LogisticRegression(
-                    C=c, class_weight="balanced", max_iter=5000, random_state=20261002))
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore", ConvergenceWarning)
-                    model.fit(x[tr], y[tr])
-                oof[held] = model.predict(x[held])
-            trials.append({"C": c, "cv_macro_f1": summarize([[v] for v in y], list(oof))["macro_f1_unique"]})
-        best_c = max(trials, key=lambda t: t["cv_macro_f1"])["C"]
-        model = make_pipeline(StandardScaler(), LogisticRegression(
-            C=best_c, class_weight="balanced", max_iter=5000, random_state=20261002))
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", ConvergenceWarning)
-            model.fit(x, y)
+        # Sad offset and C chosen on train actors only, same rule as final_candidate.py.
+        predict_many, record = select_head(x, y, actors, [served(data[r["id"]]) for r in train])
 
-        def predict(r, model=model, kind=kind):
+        def predict(r, predict_many=predict_many, kind=kind):
             v = vector(data[r["id"]], kind)
-            return "abstain" if v is None else model.predict(v.reshape(1, -1))[0]
+            return "abstain" if v is None else predict_many(v.reshape(1, -1))[0]
         results[name] = {s: summarize(gold[s], [predict(r) for r in splits[s]])
                          for s in ("validation", "fusion_train")}
-        results[name]["cv"] = {"trials": trials, "selected_C": best_c}
+        results[name]["selection"] = record
 
     for name, entry in results.items():
         entry["screen_vs_served"] = {s: screen_v2(entry[s], results["served_head"][s])
