@@ -45,7 +45,7 @@ class ModelRegistry:
                 ("faster_whisper", self._load_faster_whisper),
                 ("whisper",        self._load_whisper),
                 ("speechbrain",    self._load_speechbrain),
-            ]
+            ] + self._experimental_loaders()
 
             failed = []
             for name, fn in loaders:
@@ -88,8 +88,19 @@ class ModelRegistry:
                     "load_time_seconds": round(self._load_times.get(name, 0), 2),
                 }
                 for name in ["roberta", "whisper", "faster_whisper", "speechbrain"]
+                + [name for name, _ in self._experimental_loaders()]
             }
         }
+
+    # ── Experimental bake-off models (off unless switched on in config) ───────
+
+    def _experimental_loaders(self) -> list:
+        from src.core import bakeoff_models as bm
+        wanted = [("emotieff",    bm.face_on(),       bm.load_emotieff),
+                  ("emotion2vec", bm.voice_on(),      bm.load_emotion2vec),
+                  ("sensevoice",  bm.sensevoice_on(), bm.load_sensevoice)]
+        return [(name, lambda name=name, load=load: self._models.__setitem__(name, load()))
+                for name, on, load in wanted if on]
 
     # ── Private loaders ───────────────────────────────────────────────────────
 

@@ -291,6 +291,31 @@ if VOICE_CLASSES not in ("speechbrain", "blend", "graft"):
     VOICE_CLASSES = "speechbrain"
 VOICE_CLASS_WEIGHT: float = _env_weight("VOICE_CLASS_WEIGHT", 1.0)
 
+# ── Experimental bake-off models (docs/MODEL_BAKEOFF.md) ──────────────────────
+# Switches for trying the December 2026 bake-off winners next to the served
+# models. All default to what is served today; none of them is promoted. They
+# need scripts/download_bakeoff_models.py and `pip install funasr emotiefflib`.
+# See src/core/bakeoff_models.py. FACE_MODEL and VOICE_MODEL also need
+# USE_LEARNED_HEADS=true.
+def _env_choice(name: str, choices: tuple) -> str:
+    """One of `choices`; anything else falls back to the first with a warning."""
+    value = _env(name, choices[0]).strip().lower() or choices[0]
+    if value not in choices:
+        print(f"[Config] {name} must be one of {', '.join(choices)} — using {choices[0]}.")
+        return choices[0]
+    return value
+
+
+#   blendshape  MediaPipe blendshapes through the served face head
+#   emotieff    EmotiEffLib face-image features + the same blendshapes
+FACE_MODEL: str = _env_choice("FACE_MODEL", ("blendshape", "emotieff"))
+#   speechbrain the served four-class SpeechBrain label
+#   sb_e2v      six-class head on SpeechBrain + emotion2vec+ base embeddings
+VOICE_MODEL: str = _env_choice("VOICE_MODEL", ("speechbrain", "sb_e2v"))
+#   whisper     faster-whisper LIVE_ASR_MODEL
+#   sensevoice  SenseVoice-Small (live calls only; uploads stay on Whisper)
+LIVE_ASR_ENGINE: str = _env_choice("LIVE_ASR_ENGINE", ("whisper", "sensevoice"))
+
 # ── Emotion smoothing across turns ────────────────────────────────────────────
 # A session's emotion is smoothed over its turns so one noisy turn does not flip
 # the label. The smoothed scores are what the payload reports in

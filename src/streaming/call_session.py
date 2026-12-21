@@ -195,7 +195,12 @@ def analyze_turn(audio: np.ndarray, jpeg_frames: list, session_id: str | None) -
         try:
             # faster-whisper LIVE_ASR_MODEL (tiny by default): a documented
             # speed choice, see LIVE_ASR_MODEL in src/core/config.py.
+            from src.core import bakeoff_models
             from src.core.config import ASR_LANGUAGE, ASR_BEAM_SIZE
+            if bakeoff_models.sensevoice_on() and registry.is_available("sensevoice"):
+                # Experimental LIVE_ASR_ENGINE=sensevoice.
+                raw = bakeoff_models.transcribe_sensevoice(audio)
+                return raw if raw and not _is_hallucination(raw) else ""
             model = registry.get("faster_whisper")
             segments, _ = model.transcribe(
                 audio, language=ASR_LANGUAGE, beam_size=ASR_BEAM_SIZE,

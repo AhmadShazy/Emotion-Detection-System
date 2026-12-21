@@ -26,6 +26,7 @@ from functools import lru_cache
 
 import numpy as np
 
+from src.core import bakeoff_models
 from src.core.config import USE_LEARNED_HEADS
 
 HEADS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "crema_heads_v1.json")
@@ -79,8 +80,8 @@ def labels() -> list:
     return list(_load()["labels"])
 
 
-def _predict(name: str, features) -> np.ndarray:
-    head = _load()["heads"][name]
+def _predict(name: str, features, heads: dict | None = None) -> np.ndarray:
+    head = (heads or _load())["heads"][name]
     x = np.asarray(features, dtype=np.float64).reshape(1, -1)
     if x.shape[1] != head["mean"].shape[0] or not np.isfinite(x).all():
         raise ValueError(f"{name} head expects {head['mean'].shape[0]} finite values")
@@ -128,18 +129,42 @@ def face_features(blendshape_frames: list) -> np.ndarray:
 
 
 def predict_face(blendshape_frames: list) -> dict:
-    """Six-class face reading for a clip, from per-frame blendshape scores."""
+    """Six-class face reading for a clip, from per-frame blendshape scores.
+
+    With FACE_MODEL=emotieff the experimental bake-off head reads them together
+    with the EmotiEffLib features the frames carry.
+    """
+    if bakeoff_models.face_on():
+        heads = bakeoff_models.load_heads()
+        vector = bakeoff_models.face_vector(blendshape_frames, face_features(blendshape_frames))
+        return _result(_predict("face", vector, heads), heads["sad_offsets"]["face"])
     return _result(_predict("face", face_features(blendshape_frames)), _load()["sad_offsets"]["face"])
 
 
 def predict_voice(embedding) -> dict:
-    """Six-class voice-head reading. Used only as an AV fusion input."""
+    """Six-class voice-head reading. Used only as an AV fusion input.
+
+    With VOICE_MODEL=sb_e2v the embedding is the 1536-value combined one and the
+    experimental bake-off head reads it (then it is also the voice label).
+    """
+    if bakeoff_models.voice_on():
+        heads = bakeoff_models.load_heads()
+        return _result(_predict("voice", np.asarray(embedding).reshape(-1), heads),
+                       heads["sad_offsets"]["voice"])
     return _result(_predict("voice", np.asarray(embedding).reshape(-1)), _load()["sad_offsets"]["voice"])
 
 
 def predict_av(voice_raw: list, face_raw: list, coverage: float) -> dict:
-    """Learned voice+face fusion from the two heads' unshifted scores."""
+    """Learned voice+face fusion from the two heads' unshifted scores.
+
+    Each fusion head was fitted on the scores of its own pair of heads, so a mix
+    of one old and one new model has none: that raises, and the caller falls
+    back to rule-based fusion.
+    """
+    if bakeoff_models.face_on() != bakeoff_models.voice_on():
+        raise ValueError("No learned fusion for one served and one experimental head")
+    heads = bakeoff_models.load_heads() if bakeoff_models.face_on() else _load()
     features = np.concatenate([np.asarray(voice_raw, dtype=np.float64),
                                np.asarray(face_raw, dtype=np.float64),
                                [float(coverage), 1.0]])
-    return _result(_predict("fusion", features), _load()["sad_offsets"]["fusion"])
+    return _result(_predict("fusion", features, heads), heads["sad_offsets"]["fusion"])

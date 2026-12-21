@@ -324,6 +324,7 @@ def _read_frames(frames: list, decode, what: str) -> tuple:
     Returns (emotions, blendshape_frames, frames_with_face).
     """
     import mediapipe as mp
+    from src.core import bakeoff_models
 
     emotions = []
     blendshape_frames = []
@@ -347,6 +348,14 @@ def _read_frames(frames: list, decode, what: str) -> tuple:
 
                 frames_with_face += 1
                 scores = _scores(result.face_blendshapes[0])
+                if bakeoff_models.face_on():
+                    # Experimental FACE_MODEL=emotieff; a failure here costs
+                    # this frame's image features, not the frame.
+                    try:
+                        scores[bakeoff_models.EFF_KEY] = bakeoff_models.frame_features(
+                            rgb, result.face_landmarks[0])
+                    except Exception as exc:
+                        print(f"[MediaPipe] EmotiEffLib features failed: {exc}")
                 blendshape_frames.append(scores)
                 emotions.append(classify_frame(scores))
 
@@ -417,7 +426,7 @@ def _apply_learned_head(face_state: dict, blendshape_frames: list) -> dict:
 
     `head_raw_probabilities` is kept for the learned voice+face fusion step.
     """
-    from src.core import crema_heads
+    from src.core import bakeoff_models, crema_heads
     if not blendshape_frames or not crema_heads.enabled():
         return face_state
     try:
@@ -436,7 +445,8 @@ def _apply_learned_head(face_state: dict, blendshape_frames: list) -> dict:
         "rule_probabilities":     face_state.get("probabilities"),
         "head_probabilities":     reading["probabilities"],
         "head_raw_probabilities": reading["raw_probabilities"],
-        "model":                  "crema_face_head_v1",
+        "model":                  ("bakeoff_face_head_v1" if bakeoff_models.face_on()
+                                   else "crema_face_head_v1"),
     })
     return learned
 

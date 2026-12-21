@@ -170,8 +170,32 @@ class SEREngine:
         label      = label_map.get(text_lab[0], text_lab[0])
         confidence = float(score[0])   # real softmax probability, not hardcoded
 
+        from src.core import bakeoff_models, crema_heads
+        if bakeoff_models.voice_on() and crema_heads.enabled():
+            label, confidence = self._bakeoff_reading(signal, label, confidence)
+
         print(f"[SEREngine] Prediction: {label} (conf={confidence:.3f})")
         return label, confidence
+
+
+    def _bakeoff_reading(self, signal, label: str, confidence: float) -> tuple:
+        """Experimental VOICE_MODEL=sb_e2v: the six-class SpeechBrain + emotion2vec+ head.
+
+        On failure the SpeechBrain reading stays, but without an embedding, so
+        fusion uses the rules instead of feeding a head the wrong input.
+        """
+        from src.core import bakeoff_models, crema_heads
+        try:
+            vector = bakeoff_models.voice_vector(self.last_embedding, signal.cpu().numpy())
+            reading = crema_heads.predict_voice(vector)
+        except Exception as exc:
+            print(f"[SEREngine] emotion2vec+ reading failed, keeping SpeechBrain: {exc}")
+            self.last_embedding = None
+            return label, confidence
+        self.last_embedding = vector
+        self.last_probabilities = {name.capitalize(): score
+                                   for name, score in reading["probabilities"].items()}
+        return reading["emotion"].capitalize(), reading["confidence"]
 
 
 # ── CLI test ──────────────────────────────────────────────────────────────────

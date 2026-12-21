@@ -13,6 +13,8 @@ wav2vec2_checkpoints/
 external/speechbrain/
 external/faster_whisper/
 external/mediapipe/
+external/emotion2vec_plus_base/
+external/sensevoice_small/
 
 # IDE & Editor
 .vscode/
